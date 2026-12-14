@@ -37,6 +37,7 @@ From the repository root, run `./build-and-run-all.sh` on macOS or Linux, or `.\
 | 03b | [Cross-references](VMF-Tutorial-03b/README.md) |
 | 04 | [Undo and redo](VMF-Tutorial-04/README.md) |
 | 05 | [The builder API](VMF-Tutorial-05/README.md) |
+| 05b | [Saving and loading VMF models as JSON with Jackson](VMF-Tutorial-05b/README.md) |
 | 06 | [Object graph traversal and property order](VMF-Tutorial-06/README.md) |
 | 07 | [Immutable objects and read-only views](VMF-Tutorial-07/README.md) |
 | 08 | [Custom behavior and delegation](VMF-Tutorial-08/README.md) |
