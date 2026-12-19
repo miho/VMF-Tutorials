@@ -1,6 +1,6 @@
 # Bind a .NET list
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](History.md) · [Next](Traverse.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Failure.md) · [Next](Traverse.md)
 
 A .NET view can follow a read-only list as the player adds a track. Listen through `INotifyCollectionChanged` from `System.Collections.Specialized`.
 

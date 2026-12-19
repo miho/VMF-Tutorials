@@ -1,8 +1,8 @@
 # Traverse a playlist
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Binding.md) · [Next](Copy.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Binding.md) · [Next](View.md)
 
-Count each track once, even when the current selection points to a track in the list.
+Print the owned tracks in order. **Dusk** is also selected, so it has two paths from the player.
 
 ```csharp
 var day = new Track { Title = "Daybreak" };

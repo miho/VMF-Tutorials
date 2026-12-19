@@ -11,10 +11,8 @@ public class History {
         var changes = player.vmf().changes();
         changes.start();
         changes.startTransaction();
-        player.vmf().edit(() -> {
-            dusk.setTitle("Afterglow");
-            player.setCurrentTrack(dusk);
-        });
+        dusk.setTitle("Afterglow");
+        player.setCurrentTrack(dusk);
         changes.publishTransaction();
         changes.stop();
 

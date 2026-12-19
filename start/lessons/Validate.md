@@ -1,6 +1,6 @@
 # Validate a title
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Reflect.md) · [Next](Journal.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Inspect.md) · [Next](Json.md)
 
 The [model](../src/main/vmf/radio/vmfmodel/Playlist.java) declares `@Length(min = 1)` on `getTitle()`. Let the editor hold an empty string and check it before saving.
 
@@ -23,4 +23,4 @@ dotnet run --project lessons -- 10
 Issues: 0
 ```
 
-`Validate()` reports the model path and rule. `@Length` checks a present value. Try `Title = null`. To require a title too, add [`@Multiplicity(lower = 1)`](../../VMF-Tutorial-18/README.md) to the getter.
+Replace `"Dusk"` with `null`. The second check still passes because `@Length` checks present values. To require a title, add [`@Multiplicity(lower = 1)`](../../VMF-Tutorial-18/README.md) to the getter.

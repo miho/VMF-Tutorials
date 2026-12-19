@@ -1,0 +1,8 @@
+vmf-wire-lock 1
+model eu.mihosoft.vmf.tutorial17b
+
+field.Document 1 id single/string/id
+field.Document 2 tags list/string
+field.Document 3 title single/string
+
+type 1 Document direct

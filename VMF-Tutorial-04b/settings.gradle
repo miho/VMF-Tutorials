@@ -1,0 +1,2 @@
+apply from: '../config/tutorial.settings.gradle'
+rootProject.name = 'VMF-Tutorial-04b'

@@ -1,8 +1,8 @@
-# Sync two playlists in C#
+# Sync two playlists
 
-[First project](../README.md) · [Java](../java/sync.md) · **C#** · [TypeScript](../typescript/sync.md) · [Python](../python/sync.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../lessons/Protobuf.md) · [Next](../lessons/Conflict.md)
 
-**Preview** · The left player owns track `a`, the right player owns `b`. Both start with ID `t2` and title **Dusk**. The [mapping](../lessons/Sync.cs) matches IDs and shares titles. Selections stay local.
+**Preview** · The left player owns track `a` and the right owns `b`. Both start as **Dusk** with ID `t2`. Map the titles and rename the left track.
 
 ```csharp
 var rules = new SyncMapping<Track, Track>(
@@ -12,23 +12,25 @@ rules.Field("title", Track.Properties.Title, Track.Properties.Title);
 
 using var session = rules.Open(Propagation.Both, Deletion.Reject);
 a.Title = "Afterglow";
+Console.WriteLine("Before flush: " + b.Title);
 var result = session.Flush();
 if (!result.Ok) throw new InvalidOperationException(result.Issues[0].Code);
+Console.WriteLine("After flush: " + b.Title);
+if (left.CurrentTrack != a || right.CurrentTrack != null)
+    throw new InvalidOperationException("Selections must stay local");
 ```
 
-After [C# setup](README.md#run-the-player), run the example from `start`. It uses `Mihosoft.Vmf.Sync` 0.6.0.
+After [C# setup](README.md#run-the-player), run [Sync.cs](../lessons/Sync.cs) from `start`.
 
 ```sh
-dotnet run --project lessons -- sync
+dotnet run --project lessons -- 13
 ```
 
 ```text
 Before flush: Dusk
 After flush: Afterglow
-Conflict: 0 writes
-Retry: Night
 ```
 
-An [edit batch](edit.md) ends locally. `session.Flush()` propagates pending changes. When the players choose **Dawn** and **Night**, the flush reports a conflict and writes nothing. Restore the left title to **Afterglow** and flush again. The right edit now wins.
+The first flush copies the title to the track with the same ID. Selections stay local. Try editing `b` and printing the title of `a`.
 
-[Map two different models](https://github.com/miho/VMF/tree/v0.6.0/examples/sync)
+[Resolve a conflict](../lessons/Conflict.md) · [Sync two different models](../../VMF-Tutorial-21/README.md)

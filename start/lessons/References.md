@@ -1,17 +1,14 @@
 # Find references
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Copy.md) · [Next](Reflect.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Equality.md) · [Next](Index.md)
 
-**Preview** · Before deleting a track, find out who still points to it. Keep an index open while clearing the selection.
+**Preview** · Before deleting **Dusk**, find the property that points to it. The player both owns the track and selects it.
 
 ```csharp
 var dusk = new Track { Id = "t2", Title = "Dusk" };
 var player = new Playlist { Tracks = { dusk }, CurrentTrack = dusk };
-using var index = ModelSnapshot.Reflection.IndexReferences(player);
-var use = index.FindUsages(dusk).Single();
-Console.WriteLine(use.Property.Name);
-player.CurrentTrack = null;
-Console.WriteLine($"Uses: {index.FindUsages(dusk).Count}");
+foreach (var use in ModelSnapshot.Reflection.FindUsages(player, dusk))
+    Console.WriteLine(use.Property.Name);
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [References.cs](References.cs) from `start`.
@@ -22,7 +19,6 @@ dotnet run --project lessons -- 08
 
 ```text
 currentTrack
-Uses: 0
 ```
 
-The index reports non-owning references. The track still belongs to the playlist. For one lookup use `ModelSnapshot.Reflection.FindUsages(player, dusk)`.
+A scan reports incoming references and skips ownership links. Clear the selection before the scan. The result is empty even though the track remains in the list.

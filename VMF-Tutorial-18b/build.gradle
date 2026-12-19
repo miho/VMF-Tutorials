@@ -1,0 +1,10 @@
+plugins {
+    id 'application'
+    id 'eu.mihosoft.vmf'
+}
+
+repositories.clear() // Use the repositories from settings.
+
+application {
+    mainClass = 'eu.mihosoft.vmf.tutorial18b.Main'
+}

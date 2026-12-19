@@ -1,6 +1,6 @@
 # Tutorial 02 · Observe property changes
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-01/README.md) · [Next](../VMF-Tutorial-03/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-01/README.md) · [Next](../VMF-Tutorial-02b/README.md)
 
 Subscribe to changes of the `name` property on a generated `Parent`. The callback receives the property name and the old and new values. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial02/vmfmodel/Parent.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial02/Main.java)
 

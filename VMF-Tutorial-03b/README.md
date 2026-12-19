@@ -1,6 +1,6 @@
 # Tutorial 03b · Cross-references
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03/README.md) · [Next](../VMF-Tutorial-04/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03/README.md) · [Next](../VMF-Tutorial-03c/README.md)
 
 Use `@Refers` when an object can be linked from multiple places. Here a book can have several authors, and an author can be linked to several books. A book and its authors remain separate objects with their own lifetimes. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial03b/vmfmodel/Book.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial03b/Main.java)
 

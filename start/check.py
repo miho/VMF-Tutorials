@@ -6,6 +6,8 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from course import LESSONS
+
 
 def check_versions():
     properties = Path("../config/common.properties").read_text().splitlines()
@@ -84,7 +86,7 @@ def check_snippet(path, language):
     for link in links:
         source = path.parent / link
         if lines(block[1]) in lines(source.read_text(encoding="utf-8")):
-            return source
+            return source.resolve().relative_to(Path.cwd())
     raise ValueError(f"The snippet in {path} differs from the linked source files")
 
 
@@ -101,36 +103,41 @@ def check_lessons():
     java = ["java", "-cp", "build/install/vmf-playlist/lib/*"]
     csharp = ["dotnet", "lessons/bin/Debug/net10.0/Lessons.dll"]
     expect(["dotnet", "msbuild/Player/bin/Debug/net10.0/Player.dll"], "Now playing: Dusk")
-    for topic, main in [("edit", "Edit"), ("sync", "SyncPlaylists")]:
-        commands = {
-            "java": [*java, main],
-            "csharp": [*csharp, topic],
-            "typescript": ["node", f"build/js/typescript/{topic}.js"],
-            "python": [sys.executable, f"python/{topic}.py"],
-        }
-        for language, command in commands.items():
-            expect(command, documented_output(f"{language}/{topic}.md"))
-        print(f"{topic} passed on all four targets")
-
-    # The four columns for a lesson share a number. The original C# pages use names.
-    index = Path("../README.md").read_text(encoding="utf-8")
-    lessons = re.findall(r"^\| (\d+) · [^|]+ \| .*?\[C#\]\(start/(lessons/\w+\.md)\)", index, re.M)
-    if [number for number, _ in lessons] != [f"{i:02}" for i in range(1, 13)]:
-        raise ValueError("Expected playlist lessons 01 through 12 in order")
-    for number, csharp_path in lessons:
-        guides = {lang: Path(lang, "lessons", f"{number}.md") for lang in ("java", "typescript", "python")}
-        guides["csharp"] = Path(csharp_path)
+    if not LESSONS:
+        raise ValueError("No playlist lessons in the tutorial index")
+    seen = set()
+    gradle = Path("build.gradle").read_text()
+    for i, lesson in enumerate(LESSONS):
+        number, guides = lesson.number, lesson.guides
         sources = {lang: check_snippet(path, lang) for lang, path in guides.items()}
-        java_class = sources["java"].resolve().relative_to(Path("java").resolve()).with_suffix("")
+        java_class = ".".join(sources["java"].relative_to("java").with_suffix("").parts)
+        if f"'{number}': '{java_class}'" not in gradle:
+            raise ValueError(f"Check the Gradle task for lesson {number}")
         commands = {
-            "java": [*java, ".".join(java_class.parts)],
+            "java": [*java, java_class],
             "csharp": [*csharp, number],
             "typescript": ["node", str(Path("build/js") / sources["typescript"].with_suffix(".js"))],
             "python": [sys.executable, str(sources["python"])],
         }
+        examples = {
+            "java": f"sh gradlew lesson{number}",
+            "csharp": f"dotnet run --project lessons -- {number}",
+            "typescript": f"node build/js/{sources['typescript'].with_suffix('.js').as_posix()}",
+            "python": f".venv/bin/python {sources['python'].as_posix()}",
+        }
         for lang, command in commands.items():
+            path = guides[lang]
+            guide = path.read_text(encoding="utf-8")
+            if sources[lang] in seen or examples[lang] not in guide.splitlines():
+                raise ValueError(f"{path} needs its own runnable example and command")
+            seen.add(sources[lang])
+            for label, other in [("Previous", i - 1), ("Next", i + 1)]:
+                if 0 <= other < len(LESSONS):
+                    link = re.search(rf"\[{label}\]\(([^)]+)\)", guide)
+                    if not link or (path.parent / link[1]).resolve() != LESSONS[other].guides[lang]:
+                        raise ValueError(f"Check {label} in {path}")
             expect(command, documented_output(guides[lang]))
-        print(f"Lesson {number} passed on all four targets")
+        print(f"Lesson {number} ({lesson.title}) passed on all four targets")
         if number == "12":
             check_protobuf(commands)
 

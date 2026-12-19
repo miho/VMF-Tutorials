@@ -1,10 +1,10 @@
 # Tutorial 04 · Undo and redo on a live model
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03b/README.md) · [Next](../VMF-Tutorial-05/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03d/README.md) · [Next](../VMF-Tutorial-04b/README.md)
 
 Record a rename and a child insertion as one edit. Both changes are then available for undo on the same working model. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
-The transaction groups undo history. The [`vmf().edit` preview](../start/java/edit.md) lets `afterEdit` listeners refresh once when the command finishes. You can use either independently.
+One transaction gives you one undo step. To see the same two writes trigger a single refresh, try [04b · Batch edits](../VMF-Tutorial-04b/README.md).
 
 ## Record and reverse an edit
 
@@ -12,10 +12,8 @@ The transaction groups undo history. The [`vmf().edit` preview](../start/java/ed
 var changes = root.vmf().changes();
 changes.start();
 changes.startTransaction();
-root.vmf().edit(() -> {
-    root.setName("Published");
-    root.getChildren().add(child);
-});
+root.setName("Published");
+root.getChildren().add(child);
 changes.publishTransaction();
 changes.stop();
 

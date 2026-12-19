@@ -2,9 +2,9 @@
 
 [Tutorial index](../README.md) · [Java](java/README.md) · [C#](csharp/README.md) · [TypeScript](typescript/README.md) · [Python](python/README.md)
 
-A player needs to remember two tracks and one selection. **Dusk** is both the second track in the list and the track that's playing. Change its title through one path and the other path should show the edit.
+![A playlist model branches into Java, C#, TypeScript and Python programs](../resources/img/one-model.svg)
 
-![Playlist owns Daybreak and Dusk. The currentTrack reference points to Dusk in that same list.](../resources/img/playlist.svg)
+A player needs to remember two tracks and one selection. **Dusk** is both the second track in the list and the track that's playing. Change its title through one path and the other path should show the edit.
 
 ## Choose a guide
 
@@ -18,6 +18,8 @@ Each guide starts in the `start` directory of this repository. Install **JDK 21*
 | [Python](python/README.md) | [main.py](python/main.py) | `build/python.json` |
 
 ## Read the model
+
+![Playlist owns Daybreak and Dusk. The currentTrack reference points to Dusk in that same list.](../resources/img/playlist.svg)
 
 The generator reads [Playlist.java](src/main/vmf/radio/vmfmodel/Playlist.java). The package ends in `.vmfmodel`. That suffix disappears from the generated APIs.
 
@@ -56,7 +58,7 @@ vmf {
 
 After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. For a wire format change, run `sh gradlew vmfUpdateWireLock` first and review the [wire lock](src/main/vmf/radio/vmfmodel/vmf-wire.lock) before committing it. The generated files under `build` are disposable.
 
-Next, [choose a playlist lesson](../README.md#playlist-lessons), [batch two edits or sync two playlists](../README.md#edit-and-sync). The examples use the same generated classes.
+[Pick one playlist lesson](../README.md#playlist-lessons) or [compare undo, batch edits and Sync](../README.md#edit-and-sync). Each lesson creates its own objects.
 
 ## Exchange a playlist
 

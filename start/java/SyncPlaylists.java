@@ -21,19 +21,9 @@ public class SyncPlaylists {
             var result = session.flush();
             if (!result.ok()) throw new IllegalStateException(result.issues().toString());
             System.out.println("After flush: " + b.getTitle());
-
-            a.setTitle("Dawn");
-            b.setTitle("Night");
-            var conflict = session.flush();
-            if (conflict.ok() || conflict.writes() != 0) throw new AssertionError("Expected a conflict");
-            System.out.println("Conflict: " + conflict.writes() + " writes");
-
-            a.setTitle("Afterglow"); // Withdraw the left edit. The right edit is still pending.
-            if (!session.flush().ok()) throw new AssertionError("Retry failed");
             if (left.getCurrentTrack() != a || right.getCurrentTrack() != null) {
                 throw new AssertionError("Selections must stay local");
             }
-            System.out.println("Retry: " + a.getTitle());
         }
     }
 }

@@ -1,0 +1,14 @@
+plugins {
+    id 'application'
+    id 'eu.mihosoft.vmf'
+}
+
+repositories.clear() // Use the repositories from settings.
+
+dependencies {
+    implementation libs.vmf.sync
+}
+
+application {
+    mainClass = 'eu.mihosoft.vmf.tutorial21.Main'
+}

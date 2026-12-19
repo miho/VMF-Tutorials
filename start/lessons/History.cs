@@ -10,11 +10,8 @@ static partial class Lessons
         var changes = player.VmfChanges;
         changes.Start();
         changes.StartTransaction();
-        player.Edit(() =>
-        {
-            dusk.Title = "Afterglow";
-            player.CurrentTrack = dusk;
-        });
+        dusk.Title = "Afterglow";
+        player.CurrentTrack = dusk;
         var command = changes.PublishTransaction() ?? throw new InvalidOperationException("Empty command");
         changes.Stop();
 

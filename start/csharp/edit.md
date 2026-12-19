@@ -1,10 +1,12 @@
-# Batch edits in C#
+# Batch edits
 
-[First project](../README.md) · [Java](../java/edit.md) · **C#** · [TypeScript](../typescript/edit.md) · [Python](../python/edit.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../lessons/History.md) · [Next](../lessons/Nested.md)
 
-**Preview** · Rename a track and select it. Subscribe on the playlist so `AfterEdit` sees both writes and refreshes the player once. Import `Mihosoft.Vmf.Runtime` for `Edit`.
+**Preview** · Rename **Dusk** and select it. Subscribe on the playlist to refresh once with the final title. Import `Mihosoft.Vmf.Runtime` for `Edit`.
 
 ```csharp
+var dusk = new Track { Id = "t2", Title = "Dusk" };
+var player = new Playlist { Tracks = { dusk } };
 using var sub = player.VmfChanges.AfterEdit(batch =>
 {
     if (batch.Failure != null) return;
@@ -17,16 +19,16 @@ player.Edit(() =>
 });
 ```
 
-After [C# setup](README.md#run-the-player), run [the example](../lessons/Edit.cs) from `start`.
+After [C# setup](README.md#run-the-player), run [Edit.cs](../lessons/Edit.cs) from `start`.
 
 ```sh
-dotnet run --project lessons -- edit
+dotnet run --project lessons -- 04b
 ```
 
 ```text
 2 changes -> Afterglow
 ```
 
-Ordinary listeners still see each write. Nested `Edit` calls on the same root share one batch. An empty edit sends none. If the action throws after a write, that write stays applied and `batch.Failure` signals the failure.
+Ordinary listeners still see each write. The completion listener runs once for both. Move the rename just above the edit and run again. The batch now contains only the selection.
 
-For one undo command, [record a transaction](../lessons/History.md) around `player.Edit`. To update another player, [flush a Sync session](sync.md).
+Use a [transaction](../lessons/History.md) for one undo step.

@@ -20,17 +20,7 @@ static partial class Lessons
         var result = session.Flush();
         if (!result.Ok) throw new InvalidOperationException(result.Issues[0].Code);
         Console.WriteLine("After flush: " + b.Title);
-
-        a.Title = "Dawn";
-        b.Title = "Night";
-        var conflict = session.Flush();
-        if (conflict.Ok || conflict.Writes != 0) throw new InvalidOperationException("Expected a conflict");
-        Console.WriteLine($"Conflict: {conflict.Writes} writes");
-
-        a.Title = "Afterglow"; // Withdraw the left edit. The right edit is still pending.
-        if (!session.Flush().Ok) throw new InvalidOperationException("Retry failed");
         if (left.CurrentTrack != a || right.CurrentTrack != null)
             throw new InvalidOperationException("Selections must stay local");
-        Console.WriteLine("Retry: " + a.Title);
     }
 }

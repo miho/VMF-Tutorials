@@ -32,8 +32,34 @@ def exampleTask = { String taskName, String example ->
     exampleTask(example.uncapitalize(), example)
 }
 
-['Build', 'Observe', 'Move', 'History', 'Binding', 'Traverse', 'Copy',
- 'References', 'Reflect', 'Validate', 'Journal'].eachWithIndex { example, i ->
-    exampleTask(String.format('lesson%02d', i + 1), "lessons.$example")
+[
+    '01': 'lessons.Build',
+    '01b': 'lessons.Properties',
+    '02': 'lessons.Observe',
+    '02b': 'lessons.Scope',
+    '03': 'lessons.Move',
+    '03b': 'lessons.Select',
+    '03c': 'lessons.Record',
+    '04': 'lessons.History',
+    '04b': 'Edit',
+    '04c': 'lessons.Nested',
+    '04d': 'lessons.Failure',
+    '05': 'lessons.Binding',
+    '06': 'lessons.Traverse',
+    '07': 'lessons.View',
+    '07b': 'lessons.Copy',
+    '07c': 'lessons.Equality',
+    '08': 'lessons.References',
+    '08b': 'lessons.Index',
+    '09': 'lessons.Reflect',
+    '09b': 'lessons.Inspect',
+    '10': 'lessons.Validate',
+    '10b': 'lessons.Json',
+    '10c': 'lessons.Identity',
+    '11': 'lessons.Journal',
+    '12': 'Protobuf',
+    '13': 'SyncPlaylists',
+    '13b': 'lessons.Conflict',
+].each { number, example ->
+    exampleTask("lesson$number", example)
 }
-exampleTask('lesson12', 'Protobuf')

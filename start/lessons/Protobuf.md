@@ -1,6 +1,6 @@
 # Protobuf snapshots
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Journal.md) · [Next](../csharp/edit.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Journal.md) · [Next](../csharp/sync.md)
 
 Write a selected track to `build/csharp.pb`. The [wire lock](../src/main/vmf/radio/vmfmodel/vmf-wire.lock) gives all four readers the same field numbers.
 

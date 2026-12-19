@@ -1,6 +1,6 @@
 # Undo and redo
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Move.md) · [Next](Binding.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Record.md) · [Next](../csharp/edit.md)
 
 Treat a rename and a selection as one undoable command. Start recording on the playlist so it also sees the track.
 
@@ -8,11 +8,8 @@ Treat a rename and a selection as one undoable command. Start recording on the p
 var changes = player.VmfChanges;
 changes.Start();
 changes.StartTransaction();
-player.Edit(() =>
-{
-    dusk.Title = "Afterglow";
-    player.CurrentTrack = dusk;
-});
+dusk.Title = "Afterglow";
+player.CurrentTrack = dusk;
 var command = changes.PublishTransaction() ?? throw new InvalidOperationException("Empty command");
 changes.Stop();
 
@@ -33,4 +30,4 @@ Undo: Dusk, selected: False
 Redo: Afterglow, selected: True
 ```
 
-The transaction groups undo history. [`Edit` (preview)](../csharp/edit.md) lets a view refresh once after the writes. Stop recording before undoing. A later write can invalidate the command, so check the return value.
+The transaction groups both changes into one undo step. Stop recording before undoing. A later write can invalidate the command, so check the return value. For one refresh, [batch the edits](../csharp/edit.md).

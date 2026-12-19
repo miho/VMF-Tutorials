@@ -1,14 +1,16 @@
 # Move a track
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Observe.md) · [Next](History.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Scope.md) · [Next](Select.md)
 
-Move the selected track to a second playlist. Which links change automatically?
+Move **Dusk** from one playlist to another. What happens to the original list and to the track’s owner?
 
 ```csharp
-var dusk = new Track { Id = "t2", Title = "Dusk" };
-var first = new Playlist { Tracks = { dusk }, CurrentTrack = dusk };
+var dusk = new Track { Title = "Dusk" };
+var first = new Playlist { Tracks = { dusk } };
 var second = new Playlist();
 second.Tracks.Add(dusk);
+Console.WriteLine($"First list: {first.Tracks.Count}");
+Console.WriteLine($"New owner: {dusk.Playlist == second}");
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [Move.cs](Move.cs) from `start`.
@@ -20,7 +22,6 @@ dotnet run --project lessons -- 03
 ```text
 First list: 0
 New owner: True
-Still selected: True
 ```
 
-`Tracks` owns the track. Adding it to `second` removes it from `first` and updates `Playlist`. The selection is an ordinary reference, so the player clears it explicitly.
+A track can belong to at most one `@Contains` list at a time. Adding it to the second list removes it from the first and updates the opposite `@Container` property.

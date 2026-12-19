@@ -10,10 +10,8 @@ public class Main {
 
         changes.start();
         changes.startTransaction();
-        root.vmf().edit(() -> {
-            root.setName("Published");
-            root.getChildren().add(child);
-        });
+        root.setName("Published");
+        root.getChildren().add(child);
         changes.publishTransaction();
         changes.stop();
 

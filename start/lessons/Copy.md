@@ -1,27 +1,27 @@
-# Views and copies
+# Deep copies
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Traverse.md) · [Next](References.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](View.md) · [Next](Equality.md)
 
-A label should follow edits. A saved draft should keep its old title. Which one needs a copy?
+Save a draft of the whole playlist. Rename one of the original tracks and check the title inside the draft.
 
 ```csharp
 var dusk = new Track { Id = "t2", Title = "Dusk" };
-var view = dusk.AsReadOnly();
-var copy = ModelSnapshot.Reflection.DeepCopy(dusk);
-Console.WriteLine($"Same content: {dusk.ContentEquals(copy)}");
+var player = new Playlist { Tracks = { dusk } };
+var draft = ModelSnapshot.Reflection.DeepCopy(player);
 dusk.Title = "Afterglow";
-Console.WriteLine($"View: {view.Title}, copy: {copy.Title}");
+Console.WriteLine($"Original: {dusk.Title}");
+Console.WriteLine($"Draft: {draft.Tracks[0]!.Title}");
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [Copy.cs](Copy.cs) from `start`.
 
 ```sh
-dotnet run --project lessons -- 07
+dotnet run --project lessons -- 07b
 ```
 
 ```text
-Same content: True
-View: Afterglow, copy: Dusk
+Original: Afterglow
+Draft: Dusk
 ```
 
-The read-only view follows the original. The deep copy starts with equal content and has its own identity. Try `ReferenceEquals(dusk, copy)`.
+A deep copy includes the contained track. Try editing the draft’s first track and check the original again.

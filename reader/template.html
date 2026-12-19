@@ -53,7 +53,7 @@ aside a:hover,.tabs a:hover { background:var(--inline) }
 aside [aria-current],.tabs [aria-current] { color:var(--link); font-weight:700; background:var(--active) }
 aside a span { font:13px ui-monospace,Consolas,monospace; color:var(--soft); width:28px; flex:none }
 aside i { width:9px; height:9px; border-radius:50%; flex:none }
-.courses { display:grid; grid-template-columns:1.2fr 1fr; gap:3px; background:var(--inline); padding:4px;
+.courses { display:grid; grid-template-columns:1.2fr 1fr; gap:3px; background:var(--inline); padding:4px; margin-top:5px;
            margin-bottom:8px; border-radius:10px }
 .courses button { display:flex; align-items:center; gap:7px; padding:8px; font-size:14px;
                   border-radius:7px; font-weight:600 }
@@ -77,9 +77,17 @@ main:not([data-page="home"]) .overline,main:not([data-page="home"]) footer { max
 .overline { margin-bottom:14px }
 [id] { scroll-margin-top:92px }
 img { max-width:100%; display:block; margin:1.5em 0; border-radius:15px }
-.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
-main[data-page="home"] article > p:first-of-type img { margin:0 }
-main[data-page="home"] article > p:first-of-type { margin-top:0 }
+main[data-page="home"] h1 { margin-bottom:.35em }
+.paths { list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; padding:0; margin:24px 0 }
+.paths li { padding:24px 26px; border-radius:17px; margin:0; background:#1b203e; color:#f1eeff; font-size:16px }
+.paths li+li { background:#252044 }
+.paths a { color:#bcdfff }
+.paths li+li a { color:#cfc1ff }
+.paths a:first-child { display:block; font-size:21px; letter-spacing:-.03em; margin-bottom:9px;
+                       color:#fff; line-height:1.3; text-decoration:none }
+.paths a:first-child::after { content:" →"; color:#ffb180 }
+.paths li+li a:first-child::after { color:#72d8c6 }
+.paths a:first-child:hover { text-decoration:underline }
 .tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:25px }
 .tabs a { padding:7px 13px; border-radius:7px; font-size:15px; text-decoration:none }
 .table { margin:1.35em 0; overflow-x:auto; border:1px solid var(--rule); border-radius:13px }
@@ -132,6 +140,8 @@ footer a:last-child { margin-left:auto; text-align:right }
   pre { font-size:14px; padding:14px }
 }
 @media (max-width:570px) {
+  .paths { grid-template-columns:1fr; gap:10px }
+  .paths li { padding:20px }
   pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .table:has(th:nth-child(3)) :is(table,tbody,tr,td) { display:block }
   .table:has(th:nth-child(3)) thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
@@ -179,20 +189,48 @@ const search = $("input");
 const dialog = $("dialog");
 const courses = [...document.querySelectorAll(".courses button")];
 const depth = $("aside details");
+// Preserve bookmarks from when these two lessons were outside the numbered courses.
+const legacyTopics = {"04b": "edit", "13": "sync"};
+// Java in depth has its own numbering. Keep the topic when switching courses.
+const related = {
+  "01": "01", "02": "02", "02b": "01b", "03": "03", "03b": "03b", "03c": "08", "03d": "08b",
+  "04": "04", "04b": "04b", "05": "01", "05b": "10b", "06": "06", "07": "07", "10": "07c",
+  "12": "07b", "13": "09", "17": "11", "17b": "12", "18": "10", "21": "13"
+};
+const examples = {
+  "03b": "books authors opposites", "03c": "book author", "03d": "book authors",
+  "04": "document", "04b": "document", "12": "store item", "17": "document",
+  "17b": "document", "18": "workshop schema", "18b": "stock inventory workshop",
+  "19": "catalog SKU", "20": "catalog stockroom"
+};
+const terms = {
+  "01b": "descriptor getter setter", "02": "property change listener",
+  "02b": "local recursive changes events", "03": "containment owner",
+  "03b": "currentTrack selection", "03c": "recording history",
+  "04": "transaction history", "04b": "editing command afterEdit after_edit refresh",
+  "04c": "nested batch", "04d": "batch failure exception rollback",
+  "05": "collection binding", "06": "traversal", "07": "readonly",
+  "07b": "deep copy", "07c": "identity contentEquals", "08": "incoming usages",
+  "08b": "inverse usages", "09": "reflection builder", "09b": "reflection metadata",
+  "10": "validation length", "10b": "serialization snapshot", "10c": "stable id identity",
+  "11": "checkpoint frame", "13": "synchronization flush", "13b": "sync retry"
+};
 const entries = links.map(link => {
   const key = link.hash.slice(1);
-  const {lang, label, topic} = link.dataset;
-  const keywords = topic === "edit" ? "edit command afteredit" : topic === "sync" ? "synchronization flush" : "";
+  const {lang, label, lesson, deep} = link.dataset;
+  const legacy = legacyTopics[lesson] && legacyTopics[lesson] + "-" + lang;
   const page = document.getElementById("page-" + key).content;
-  const title = [label, lang, link.textContent, page.querySelector("h1").textContent, keywords].join(" ").toLowerCase();
+  const title = [label, lang, link.textContent, page.querySelector("h1").textContent,
+    terms[lesson || related[deep]], examples[deep]].join(" ").toLowerCase();
   const sections = key === "home" ? [] : [...page.querySelectorAll("h2[id],h3[id]")];
-  return {link, key, title, sections};
+  return {link, key, legacy, title, sections};
 });
 let language = "java";
 
 function showMenu(open) {
   $("aside").classList.toggle("open", open);
   $("#menu").setAttribute("aria-expanded", String(open));
+  if (open) $('aside a[aria-current="page"]').scrollIntoView({block:"center"});
 }
 function filter() {
   const text = search.value.toLowerCase().trim();
@@ -221,7 +259,7 @@ function render() {
   if (dialog.open) dialog.close();
   showMenu(false);
   const [route, anchor] = location.hash.slice(1).split("/");
-  const {link: active, key} = entries.find(entry => entry.key === route) || entries[0];
+  const {link: active, key} = entries.find(entry => entry.key === route || entry.legacy === route) || entries[0];
   const {lang, label, lesson, deep} = active.dataset;
   if (lang) language = lang;
   for (const button of courses) button.setAttribute("aria-pressed", String(button.dataset.course === language));
@@ -237,8 +275,6 @@ function render() {
   $(".overline").textContent = lesson || deep ? label + "   /   Lesson " + (lesson || deep) : "First project";
   $("footer").replaceChildren();
   const path = links.filter(link => deep ? link.dataset.deep : !link.hidden && !link.dataset.deep);
-  // Follow the numbered course before the optional Edit and Sync examples.
-  if (!deep) path.sort((a, b) => Number(!!a.dataset.topic) - Number(!!b.dataset.topic));
   const idx = path.indexOf(active);
   for (const direction of [-1, 1]) {
     const target = path[idx + direction];
@@ -256,9 +292,10 @@ function render() {
 }
 for (const button of courses) {
   button.onclick = () => {
-    const {lesson, topic} = $('aside a[aria-current="page"]').dataset;
+    const active = $('aside a[aria-current="page"]').dataset;
+    const lesson = active.lesson || related[active.deep];
     const target = links.find(({dataset: item}) => item.lang === button.dataset.course &&
-      !item.deep && item.lesson === lesson && item.topic === topic);
+      !item.deep && item.lesson === lesson);
     target.click();
   };
 }

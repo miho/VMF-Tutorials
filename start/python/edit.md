@@ -1,10 +1,14 @@
-# Batch edits in Python
+# Batch edits
 
-[First project](../README.md) · [Java](../java/edit.md) · [C#](../csharp/edit.md) · [TypeScript](../typescript/edit.md) · **Python**
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](lessons/04.md) · [Next](lessons/04c.md)
 
-**Preview** · Rename a track and select it. The player should refresh once, with the final title. Subscribe on the playlist so `after_edit` sees changes to its tracks too.
+**Preview** · Rename **Dusk** and select it. Subscribe on the playlist to refresh once with the final title.
 
 ```python
+dusk = Track(id="t2", title="Dusk")
+player = Playlist(tracks=[dusk])
+
+
 def refresh(batch):
     if batch.failure is not None:
         return
@@ -21,7 +25,7 @@ finally:
     stop()
 ```
 
-After [Python setup](README.md#run-the-player), run [the example](edit.py) from `start`. On Windows use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+After [Python setup](README.md#run-the-player), run [edit.py](edit.py) from `start`. On Windows replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 
 ```sh
 .venv/bin/python python/edit.py
@@ -31,6 +35,6 @@ After [Python setup](README.md#run-the-player), run [the example](edit.py) from 
 2 changes -> Afterglow
 ```
 
-Ordinary listeners still see each write. Nested `changes.edit` calls on the same root share one batch. An empty edit sends none. If the action throws after a write, that write stays applied and `batch.failure` signals the failure.
+Ordinary listeners still see each write. The completion listener runs once for both. Move the rename just above the edit and run again. The batch now contains only the selection.
 
-The standalone `vmf.edit` handles undo and rollback. Wrap it in `changes.edit` to observe committed writes. To update another player, [flush a Sync session](sync.md).
+For rollback, place the [standalone `edit` command](lessons/04.md) inside `changes.edit()`. Only committed writes reach the batch.

@@ -1,6 +1,6 @@
 # Tutorial 19 · Looking up model objects by key
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-18/README.md) · [Next](../VMF-Tutorial-20/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-18b/README.md) · [Next](../VMF-Tutorial-20/README.md)
 
 A [catalog](src/main/vmf/eu/mihosoft/vmf/tutorial19/vmfmodel/Catalog.java) owns its items. Looking up an item by SKU should return the very same object held by the catalog.
 
@@ -20,7 +20,7 @@ boolean oldKeyGone = catalog.findItemsBySku("G-27").isEmpty();
 boolean newKeyFound = catalog.asReadOnly().findItemsBySku("G-28").isPresent();
 ```
 
-For plain values, declare a `VMap<K,V>`. This example binds a generic table to integer years and stock counts.
+For plain values, declare a [managed map](../VMF-Tutorial-18b/README.md) with `VMap<K,V>`. This example binds a generic table to integer years and stock counts.
 
 ```java
 @InterfaceOnly

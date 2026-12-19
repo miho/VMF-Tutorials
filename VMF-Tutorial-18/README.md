@@ -1,6 +1,6 @@
 # Tutorial 18 · Multiplicity, model validation, lists and sets
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-17/README.md) · [Next](../VMF-Tutorial-19/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-17b/README.md) · [Next](../VMF-Tutorial-18b/README.md)
 
 A [workshop](src/main/vmf/eu/mihosoft/vmf/tutorial18/vmfmodel/Workshop.java) needs one to four stations. Its setup steps have an order and each step occurs once. A capability such as `"measure"` can be advertised once, in any order.
 

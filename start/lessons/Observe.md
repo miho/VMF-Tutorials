@@ -1,6 +1,6 @@
 # Observe a title
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Build.md) · [Next](Move.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Properties.md) · [Next](Scope.md)
 
 **Preview** · The title display should redraw only when the title changes. Subscribe through the generated descriptor `Track.Properties.Title`.
 

@@ -6,9 +6,5 @@ from radio.model import ModelSnapshot, Playlist, Track
 
 dusk = Track(id="t2", title="Dusk")
 player = Playlist(tracks=[dusk], current_track=dusk)
-
-with ModelSnapshot.index_references(player) as index:
-    use, = index.find_usages(dusk)
+for use in ModelSnapshot.find_usages(player, dusk):
     print(use.property.name)
-    player.current_track = None
-    print("Uses:", len(index.find_usages(dusk)))

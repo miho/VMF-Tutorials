@@ -6,10 +6,7 @@ static partial class Lessons
     {
         var dusk = new Track { Id = "t2", Title = "Dusk" };
         var player = new Playlist { Tracks = { dusk }, CurrentTrack = dusk };
-        using var index = ModelSnapshot.Reflection.IndexReferences(player);
-        var use = index.FindUsages(dusk).Single();
-        Console.WriteLine(use.Property.Name);
-        player.CurrentTrack = null;
-        Console.WriteLine($"Uses: {index.FindUsages(dusk).Count}");
+        foreach (var use in ModelSnapshot.Reflection.FindUsages(player, dusk))
+            Console.WriteLine(use.Property.Name);
     }
 }

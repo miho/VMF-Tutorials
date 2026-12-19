@@ -1,6 +1,7 @@
 """Bundle the Markdown lessons, local diagrams and linked examples for offline reading."""
 import base64
 import re
+import sys
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,14 +13,12 @@ from pygments.lexers import get_lexer_by_name, get_lexer_for_filename
 from pygments.lexers.special import TextLexer
 from pygments.util import ClassNotFound
 
-ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "README.md").read_text(encoding="utf-8")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "start"))
+from course import INDEX, LANGUAGES, LESSONS, ROOT
+
 VERSION = re.search(r"^vmf.version=(.+)$", (ROOT / "config/common.properties").read_text(), re.M)[1]
-LANGUAGES = {"java": "Java", "csharp": "C#", "typescript": "TypeScript", "python": "Python"}
-TOPICS = {"edit": "Batch edits", "sync": "Sync two playlists"}
 PREFIXES = {"java": "java", "csharp": "cs", "typescript": "ts", "python": "py"}
-JAVA = re.findall(r"\[([0-9]+b?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX)
-LESSONS = re.findall(r"^\| (\d+) · ([^|]+?) \| (.+) \|$", INDEX, re.M)
+JAVA = re.findall(r"^\| \[([0-9]+[a-z]?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX, re.M)
 PAGES = {ROOT / "README.md": "home", ROOT / "start/README.md": "playlist"}
 SWITCHES = {}
 
@@ -27,20 +26,13 @@ SWITCHES = {}
 def register_group(paths, keys):
     """Keep the other three versions of each page one click away."""
     for language, key in keys.items():
-        PAGES[ROOT / paths[language]] = key
+        PAGES[paths[language]] = key
         SWITCHES[key] = keys
 
 
-register_group({lang: f"start/{lang}/README.md" for lang in LANGUAGES}, {lang: lang for lang in LANGUAGES})
-for topic in TOPICS:
-    register_group({lang: f"start/{lang}/{topic}.md" for lang in LANGUAGES},
-                   {lang: f"{topic}-{lang}" for lang in LANGUAGES})
-for number, title, links in LESSONS:
-    guides = dict(re.findall(r"\[([^\]]+)\]\(([^)]+\.md)\)", links))
-    if set(guides) != set(LANGUAGES.values()):
-        raise ValueError(f"Expected all four languages in lesson {number}")
-    register_group({lang: guides[name] for lang, name in LANGUAGES.items()},
-                   {lang: f"{prefix}-{number}" for lang, prefix in PREFIXES.items()})
+register_group({lang: ROOT / f"start/{lang}/README.md" for lang in LANGUAGES}, {lang: lang for lang in LANGUAGES})
+for lesson in LESSONS:
+    register_group(lesson.guides, {lang: f"{prefix}-{lesson.number}" for lang, prefix in PREFIXES.items()})
 for number, _, path in JAVA:
     PAGES[ROOT / path] = number
 SOURCES = {}
@@ -97,8 +89,9 @@ def render(path, key):
     body = re.sub(r'href="([^"]+)"', lambda m: link(path, m), body)
     body = re.sub(r'src="([^"]+)"', lambda m: image(path, m), body)
     body = body.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
-    style = ' class="visually-hidden"' if key == "home" else ""
-    heading = f"<h1{style}>{escape(title)}</h1>"
+    if key == "home":
+        body = body.replace("<ul>", '<ul class="paths">', 1)
+    heading = f"<h1>{escape(title)}</h1>"
     if key in SWITCHES:
         heading += '<nav class="tabs" aria-label="Switch language">' + "".join(
             f'<a href="#{route}"' + (' aria-current="page"' if key == route else '') + f'>{LANGUAGES[lang]}</a>'
@@ -108,35 +101,37 @@ def render(path, key):
 
 def nav():
     yield '<a href="#home">Overview</a>'
-    yield '<a href="#playlist">The playlist model</a>'
     yield f'<details><summary>Java in depth <small>{len(JAVA)}</small></summary>'
     for number, label, _ in JAVA:
         yield (f'<a href="#{number}" data-lang="java" data-label="Java in depth" '
                f'data-deep="{number}"><span>{number}</span> {escape(label)}</a>')
     yield '</details>'
-    yield '<h2>Language</h2><div class="courses" role="group" aria-label="Choose a language">'
+    yield '<h2>Compare languages</h2>'
+    yield '<a href="#playlist">The playlist model</a>'
+    yield '<div class="courses" role="group" aria-label="Choose a language">'
     for lang, name in LANGUAGES.items():
         yield f'<button type="button" data-course="{lang}"><i class="{lang}"></i>{name}</button>'
     yield '</div>'
     for lang, name in LANGUAGES.items():
         yield f'<a href="#{lang}" data-lang="{lang}" data-label="{name}" data-guide>{name} setup</a>'
-    for topic, label in TOPICS.items():
+    section = None
+    for lesson in LESSONS:
+        if section != lesson.section:
+            section = lesson.section
+            yield f'<h2>{escape(section)}</h2>'
         for lang, name in LANGUAGES.items():
-            yield (f'<a href="#{topic}-{lang}" data-lang="{lang}" data-label="{name}" '
-                   f'data-topic="{topic}">{label}</a>')
-    yield f'<h2>Playlist lessons · {len(LESSONS)}</h2>'
-    for number, label, _ in LESSONS:
-        for lang, name in LANGUAGES.items():
-            yield (f'<a href="#{PREFIXES[lang]}-{number}" data-lang="{lang}" data-label="{name}" '
-                   f'data-lesson="{number}"><span>{number}</span> {escape(label)}</a>')
+            key = PAGES[lesson.guides[lang]]
+            yield (f'<a href="#{key}" data-lang="{lang}" data-label="{name}" '
+                   f'data-lesson="{lesson.number}"><span>{lesson.number}</span> {escape(lesson.title)}</a>')
 
 
 def build():
     guides = set(ROOT.glob("VMF-Tutorial-*/*.md")) | set(ROOT.glob("start/lessons/*.md"))
     for lang in LANGUAGES:
+        guides.update((ROOT / "start" / lang).glob("*.md"))
         guides.update((ROOT / "start" / lang).glob("lessons/*.md"))
     missing = guides - PAGES.keys()
-    expected = 2 + len(JAVA) + len(LANGUAGES) * (1 + len(TOPICS) + len(LESSONS))
+    expected = 2 + len(JAVA) + len(LANGUAGES) * (1 + len(LESSONS))
     if missing or not JAVA or not LESSONS or len(set(PAGES.values())) != expected:
         raise ValueError(f"Check the tutorial index for duplicate numbers or missing lessons: {missing}")
     bodies = {key: render(path, key) for path, key in PAGES.items()}

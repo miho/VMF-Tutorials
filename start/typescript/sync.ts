@@ -21,17 +21,7 @@ try {
     const result = session.flush();
     if (!result.ok) throw new Error(result.issues[0].code);
     console.log("After flush: " + b.title);
-
-    a.title = "Dawn";
-    b.title = "Night";
-    const conflict = session.flush();
-    if (conflict.ok || conflict.writes !== 0) throw new Error("Expected a conflict");
-    console.log("Conflict: " + conflict.writes + " writes");
-
-    a.title = "Afterglow"; // Withdraw the left edit. The right edit is still pending.
-    if (!session.flush().ok) throw new Error("Retry failed");
     if (left.currentTrack !== a || right.currentTrack != null) throw new Error("Selections must stay local");
-    console.log("Retry: " + a.title);
 } finally {
     session.close();
 }

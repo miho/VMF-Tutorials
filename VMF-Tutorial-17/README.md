@@ -1,10 +1,10 @@
 # Tutorial 17 · Record and replay changes
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-16/README.md) · [Next](../VMF-Tutorial-18/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-16/README.md) · [Next](../VMF-Tutorial-17b/README.md)
 
 To save and load a model as JSON, see [Tutorial 05b on Jackson](../VMF-Tutorial-05b/README.md). Here we also save the edits made after that snapshot.
 
-For two live models, [sync two playlists](../start/java/sync.md). For one redraw after multiple writes, [use an edit scope](../start/java/edit.md). Neither operation publishes a journal frame.
+To keep a document and its outline in sync, [connect the two models](../VMF-Tutorial-21/README.md). For one redraw after multiple writes, [use an edit scope](../VMF-Tutorial-04b/README.md). Neither operation publishes a journal frame.
 
 [Live undo](../VMF-Tutorial-04/README.md) operates on the working model. A portable journal stores the edits separately and replays them against a freshly loaded checkpoint. This example edits a document's title and tags. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial17/vmfmodel/Document.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial17/Main.java)
 
