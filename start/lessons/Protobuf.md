@@ -1,15 +1,16 @@
 # Protobuf snapshots
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Journal.md) · [Next](../csharp/sync.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Journal.md) · [Next](../csharp/edit.md)
 
-Use the checked-in [wire lock](../src/main/vmf/radio/vmfmodel/vmf-wire.lock) to give Java and C# the same Protobuf field numbers. Here `player` contains a single selected track.
+Write a selected track to `build/csharp.pb`. The [wire lock](../src/main/vmf/radio/vmfmodel/vmf-wire.lock) gives all four readers the same field numbers.
 
 ```csharp
 var registry = ModelSnapshot.Registry;
 byte[] bytes = SnapshotProtobuf.Write(player, registry);
 File.WriteAllBytes("build/csharp.pb", bytes);
 
-var restored = SnapshotProtobuf.Read<Playlist>(bytes, registry);
+var input = path == null ? bytes : File.ReadAllBytes(path);
+var restored = SnapshotProtobuf.Read<Playlist>(input, registry);
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [Protobuf.cs](Protobuf.cs) from `start`.
@@ -22,4 +23,4 @@ dotnet run --project lessons -- 12
 Protobuf: Daybreak
 ```
 
-To read [Java’s playlist](../java/Protobuf.java), run `sh gradlew protobuf` (Windows `.\gradlew.bat protobuf`), then `dotnet run --project lessons -- 12 build/java.pb`. Expect `Protobuf: Dusk`. Both programs check that the selection points to the track in the list.
+Run [Java 12](../java/lessons/12.md), then append `build/java.pb` to the .NET command. Expect `Protobuf: Dusk`. The program also checks the selected track’s identity.

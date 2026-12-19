@@ -61,7 +61,7 @@ jobs:
           npm start
           python -m pip install -r python/requirements.txt
           python python/main.py
-      - name: Check release versions, C# lessons, playlist exchange, edit batches and Sync
+      - name: Check all four courses, JSON and Protobuf exchange, edit batches and Sync
         run: python check.py
       - name: Build the offline reader and check local links
         run: |

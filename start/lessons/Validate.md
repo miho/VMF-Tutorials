@@ -1,6 +1,6 @@
 # Validate a title
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Reflect.md) · [Next](Journal.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Reflect.md) · [Next](Journal.md)
 
 The [model](../src/main/vmf/radio/vmfmodel/Playlist.java) declares `@Length(min = 1)` on `getTitle()`. Let the editor hold an empty string and check it before saving.
 

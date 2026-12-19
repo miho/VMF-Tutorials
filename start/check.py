@@ -70,6 +70,33 @@ def documented_output(path):
     return match[1]
 
 
+def check_snippet(path, language):
+    guide = path.read_text(encoding="utf-8")
+    block = re.search(rf"```{language}\n(.*?)\n```", guide, re.S)
+    links = re.findall(r"\]\(([^()]+\.(?:java|cs|py|ts))\)", guide)
+    if not block or not links:
+        raise ValueError(f"{path} needs a {language} snippet and a source link")
+
+    def lines(text):
+        return "\n".join(line if language == "python" else line.strip()
+                         for line in text.splitlines() if line.strip())
+
+    for link in links:
+        source = path.parent / link
+        if lines(block[1]) in lines(source.read_text(encoding="utf-8")):
+            return source
+    raise ValueError(f"The snippet in {path} differs from the linked source files")
+
+
+def check_protobuf(readers):
+    # Each example selects a distinct track, so ignoring the input file fails.
+    titles = {"java": "Dusk", "csharp": "Daybreak", "typescript": "Midnight", "python": "Noon"}
+    for writer, title in titles.items():
+        for command in readers.values():
+            expect([*command, f"build/{writer}.pb"], f"Protobuf: {title}")
+        print(f"All four targets read the {writer} Protobuf snapshot")
+
+
 def check_lessons():
     java = ["java", "-cp", "build/install/vmf-playlist/lib/*"]
     csharp = ["dotnet", "lessons/bin/Debug/net10.0/Lessons.dll"]
@@ -85,19 +112,27 @@ def check_lessons():
             expect(command, documented_output(f"{language}/{topic}.md"))
         print(f"{topic} passed on all four targets")
 
-    # Run every indexed lesson against the output printed in its Markdown guide.
+    # The four columns for a lesson share a number. The original C# pages use names.
     index = Path("../README.md").read_text(encoding="utf-8")
-    lessons = re.findall(r"\[(\d+) · [^\]]+\]\(start/(lessons/[^)]+\.md)\)", index)
-    if not lessons:
-        raise ValueError("Missing C# lessons")
-    for number, path in lessons:
-        expect([*csharp, number], documented_output(path))
-        print(f"C# {number} passed")
-
-    expect([*java, "Protobuf"], "Protobuf: Dusk")
-    expect([*csharp, "12", "build/java.pb"], "Protobuf: Dusk")
-    expect([*java, "Protobuf", "build/csharp.pb"], "Protobuf: Daybreak")
-    print("Java and C# exchanged Protobuf snapshots")
+    lessons = re.findall(r"^\| (\d+) · [^|]+ \| .*?\[C#\]\(start/(lessons/\w+\.md)\)", index, re.M)
+    if [number for number, _ in lessons] != [f"{i:02}" for i in range(1, 13)]:
+        raise ValueError("Expected playlist lessons 01 through 12 in order")
+    for number, csharp_path in lessons:
+        guides = {lang: Path(lang, "lessons", f"{number}.md") for lang in ("java", "typescript", "python")}
+        guides["csharp"] = Path(csharp_path)
+        sources = {lang: check_snippet(path, lang) for lang, path in guides.items()}
+        java_class = sources["java"].resolve().relative_to(Path("java").resolve()).with_suffix("")
+        commands = {
+            "java": [*java, ".".join(java_class.parts)],
+            "csharp": [*csharp, number],
+            "typescript": ["node", str(Path("build/js") / sources["typescript"].with_suffix(".js"))],
+            "python": [sys.executable, str(sources["python"])],
+        }
+        for lang, command in commands.items():
+            expect(command, documented_output(guides[lang]))
+        print(f"Lesson {number} passed on all four targets")
+        if number == "12":
+            check_protobuf(commands)
 
 
 if __name__ == "__main__":

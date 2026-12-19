@@ -4,6 +4,8 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](main.py)
 
+[Start Python lesson 01](lessons/01.md) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+
 ## Run the player
 
 Use **JDK 21** for generation and **Python 3.10+** with pip and venv for the player. The [requirements file](requirements.txt) pins `mihosoft-vmf-runtime` 0.6.0. The commands call the virtual environment directly.
@@ -72,4 +74,4 @@ print(restored.tracks.at(1).title)
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Batch edits](edit.md) · [Sync two playlists](sync.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/python.md)
+[Start Python lesson 01](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/python.md)

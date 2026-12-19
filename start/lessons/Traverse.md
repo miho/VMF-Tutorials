@@ -1,6 +1,6 @@
 # Traverse a playlist
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Binding.md) · [Next](Copy.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Binding.md) · [Next](Copy.md)
 
 Count each track once, even when the current selection points to a track in the list.
 

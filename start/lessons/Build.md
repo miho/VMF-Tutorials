@@ -1,6 +1,6 @@
 # Build a track
 
-[C# lessons](../../README.md#c-lessons) · [Previous](../csharp/README.md) · [Next](Observe.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../csharp/README.md) · [Next](Observe.md)
 
 Give a new track a stable ID and a title. The generated builder collects both values before `Build()` creates the object.
 

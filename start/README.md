@@ -56,7 +56,7 @@ vmf {
 
 After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. For a wire format change, run `sh gradlew vmfUpdateWireLock` first and review the [wire lock](src/main/vmf/radio/vmfmodel/vmf-wire.lock) before committing it. The generated files under `build` are disposable.
 
-Next, [batch two edits or sync two playlists](../README.md#edit-and-sync). The examples use the same generated classes.
+Next, [choose a playlist lesson](../README.md#playlist-lessons), [batch two edits or sync two playlists](../README.md#edit-and-sync). The examples use the same generated classes.
 
 ## Exchange a playlist
 
@@ -83,6 +83,19 @@ Complete any two guides. In the first program's JSON file, change the title `Dus
 
 Use `.\gradlew.bat` and `.\.venv\Scripts\python.exe` on Windows. The second program should print `Now playing: Afterglow`. Rerunning the writer replaces its own file. Use a copy if you want to keep edits.
 
+## Exchange a Protobuf snapshot
+
+Run lesson 12 in two languages. Each writer saves a different track. Append the other writer’s path to the read command to check that the title and selection travel together.
+
+| Writer | File | Selected track |
+| :--- | :--- | :--- |
+| [Java](java/lessons/12.md) | `build/java.pb` | Dusk |
+| [C#](lessons/Protobuf.md) | `build/csharp.pb` | Daybreak |
+| [TypeScript](typescript/lessons/12.md) | `build/typescript.pb` | Midnight |
+| [Python](python/lessons/12.md) | `build/python.pb` | Noon |
+
+For example, after running Python 12, use `node build/js/typescript/lessons/12.js build/python.pb` to see `Protobuf: Noon`. For Gradle, pass the path with `--args=build/python.pb`.
+
 ## Check all four programs
 
 With all four toolchains installed, run the following in `start` on macOS or Linux.
@@ -100,6 +113,6 @@ python3 -m venv .venv
 .venv/bin/python check.py
 ```
 
-On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) verifies the package versions, 16 JSON writer/reader pairs, the C# lessons, edit batches, Sync conflicts and Java/C# Protobuf exchange.
+On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) verifies package versions, all four courses, edit batches, Sync conflicts and all 16 writer/reader pairs for both JSON and Protobuf.
 
 For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-workshop).

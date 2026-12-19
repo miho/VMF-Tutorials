@@ -17,18 +17,32 @@ INDEX = (ROOT / "README.md").read_text(encoding="utf-8")
 VERSION = re.search(r"^vmf.version=(.+)$", (ROOT / "config/common.properties").read_text(), re.M)[1]
 LANGUAGES = {"java": "Java", "csharp": "C#", "typescript": "TypeScript", "python": "Python"}
 TOPICS = {"edit": "Batch edits", "sync": "Sync two playlists"}
-COURSES = {
-    "java": re.findall(r"\[([0-9]+b?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX),
-    "csharp": re.findall(r"\[([0-9]+) · ([^\]]+)\]\((start/lessons/[^)]+\.md)\)", INDEX),
-}
+PREFIXES = {"java": "java", "csharp": "cs", "typescript": "ts", "python": "py"}
+JAVA = re.findall(r"\[([0-9]+b?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX)
+LESSONS = re.findall(r"^\| (\d+) · ([^|]+?) \| (.+) \|$", INDEX, re.M)
 PAGES = {ROOT / "README.md": "home", ROOT / "start/README.md": "playlist"}
-for lang in LANGUAGES:
-    PAGES[ROOT / f"start/{lang}/README.md"] = lang
-    for topic in TOPICS:
-        PAGES[ROOT / f"start/{lang}/{topic}.md"] = f"{topic}-{lang}"
-for lang, lessons in COURSES.items():
-    for number, _, path in lessons:
-        PAGES[ROOT / path] = number if lang == "java" else f"cs-{number}"
+SWITCHES = {}
+
+
+def register_group(paths, keys):
+    """Keep the other three versions of each page one click away."""
+    for language, key in keys.items():
+        PAGES[ROOT / paths[language]] = key
+        SWITCHES[key] = keys
+
+
+register_group({lang: f"start/{lang}/README.md" for lang in LANGUAGES}, {lang: lang for lang in LANGUAGES})
+for topic in TOPICS:
+    register_group({lang: f"start/{lang}/{topic}.md" for lang in LANGUAGES},
+                   {lang: f"{topic}-{lang}" for lang in LANGUAGES})
+for number, title, links in LESSONS:
+    guides = dict(re.findall(r"\[([^\]]+)\]\(([^)]+\.md)\)", links))
+    if set(guides) != set(LANGUAGES.values()):
+        raise ValueError(f"Expected all four languages in lesson {number}")
+    register_group({lang: guides[name] for lang, name in LANGUAGES.items()},
+                   {lang: f"{prefix}-{number}" for lang, prefix in PREFIXES.items()})
+for number, _, path in JAVA:
+    PAGES[ROOT / path] = number
 SOURCES = {}
 ANCHORS = set()
 
@@ -85,40 +99,45 @@ def render(path, key):
     body = body.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
     style = ' class="visually-hidden"' if key == "home" else ""
     heading = f"<h1{style}>{escape(title)}</h1>"
-    prefix, _, language = key.rpartition("-")
-    if language in LANGUAGES:
-        route = prefix + "-" if prefix else ""
+    if key in SWITCHES:
         heading += '<nav class="tabs" aria-label="Switch language">' + "".join(
-            f'<a href="#{route}{lang}"' + (' aria-current="page"' if language == lang else '') + f'>{name}</a>'
-            for lang, name in LANGUAGES.items()) + '</nav>'
+            f'<a href="#{route}"' + (' aria-current="page"' if key == route else '') + f'>{LANGUAGES[lang]}</a>'
+            for lang, route in SWITCHES[key].items()) + '</nav>'
     return heading + body
 
 
 def nav():
     yield '<a href="#home">Overview</a>'
-    yield '<h2>First project</h2><a href="#playlist">The playlist model</a>'
-    yield '<div class="guides">'
+    yield '<a href="#playlist">The playlist model</a>'
+    yield f'<details><summary>Java in depth <small>{len(JAVA)}</small></summary>'
+    for number, label, _ in JAVA:
+        yield (f'<a href="#{number}" data-lang="java" data-label="Java in depth" '
+               f'data-deep="{number}"><span>{number}</span> {escape(label)}</a>')
+    yield '</details>'
+    yield '<h2>Language</h2><div class="courses" role="group" aria-label="Choose a language">'
     for lang, name in LANGUAGES.items():
-        yield f'<a href="#{lang}" data-lang="{lang}"><i class="{lang}"></i>{name}</a>'
+        yield f'<button type="button" data-course="{lang}"><i class="{lang}"></i>{name}</button>'
     yield '</div>'
+    for lang, name in LANGUAGES.items():
+        yield f'<a href="#{lang}" data-lang="{lang}" data-label="{name}" data-guide>{name} setup</a>'
     for topic, label in TOPICS.items():
         for lang, name in LANGUAGES.items():
             yield (f'<a href="#{topic}-{lang}" data-lang="{lang}" data-label="{name}" '
                    f'data-topic="{topic}">{label}</a>')
-    yield '<h2>Lessons</h2><div class="courses" role="group" aria-label="Choose a course">'
-    for lang, lessons in COURSES.items():
-        yield f'<button type="button" data-course="{lang}">{LANGUAGES[lang]} <small>{len(lessons)}</small></button>'
-    yield '</div>'
-    for lang, lessons in COURSES.items():
-        for number, label, path in lessons:
-            yield (f'<a href="#{PAGES[ROOT / path]}" data-lang="{lang}" data-label="{LANGUAGES[lang]}" '
+    yield f'<h2>Playlist lessons · {len(LESSONS)}</h2>'
+    for number, label, _ in LESSONS:
+        for lang, name in LANGUAGES.items():
+            yield (f'<a href="#{PREFIXES[lang]}-{number}" data-lang="{lang}" data-label="{name}" '
                    f'data-lesson="{number}"><span>{number}</span> {escape(label)}</a>')
 
 
 def build():
     guides = set(ROOT.glob("VMF-Tutorial-*/*.md")) | set(ROOT.glob("start/lessons/*.md"))
+    for lang in LANGUAGES:
+        guides.update((ROOT / "start" / lang).glob("lessons/*.md"))
     missing = guides - PAGES.keys()
-    if missing or not all(COURSES.values()) or len(PAGES) != len(set(PAGES.values())):
+    expected = 2 + len(JAVA) + len(LANGUAGES) * (1 + len(TOPICS) + len(LESSONS))
+    if missing or not JAVA or not LESSONS or len(set(PAGES.values())) != expected:
         raise ValueError(f"Check the tutorial index for duplicate numbers or missing lessons: {missing}")
     bodies = {key: render(path, key) for path, key in PAGES.items()}
     for key, fragment in ANCHORS:

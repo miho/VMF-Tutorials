@@ -21,9 +21,19 @@ application {
     mainClass = 'Main'
 }
 
-['Edit', 'SyncPlaylists', 'Protobuf'].each { example ->
-    tasks.register(example.uncapitalize(), JavaExec) {
+def exampleTask = { String taskName, String example ->
+    tasks.register(taskName, JavaExec) {
         classpath = sourceSets.main.runtimeClasspath
         mainClass = example
     }
 }
+
+['Edit', 'SyncPlaylists', 'Protobuf'].each { example ->
+    exampleTask(example.uncapitalize(), example)
+}
+
+['Build', 'Observe', 'Move', 'History', 'Binding', 'Traverse', 'Copy',
+ 'References', 'Reflect', 'Validate', 'Journal'].eachWithIndex { example, i ->
+    exampleTask(String.format('lesson%02d', i + 1), "lessons.$example")
+}
+exampleTask('lesson12', 'Protobuf')

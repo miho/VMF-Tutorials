@@ -1,6 +1,6 @@
 # Find references
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Copy.md) · [Next](Reflect.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Copy.md) · [Next](Reflect.md)
 
 **Preview** · Before deleting a track, find out who still points to it. Keep an index open while clearing the selection.
 

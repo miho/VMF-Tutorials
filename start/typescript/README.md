@@ -4,6 +4,8 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](main.ts)
 
+[Start TypeScript lesson 01](lessons/01.md) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+
 ## Run the player
 
 Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) pins `@mihosoft/vmf-runtime` 0.6.0, Node types and the compiler.
@@ -76,4 +78,4 @@ console.log(restored.tracks.at(1)?.title);
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Batch edits](edit.md) · [Sync two playlists](sync.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/typescript.md)
+[Start TypeScript lesson 01](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/typescript.md)

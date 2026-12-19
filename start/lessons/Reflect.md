@@ -1,6 +1,6 @@
 # Build by name
 
-[C# lessons](../../README.md#c-lessons) · [Previous](References.md) · [Next](Validate.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](References.md) · [Next](Validate.md)
 
 A form supplies the field name `title` at runtime. Ask the generated catalog for a builder.
 

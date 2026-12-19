@@ -1,6 +1,6 @@
 # Views and copies
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Traverse.md) · [Next](References.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Traverse.md) · [Next](References.md)
 
 A label should follow edits. A saved draft should keep its old title. Which one needs a copy?
 

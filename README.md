@@ -1,7 +1,7 @@
 # VMF Tutorials
 
 [![VMF tutorial builds](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml)
-[**Open the interactive reader**](https://miho.github.io/VMF-Tutorials/) · [First project](start/README.md) · [C# lessons](#c-lessons) · [Java lessons](#java-lessons) · [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0)
+[**Open the interactive reader**](https://miho.github.io/VMF-Tutorials/) · [First project](start/README.md) · [Playlist lessons](#playlist-lessons) · [Java in depth](#java-lessons) · [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0)
 
 ![A playlist model branches into Java, C#, TypeScript and Python programs](resources/img/one-model.svg)
 
@@ -28,24 +28,26 @@ Want to compare languages? [Open a playlist written by another program](start/RE
 
 **Sync two playlists** and resolve a conflicting rename. [Java](start/java/sync.md) · [C#](start/csharp/sync.md) · [TypeScript](start/typescript/sync.md) · [Python](start/python/sync.md)
 
-## C# lessons
+<a id="c-lessons"></a>
 
-Start with [the C# player](start/csharp/README.md) for generation, JSON and object identity. Each lesson uses the same [model](start/src/main/vmf/radio/vmfmodel/Playlist.java), [project](start/lessons/Lessons.csproj) and [runner](start/lessons/Program.cs). From `start`, run `dotnet run --project lessons -- 01` and change the number to follow along.
+## Playlist lessons
 
-| Lesson | What you will do |
+Choose a lesson and switch languages to compare the same task. Each example uses the [playlist model](start/src/main/vmf/radio/vmfmodel/Playlist.java). Run it from `start` after completing your [language setup](start/README.md#choose-a-guide).
+
+| Lesson | Examples |
 | :--- | :--- |
-| [01 · Build a track](start/lessons/Build.md) | Construct a track with the generated builder. |
-| [02 · Observe a title](start/lessons/Observe.md) | Listen to one property and stop listening. |
-| [03 · Move a track](start/lessons/Move.md) | Move a track to a new owner and check the old selection. |
-| [04 · Undo and redo](start/lessons/History.md) | Undo two writes together, then restore both. |
-| [05 · Bind a .NET list](start/lessons/Binding.md) | Observe a live read-only list through a .NET interface. |
-| [06 · Traverse a playlist](start/lessons/Traverse.md) | Visit the owned tracks once each. |
-| [07 · Views and copies](start/lessons/Copy.md) | Compare a live view with an independent copy. |
-| [08 · Find references](start/lessons/References.md) | Find the selection before removing a track. |
-| [09 · Build by name](start/lessons/Reflect.md) | Construct a track from a field name supplied at runtime. |
-| [10 · Validate a title](start/lessons/Validate.md) | Check an empty title against the model declaration. |
-| [11 · Replay a journal](start/lessons/Journal.md) | Apply a recorded rename to a fresh checkpoint. |
-| [12 · Protobuf snapshots](start/lessons/Protobuf.md) | Exchange a binary playlist with Java. |
+| 01 · Build a track | [Java](start/java/lessons/01.md) · [C#](start/lessons/Build.md) · [TypeScript](start/typescript/lessons/01.md) · [Python](start/python/lessons/01.md) |
+| 02 · Observe a title | [Java](start/java/lessons/02.md) · [C#](start/lessons/Observe.md) · [TypeScript](start/typescript/lessons/02.md) · [Python](start/python/lessons/02.md) |
+| 03 · Move a track | [Java](start/java/lessons/03.md) · [C#](start/lessons/Move.md) · [TypeScript](start/typescript/lessons/03.md) · [Python](start/python/lessons/03.md) |
+| 04 · Undo and redo | [Java](start/java/lessons/04.md) · [C#](start/lessons/History.md) · [TypeScript](start/typescript/lessons/04.md) · [Python](start/python/lessons/04.md) |
+| 05 · Watch a list | [Java](start/java/lessons/05.md) · [C#](start/lessons/Binding.md) · [TypeScript](start/typescript/lessons/05.md) · [Python](start/python/lessons/05.md) |
+| 06 · Traverse a playlist | [Java](start/java/lessons/06.md) · [C#](start/lessons/Traverse.md) · [TypeScript](start/typescript/lessons/06.md) · [Python](start/python/lessons/06.md) |
+| 07 · Views and copies | [Java](start/java/lessons/07.md) · [C#](start/lessons/Copy.md) · [TypeScript](start/typescript/lessons/07.md) · [Python](start/python/lessons/07.md) |
+| 08 · Find references | [Java](start/java/lessons/08.md) · [C#](start/lessons/References.md) · [TypeScript](start/typescript/lessons/08.md) · [Python](start/python/lessons/08.md) |
+| 09 · Build by name | [Java](start/java/lessons/09.md) · [C#](start/lessons/Reflect.md) · [TypeScript](start/typescript/lessons/09.md) · [Python](start/python/lessons/09.md) |
+| 10 · Validate a title | [Java](start/java/lessons/10.md) · [C#](start/lessons/Validate.md) · [TypeScript](start/typescript/lessons/10.md) · [Python](start/python/lessons/10.md) |
+| 11 · Replay a journal | [Java](start/java/lessons/11.md) · [C#](start/lessons/Journal.md) · [TypeScript](start/typescript/lessons/11.md) · [Python](start/python/lessons/11.md) |
+| 12 · Protobuf snapshots | [Java](start/java/lessons/12.md) · [C#](start/lessons/Protobuf.md) · [TypeScript](start/typescript/lessons/12.md) · [Python](start/python/lessons/12.md) |
 
 ## Java lessons
 

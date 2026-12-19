@@ -1,6 +1,6 @@
 # Move a track
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Observe.md) · [Next](History.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Observe.md) · [Next](History.md)
 
 Move the selected track to a second playlist. Which links change automatically?
 

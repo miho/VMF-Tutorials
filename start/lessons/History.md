@@ -1,6 +1,6 @@
 # Undo and redo
 
-[C# lessons](../../README.md#c-lessons) · [Previous](Move.md) · [Next](Binding.md)
+[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Move.md) · [Next](Binding.md)
 
 Treat a rename and a selection as one undoable command. Start recording on the playlist so it also sees the track.
 
