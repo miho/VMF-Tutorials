@@ -1,7 +1,7 @@
 # VMF Tutorials
 
 [![VMF tutorial builds](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml)
-[VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0) · [First project](start/README.md) · [Java lessons](#java-lessons) · [VMF project](https://github.com/miho/VMF)
+[**Open the interactive reader**](https://miho.github.io/VMF-Tutorials/) · [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0) · [First project](start/README.md) · [Java lessons](#java-lessons) · [VMF project](https://github.com/miho/VMF)
 
 ![A playlist model branches into Java, C#, TypeScript and Python programs](resources/img/one-model.svg)
 
