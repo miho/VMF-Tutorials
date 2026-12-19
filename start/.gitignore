@@ -1,4 +1,6 @@
 /.venv/
 /node_modules/
 /csharp/obj/
+/lessons/obj/
+/msbuild/*/obj/
 __pycache__/

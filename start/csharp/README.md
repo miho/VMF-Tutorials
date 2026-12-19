@@ -4,6 +4,8 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](Program.cs)
 
+[12 C# lessons](../../README.md#c-lessons) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+
 ## Run the player
 
 Use **JDK 21** for generation and the **.NET 10 SDK** to build and run the player. The [project](Playlist.csproj) restores `Mihosoft.Vmf.Runtime` 0.6.0 from NuGet.
@@ -70,4 +72,14 @@ Console.WriteLine(restored.Tracks[1]?.Title);
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Exchange a playlist](../README.md#exchange-a-playlist) · [Generate during an MSBuild build](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-generation) · [Bind a collection to a .NET view](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/csharp.md#native-collection-binding)
+## Generate with MSBuild
+
+To generate during a .NET build, try this from `start` with the same JDK and SDK.
+
+```sh
+dotnet run --project msbuild/Player
+```
+
+The [Radio library](../msbuild/Radio/Radio.csproj) sets `VmfModelProject` to `../..` and pins `Mihosoft.Vmf.Generation` 0.6.0 with `PrivateAssets="all"`. MSBuild calls the Gradle wrapper and compiles the model into `Radio.dll`. The [player project](../msbuild/Player/Player.csproj) references that library. Its [program](../msbuild/Player/Program.cs) prints `Now playing: Dusk`. The compiled player needs only .NET.
+
+[Start C# lesson 01](../lessons/Build.md) · [Exchange a playlist](../README.md#exchange-a-playlist)

@@ -6,15 +6,24 @@ plugins {
 repositories.clear() // Use the repositories from settings.
 
 vmf {
-    targets = ['csharp', 'typescript', 'python']
+    targets = ['csharp', 'typescript', 'python', 'protobuf']
 }
 
 sourceSets.main.java.srcDir 'java'
 
 dependencies {
     implementation libs.vmf.jackson
+    implementation libs.vmf.sync
+    implementation libs.vmf.protobuf
 }
 
 application {
     mainClass = 'Main'
+}
+
+['Edit', 'SyncPlaylists', 'Protobuf'].each { example ->
+    tasks.register(example.uncapitalize(), JavaExec) {
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = example
+    }
 }

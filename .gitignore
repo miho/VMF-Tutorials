@@ -2,6 +2,7 @@
 /**/.nb-gradle/
 /**/.idea/
 /**/build/
+/reader/node_modules/
 
 .dropbox.attr
 VMF-Tutorial-05.iml

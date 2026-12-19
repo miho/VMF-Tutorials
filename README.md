@@ -1,7 +1,7 @@
 # VMF Tutorials
 
 [![VMF tutorial builds](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/miho/VMF-Tutorials/actions/workflows/gradle.yml)
-[**Open the interactive reader**](https://miho.github.io/VMF-Tutorials/) · [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0) · [First project](start/README.md) · [Java lessons](#java-lessons) · [VMF project](https://github.com/miho/VMF)
+[**Open the interactive reader**](https://miho.github.io/VMF-Tutorials/) · [First project](start/README.md) · [C# lessons](#c-lessons) · [Java lessons](#java-lessons) · [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0)
 
 ![A playlist model branches into Java, C#, TypeScript and Python programs](resources/img/one-model.svg)
 
@@ -21,6 +21,31 @@ Clone [this repository](https://github.com/miho/VMF-Tutorials) and install **JDK
 | [**Python**](start/python/README.md) | Python 3.10+ with pip and venv | Keyword arguments, `snake_case` and `is` |
 
 Want to compare languages? [Open a playlist written by another program](start/README.md#exchange-a-playlist). All four read the same JSON. After generation, the C#, TypeScript and Python programs run without a JVM.
+
+## Edit and Sync
+
+**Batch edits** to refresh the player once after two writes. [Java](start/java/edit.md) · [C#](start/csharp/edit.md) · [TypeScript](start/typescript/edit.md) · [Python](start/python/edit.md)
+
+**Sync two playlists** and resolve a conflicting rename. [Java](start/java/sync.md) · [C#](start/csharp/sync.md) · [TypeScript](start/typescript/sync.md) · [Python](start/python/sync.md)
+
+## C# lessons
+
+Start with [the C# player](start/csharp/README.md) for generation, JSON and object identity. Each lesson uses the same [model](start/src/main/vmf/radio/vmfmodel/Playlist.java), [project](start/lessons/Lessons.csproj) and [runner](start/lessons/Program.cs). From `start`, run `dotnet run --project lessons -- 01` and change the number to follow along.
+
+| Lesson | What you will do |
+| :--- | :--- |
+| [01 · Build a track](start/lessons/Build.md) | Construct a track with the generated builder. |
+| [02 · Observe a title](start/lessons/Observe.md) | Listen to one property and stop listening. |
+| [03 · Move a track](start/lessons/Move.md) | Move a track to a new owner and check the old selection. |
+| [04 · Undo and redo](start/lessons/History.md) | Undo two writes together, then restore both. |
+| [05 · Bind a .NET list](start/lessons/Binding.md) | Observe a live read-only list through a .NET interface. |
+| [06 · Traverse a playlist](start/lessons/Traverse.md) | Visit the owned tracks once each. |
+| [07 · Views and copies](start/lessons/Copy.md) | Compare a live view with an independent copy. |
+| [08 · Find references](start/lessons/References.md) | Find the selection before removing a track. |
+| [09 · Build by name](start/lessons/Reflect.md) | Construct a track from a field name supplied at runtime. |
+| [10 · Validate a title](start/lessons/Validate.md) | Check an empty title against the model declaration. |
+| [11 · Replay a journal](start/lessons/Journal.md) | Apply a recorded rename to a fresh checkpoint. |
+| [12 · Protobuf snapshots](start/lessons/Protobuf.md) | Exchange a binary playlist with Java. |
 
 ## Java lessons
 
@@ -64,7 +89,7 @@ For a first encounter with VMF, [01](VMF-Tutorial-01/README.md) starts with one 
 | [20 · Generic relationships](VMF-Tutorial-20/README.md) | Read a supplier's JSON into a typed catalog. |
 | [20b · Generic bounds](VMF-Tutorial-20/Tutorial-20b.md) | Choose a bound and recognize rejected declarations. Optional reading. |
 
-## Run a tutorial
+## Run a Java tutorial
 
 With JDK 21, run these commands from the repository root.
 
@@ -79,7 +104,7 @@ On Windows use `.\gradlew.bat run`. The wrapper downloads Gradle on first use. E
 
 ## Read offline
 
-The optional reader bundles the guides, diagrams and linked source files in `build/VMF-Tutorials.html`. You can search by lesson title, switch languages and open examples without leaving the page.
+The reader bundles the guides, diagrams and linked source files in `build/VMF-Tutorials.html`. Search by title or section, switch languages and open examples without leaving the page.
 
 To build it, run these commands from the repository root with Python 3.10+ in a virtual environment.
 
@@ -88,7 +113,7 @@ python -m pip install -r reader/requirements.txt
 python reader/build.py
 ```
 
-Open the HTML file in a browser. Rebuild after editing the lessons.
+Open the HTML file in a browser. Rebuild after editing the lessons. To run the optional browser checks, install Chrome and Node.js, then run `npm --prefix reader ci` and `npm --prefix reader test`.
 
 ## VMF versions
 
@@ -96,7 +121,10 @@ All examples use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). W
 
 - Gradle reads [one version](config/common.properties) for the plugin and Jackson. The Java runtime brings in VCollections 0.3.7. [Tutorial 16](VMF-Tutorial-16/pom.xml) pins the same VMF release in Maven.
 - The [NuGet](start/csharp/Playlist.csproj), [npm](start/package.json) and [PyPI](start/python/requirements.txt) projects pin their native runtimes. No snapshot repository or local VMF build is required.
-- Jackson 2 model snapshots and Draft-07 schemas are stable in Java. [Protobuf v1 snapshots](https://github.com/miho/VMF/blob/v0.6.0/docs/protobuf-and-grpc.md) work across all four targets. [Journals](VMF-Tutorial-17/README.md) and [Sync](https://github.com/miho/VMF/tree/v0.6.0/examples/sync) remain previews.
+- Jackson 2 snapshots and [Draft-07 schemas](VMF-Tutorial-18/README.md#validate-a-json-import-and-generate-a-schema) are stable in Java. [Protobuf v1 snapshots](start/lessons/Protobuf.md) work across all four targets.
+- [Typed properties](start/lessons/Observe.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion and Sync](#edit-and-sync) are previews.
+
+Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/v0.6.0/examples/sync). Query and gRPC packages are outside the [0.6.0 release](https://github.com/miho/VMF/releases/tag/v0.6.0).
 
 For local development, the playlist and lessons 05b and 17–20 accept `-PvmfLocal` to check Maven Local first for VMF and VCollections.
 

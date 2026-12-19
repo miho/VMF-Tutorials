@@ -4,14 +4,18 @@
 
 Record a rename and a child insertion as one edit. Both changes are then available for undo on the same working model. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
+The transaction groups undo history. The [`vmf().edit` preview](../start/java/edit.md) lets `afterEdit` listeners refresh once when the command finishes. You can use either independently.
+
 ## Record and reverse an edit
 
 ```java
 var changes = root.vmf().changes();
 changes.start();
 changes.startTransaction();
-root.setName("Published");
-root.getChildren().add(child);
+root.vmf().edit(() -> {
+    root.setName("Published");
+    root.getChildren().add(child);
+});
 changes.publishTransaction();
 changes.stop();
 

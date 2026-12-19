@@ -32,6 +32,8 @@ interface Playlist {
 interface Track {
     @Id
     String getId();
+
+    @Length(min = 1)
     String getTitle();
 
     @Container(opposite = "tracks")
@@ -42,16 +44,19 @@ interface Track {
 - **Ownership** comes from `@Contains`. Adding a track to the generated collection also sets the opposite `@Container` property on the track.
 - **Selection** is an ordinary reference. Assigning `currentTrack` points at an existing object without moving it or adding another entry.
 - **Identity in the file** comes from `@Id`. Give each track a unique ID so a reader can reconnect the selection even when two tracks share a title.
+- **Validation** checks a present title against `@Length(min = 1)`. [Try an empty title in C#](lessons/Validate.md).
 
-The [Gradle build](build.gradle) generates Java by default and requests three additional targets.
+The [Gradle build](build.gradle) generates Java by default. It also requests the three other languages and a Protobuf schema.
 
 ```groovy
 vmf {
-    targets = ['csharp', 'typescript', 'python']
+    targets = ['csharp', 'typescript', 'python', 'protobuf']
 }
 ```
 
-After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. The files under `build/generated-src` are disposable. Changes to a client program only need that language's build or run command.
+After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. For a wire format change, run `sh gradlew vmfUpdateWireLock` first and review the [wire lock](src/main/vmf/radio/vmfmodel/vmf-wire.lock) before committing it. The generated files under `build` are disposable.
+
+Next, [batch two edits or sync two playlists](../README.md#edit-and-sync). The examples use the same generated classes.
 
 ## Exchange a playlist
 
@@ -85,6 +90,8 @@ With all four toolchains installed, run the following in `start` on macOS or Lin
 ```sh
 sh gradlew clean installDist run
 dotnet run --project csharp
+dotnet build lessons
+dotnet build msbuild/Player
 npm ci
 npm start
 python3 -m venv .venv
@@ -93,6 +100,6 @@ python3 -m venv .venv
 .venv/bin/python check.py
 ```
 
-On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) compares version pins and JSON values. It gives each of the 16 writer/reader pairs a distinct title so a reader that ignores its input will fail.
+On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) verifies the package versions, 16 JSON writer/reader pairs, the C# lessons, edit batches, Sync conflicts and Java/C# Protobuf exchange.
 
 For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-workshop).

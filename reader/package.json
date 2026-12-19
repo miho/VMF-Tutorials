@@ -1,0 +1,10 @@
+{
+  "name": "vmf-tutorial-reader-checks",
+  "private": true,
+  "scripts": {
+    "test": "node check.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -28,6 +28,8 @@ dependencyResolutionManagement {
     versionCatalogs {
         libs {
             library('vmf-jackson', 'eu.mihosoft.vmf', 'vmf-jackson').version(vmfVersion)
+            library('vmf-sync', 'eu.mihosoft.vmf', 'vmf-sync').version(vmfVersion)
+            library('vmf-protobuf', 'eu.mihosoft.vmf', 'vmf-protobuf').version(vmfVersion)
         }
     }
 }

@@ -1,0 +1,11 @@
+vmf-wire-lock 1
+model radio
+
+field.Playlist 1 currentTrack single/ref:Track
+field.Playlist 2 tracks list/msg:Track
+
+field.Track 1 id single/string/id
+field.Track 2 title single/string
+
+type 1 Playlist direct
+type 2 Track direct

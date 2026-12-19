@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <VmfModelProject>../..</VmfModelProject>
+    <VmfGeneratorVersion>0.6.0</VmfGeneratorVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mihosoft.Vmf.Generation" Version="[$(VmfGeneratorVersion)]" PrivateAssets="all" />
+    <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[$(VmfGeneratorVersion)]" />
+  </ItemGroup>
+</Project>

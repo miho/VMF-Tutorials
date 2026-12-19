@@ -53,18 +53,24 @@ jobs:
           python-version: '3.12'
       - name: Generate the model and run the four guides
         run: |
+          dotnet build msbuild/Player
           sh gradlew clean installDist run
           dotnet run --project csharp
+          dotnet build lessons
           npm ci
           npm start
           python -m pip install -r python/requirements.txt
           python python/main.py
-      - name: Check release versions and exchange all four playlists
+      - name: Check release versions, C# lessons, playlist exchange, edit batches and Sync
         run: python check.py
       - name: Build the offline reader and check local links
         run: |
           python -m pip install -r ../reader/requirements.txt
           python ../reader/build.py
+      - name: Test the reader in Chrome at desktop and mobile widths
+        run: |
+          npm --prefix ../reader ci --ignore-scripts
+          npm --prefix ../reader test
           install -Dm644 ../build/VMF-Tutorials.html ../build/pages/index.html
       - name: Upload the reader for GitHub Pages
         if: github.repository == 'miho/VMF-Tutorials' && github.event_name == 'push' && github.ref == 'refs/heads/master'

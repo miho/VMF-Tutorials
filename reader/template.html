@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VMF Tutorials</title>
+<!-- VRL icon by Michael Hoffer, VRL-Studio/VRL at 493986dd, resources/images/vrl-icon-flat-128x128.png -->
+<link rel="icon" type="image/png" href="data:image/png;base64,@ICON@">
 <style>
 :root {
   color-scheme: light dark;
@@ -32,7 +34,7 @@ li+li { margin-top:.4em }
 header { display:flex; align-items:center; gap:16px; height:69px; padding:0 32px; border-bottom:1px solid var(--rule);
          position:sticky; top:0; z-index:2; background:var(--surface) }
 .brand { display:flex; align-items:center; gap:11px; font-size:21px; font-weight:700; letter-spacing:-.7px; color:inherit; text-decoration:none }
-.brand svg { width:35px; height:35px }
+.brand img { width:35px; height:35px; margin:0; border-radius:8px }
 .version { color:var(--soft); font:600 13px ui-monospace,Consolas,monospace }
 header a:last-child { margin-left:auto; text-decoration:none; font-size:14px; font-weight:600 }
 #menu { display:none }
@@ -43,14 +45,26 @@ aside nav { overflow:auto; padding:0 6px 25px 0; scrollbar-width:thin }
 input { font-size:15px; background:var(--surface); border:1px solid var(--rule); border-radius:9px;
         padding:9px 13px; width:100%; margin-bottom:16px }
 aside h2,.overline { font-size:12px; color:var(--soft); font-weight:700; letter-spacing:.11em; text-transform:uppercase }
-aside h2 { margin:25px 12px 9px }
+aside h2 { margin:21px 12px 7px }
 aside a { display:flex; gap:10px; align-items:center; padding:7px 12px; line-height:1.4; font-size:15px;
           border-radius:8px; text-decoration:none; font-weight:500; color:inherit }
 aside a[hidden], [hidden] { display:none }
 aside a:hover,.tabs a:hover { background:var(--inline) }
 aside [aria-current],.tabs [aria-current] { color:var(--link); font-weight:700; background:var(--active) }
 aside a span { font:13px ui-monospace,Consolas,monospace; color:var(--soft); width:28px; flex:none }
-aside i { width:10px; height:10px; border-radius:50%; margin:0 4px }
+aside i { width:9px; height:9px; border-radius:50%; flex:none }
+.guides { display:grid; grid-template-columns:1.15fr 1fr; gap:2px; margin:2px 0 7px }
+.guides a { font-size:14px; padding:7px 10px; gap:8px }
+.courses { display:flex; background:var(--inline); padding:4px; margin-bottom:9px; border-radius:10px }
+.courses button { flex:1; padding:6px; border-radius:7px; font-size:15px; font-weight:600 }
+.courses small { color:var(--soft); margin-left:3px; font-weight:500; font-size:12px }
+.courses [aria-pressed=true] { background:var(--surface); color:var(--link); box-shadow:0 1px 3px #10162c24 }
+aside a[data-topic]::after, .searching a[data-label]::after {
+  content:attr(data-label); margin-left:auto; color:var(--soft); font-size:12px; font-weight:500 }
+.searching :is(.courses,h2) { display:none }
+.searching .guides { display:block; margin:0 }
+.searching a[data-section] { display:block }
+.searching a[data-section]::after { display:block; content:attr(data-section); margin-top:3px; font-size:12px; color:var(--soft) }
 .java { background:#ea8057 } .csharp { background:#9e7ae4 }
 .typescript { background:#509ad1 } .python { background:#37b597 }
 main { margin-left:264px; padding:40px 5vw 90px; overflow-wrap:anywhere }
@@ -104,7 +118,7 @@ footer a:last-child { margin-left:auto; text-align:right }
   header { gap:10px; height:60px; padding:0 16px }
   header a:last-child { display:none }
   .brand { font-size:18px }
-  .brand svg { width:30px }
+  .brand img { width:30px; height:30px }
   #menu { display:block; padding:8px; margin-left:auto; font-size:15px }
   aside { display:none; top:60px; width:min(325px,100%); box-shadow:0 20px 40px #1319382b }
   aside.open { display:flex }
@@ -134,10 +148,7 @@ footer a:last-child { margin-left:auto; text-align:right }
 <body>
 <header>
   <a class="brand" href="#home">
-    <svg viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="#222644"/>
-      <path d="M7 16v5m5-9v13m6-18v22m6-17v12m5-9v6" stroke="#ffa684" stroke-width="2.8" stroke-linecap="round"/>
-    </svg>
+    <img alt="" src="data:image/png;base64,@ICON@" width="35" height="35">
     VMF Tutorials
   </a>
   <span class="version">v@VERSION@</span>
@@ -145,7 +156,7 @@ footer a:last-child { margin-left:auto; text-align:right }
   <a href="https://github.com/miho/VMF-Tutorials" target="_blank" rel="noopener">View on GitHub ↗</a>
 </header>
 <aside id="contents">
-  <input type="search" aria-label="Find a lesson" placeholder="Find a lesson">
+  <input type="search" aria-label="Find a lesson or topic" placeholder="Find a lesson or topic">
   <nav aria-label="Lessons">@NAV@</nav>
   <p id="empty" hidden>No matching lessons</p>
 </aside>
@@ -164,6 +175,18 @@ const $ = selector => document.querySelector(selector);
 const links = [...document.querySelectorAll("aside a")];
 const search = $("input");
 const dialog = $("dialog");
+const courses = [...document.querySelectorAll(".courses button")];
+const entries = links.map(link => {
+  const key = link.hash.slice(1);
+  const {lang, label, topic} = link.dataset;
+  const keywords = topic === "edit" ? "edit command afteredit" : topic === "sync" ? "synchronization flush" : "";
+  const title = [label, lang, link.textContent, keywords].join(" ").toLowerCase();
+  const page = document.getElementById("page-" + key).content;
+  const sections = key === "home" ? [] : [...page.querySelectorAll("h2[id],h3[id]")];
+  return {link, key, title, sections};
+});
+let language = "java";
+let course = "java";
 
 function showMenu(open) {
   $("aside").classList.toggle("open", open);
@@ -171,17 +194,35 @@ function showMenu(open) {
 }
 function filter() {
   const text = search.value.toLowerCase().trim();
-  for (const link of links) link.hidden = !link.textContent.trim().toLowerCase().includes(text);
+  $("aside").classList.toggle("searching", !!text);
+  const words = text.split(/\s+/);
+  for (const {link, key, title, sections} of entries) {
+    const {lang, label, lesson, topic} = link.dataset;
+    link.href = "#" + key;
+    delete link.dataset.section;
+    if (text) {
+      const missing = words.filter(word => !title.includes(word));
+      const section = missing.length && sections.find(h => missing.every(word => h.textContent.toLowerCase().includes(word)));
+      link.hidden = missing.length > 0 && !section;
+      if (section) {
+        link.href = "#" + key + "/" + section.id;
+        link.dataset.section = (label ? label + " · " : "") + section.textContent;
+      }
+    } else {
+      link.hidden = lesson ? lang !== course : !!topic && lang !== language;
+    }
+  }
   $("#empty").hidden = links.some(link => !link.hidden);
-  for (const h of document.querySelectorAll("aside h2")) h.hidden = !!text;
 }
 function render() {
   if (dialog.open) dialog.close();
   showMenu(false);
   const [route, anchor] = location.hash.slice(1).split("/");
-  let idx = links.findIndex(link => link.hash === "#" + route);
-  if (idx < 0) idx = 0;
-  const active = links[idx], key = active.hash.slice(1);
+  const {link: active, key} = entries.find(entry => entry.key === route) || entries[0];
+  const {lang, label, lesson} = active.dataset;
+  if (lang) language = lang;
+  if (courses.some(button => button.dataset.course === language)) course = language;
+  for (const button of courses) button.setAttribute("aria-pressed", String(button.dataset.course === course));
   search.value = "";
   filter();
   links.forEach(link => link.removeAttribute("aria-current"));
@@ -190,10 +231,12 @@ function render() {
   $("article").replaceChildren(document.getElementById("page-" + key).content.cloneNode(true));
   document.title = key === "home" ? "VMF Tutorials" : $("h1").textContent + " · VMF Tutorials";
   $(".overline").hidden = key === "home";
-  $(".overline").textContent = /^\d/.test(key) ? "Java   /   Lesson " + key : "First project";
+  $(".overline").textContent = lesson ? label + "   /   Lesson " + lesson : "First project";
   $("footer").replaceChildren();
+  const path = links.filter(link => !link.dataset.lang || link.dataset.lang === language);
+  const idx = path.indexOf(active);
   for (const direction of [-1, 1]) {
-    const target = links[idx + direction];
+    const target = path[idx + direction];
     if (!target) continue;
     const link = document.createElement("a");
     link.href = target.hash;
@@ -205,6 +248,9 @@ function render() {
   else active.scrollIntoView({block:"nearest"});
   window.scrollTo(0, 0);
   if (anchor) document.getElementById(anchor)?.scrollIntoView();
+}
+for (const button of courses) {
+  button.onclick = () => links.find(link => link.dataset.lesson && link.dataset.lang === button.dataset.course).click();
 }
 search.addEventListener("input", filter);
 search.addEventListener("keydown", event => {

@@ -76,4 +76,4 @@ console.log(restored.tracks.at(1)?.title);
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/typescript.md) · [See the Workshop program](https://github.com/miho/VMF/blob/v0.6.0/examples/csharp-workshop/typescript/scenarios.ts)
+[Batch edits](edit.md) · [Sync two playlists](sync.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/typescript.md)

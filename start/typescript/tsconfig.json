@@ -7,5 +7,5 @@
     "rootDir": "..",
     "outDir": "../build/js"
   },
-  "include": ["main.ts"]
+  "include": ["*.ts"]
 }
