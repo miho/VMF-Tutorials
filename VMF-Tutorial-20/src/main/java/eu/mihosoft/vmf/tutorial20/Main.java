@@ -9,8 +9,7 @@ import java.util.Objects;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        var mode = VMFJacksonModule.RUNTIME_TYPE.EXPERIMENTAL;
-        var json = new ObjectMapper().registerModule(VMFJacksonModule.newInstance(mode));
+        var json = new ObjectMapper().registerModule(VMFJacksonModule.newInstance());
         JsonNode supplier;
         try (InputStream source = Objects.requireNonNull(Main.class.getResourceAsStream("/catalog.json"))) {
             supplier = json.readTree(source);
@@ -30,7 +29,7 @@ public class Main {
         ReadOnlyShelf<ReadOnlyInstrument> view = catalog.asReadOnly();
         if (view.getFeatured() != gauge.asReadOnly()) throw new AssertionError("Expected live read-only view");
 
-        var graph = new ObjectMapper().registerModule(VMFJacksonModule.newInstance(mode).withReferences(true));
+        var graph = new ObjectMapper().registerModule(VMFJacksonModule.newInstance().withReferences(true));
         Catalog restored = graph.readValue(graph.writeValueAsBytes(catalog), Catalog.class);
         Instrument featured = restored.getFeatured();
         if (featured != restored.getProducts().get(0)) throw new AssertionError("Lost the featured instrument");

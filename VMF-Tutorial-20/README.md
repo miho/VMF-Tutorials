@@ -1,6 +1,6 @@
 # Tutorial 20 · Generic model relationships and existing JSON
 
-**VMF 0.4.1 and later.** This example currently uses `0.4.1-SNAPSHOT`. [Version guide](../README.md#vmf-versions)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-19/README.md) · [Next · 20b](Tutorial-20b.md)
 
 A supplier sends a catalog with an `items` array. Each instrument carries a SKU and an inline label. Open [the input document](src/main/resources/catalog.json) to see the entire wire format.
 
@@ -11,7 +11,7 @@ The catalog and a spare-parts stockroom use the same `Shelf<T>`. A shelf owns an
 interface Shelf<T extends Product> {
     @Contains
     @Multiplicity(kind = Multiplicity.Kind.ORDERED_SET)
-    @Annotation(key = "vmf:jackson:rename", value = "items")
+    @WireName("items")
     T[] getProducts();
 
     T getFeatured();
@@ -51,10 +51,20 @@ SparePart filter = featureFirst(parts);
 
 The read-only types follow the same inheritance path. Through `ReadOnlyLocatedShelf<ReadOnlySparePart>` you can call `getLocation()` on the shelf and `getFeatured().getPackSize()` on its part. The corresponding catalog view is a `ReadOnlyShelf<ReadOnlyInstrument>`.
 
-The default Jackson module reads the supplier’s `items` directly into the catalog. Each inline label describes a separate value. The program adds the featured instrument’s label to the catalog’s labels and saves with `withReferences(true)`. After reloading each shelf, it checks that the featured product is the very object in its collection. It also checks which of two equal-valued labels the instrument shares, and that the stockroom retains its location and the part’s pack size. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial20/Main.java)
+`@WireName("items")` gives `products` its external name across targets. The default Jackson module reads the supplier’s `items` directly into the catalog. Each inline label describes a separate value. The program adds the featured instrument’s label to the catalog’s labels and saves with `withReferences(true)`. After reloading each shelf, it checks that the featured product is the very object in its collection. It also checks which of two equal-valued labels the instrument shares, and that the stockroom retains its location and the part’s pack size. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial20/Main.java)
 
 For scalar bounds, related type parameters, and products that implement two model interfaces, see [Tutorial 20b · Choosing a generic bound](Tutorial-20b.md).
 
-## Run the example
+## Run the lesson
 
-With JDK 21, open `VMF-Tutorial-20` and run `./gradlew run` on macOS or Linux, or `.\gradlew.bat run` on Windows.
+With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+
+```text
+Read G-27 from the supplier's JSON
+Restored the featured instrument and both equal-valued labels
+Featured F-12 at Bin B4 (pack of 4)
+```
+
+> **Try it**
+>
+> Change `G-27` in `catalog.json` to a different SKU. Check the first line of output and the program’s round-trip check.

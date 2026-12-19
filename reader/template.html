@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMF Tutorials</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --surface:#fffefa; --nav:#f4f4f7; --ink:#191d36; --soft:#565f74; --rule:#dedfe7;
+  --link:#4949ac; --active:#e4e6fb; --inline:#eeeff6; --hint:#edf8f4; --accent:#298272;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --surface:#151724; --nav:#1b1e2d; --ink:#f1f0fc; --soft:#b6bdd3; --rule:#393c53;
+    --link:#b4bdff; --active:#363a65; --inline:#292d42; --hint:#1d3335; --accent:#72d4b8;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--surface); font:17px/1.65 "Segoe UI",system-ui,sans-serif }
+a { color:var(--link); text-underline-offset:.19em; text-decoration-thickness:1px }
+a:hover { text-decoration-thickness:2px }
+button, input { font:inherit; color:inherit }
+button { cursor:pointer; border:0; background:none }
+button:hover { text-decoration:underline }
+h1,h2,h3 { line-height:1.16; letter-spacing:-.03em; text-wrap:balance }
+h1 { font-size:clamp(33px,4vw,48px); margin:0 0 .65em }
+h2 { margin:1.45em 0 .55em; font-size:1.68em }
+h3 { margin:1.6em 0 .6em; font-size:1.26em }
+p { margin:.85em 0 }
+li+li { margin-top:.4em }
+header { display:flex; align-items:center; gap:16px; height:69px; padding:0 32px; border-bottom:1px solid var(--rule);
+         position:sticky; top:0; z-index:2; background:var(--surface) }
+.brand { display:flex; align-items:center; gap:11px; font-size:21px; font-weight:700; letter-spacing:-.7px; color:inherit; text-decoration:none }
+.brand svg { width:35px; height:35px }
+.version { color:var(--soft); font:600 13px ui-monospace,Consolas,monospace }
+header a:last-child { margin-left:auto; text-decoration:none; font-size:14px; font-weight:600 }
+#menu { display:none }
+aside { position:fixed; inset:69px auto 0 0; width:264px; padding:25px 12px 0 18px;
+        background:var(--nav); border-right:1px solid var(--rule); z-index:1;
+        display:flex; flex-direction:column }
+aside nav { overflow:auto; padding:0 6px 25px 0; scrollbar-width:thin }
+input { font-size:15px; background:var(--surface); border:1px solid var(--rule); border-radius:9px;
+        padding:9px 13px; width:100%; margin-bottom:16px }
+aside h2,.overline { font-size:12px; color:var(--soft); font-weight:700; letter-spacing:.11em; text-transform:uppercase }
+aside h2 { margin:25px 12px 9px }
+aside a { display:flex; gap:10px; align-items:center; padding:7px 12px; line-height:1.4; font-size:15px;
+          border-radius:8px; text-decoration:none; font-weight:500; color:inherit }
+aside a[hidden], [hidden] { display:none }
+aside a:hover,.tabs a:hover { background:var(--inline) }
+aside [aria-current],.tabs [aria-current] { color:var(--link); font-weight:700; background:var(--active) }
+aside a span { font:13px ui-monospace,Consolas,monospace; color:var(--soft); width:28px; flex:none }
+aside i { width:10px; height:10px; border-radius:50%; margin:0 4px }
+.java { background:#ea8057 } .csharp { background:#9e7ae4 }
+.typescript { background:#509ad1 } .python { background:#37b597 }
+main { margin-left:264px; padding:40px 5vw 90px; overflow-wrap:anywhere }
+article,.overline,footer { max-width:900px; margin:auto }
+article { max-width:810px }
+main[data-page="home"] article { max-width:900px }
+main:not([data-page="home"]) .overline,main:not([data-page="home"]) footer { max-width:810px }
+.overline { margin-bottom:14px }
+[id] { scroll-margin-top:92px }
+img { max-width:100%; display:block; margin:1.5em 0; border-radius:15px }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
+main[data-page="home"] article > p:first-of-type img { margin:0 }
+main[data-page="home"] article > p:first-of-type { margin-top:0 }
+.tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:25px }
+.tabs a { padding:7px 13px; border-radius:7px; font-size:15px; text-decoration:none }
+.table { margin:1.35em 0; overflow-x:auto; border:1px solid var(--rule); border-radius:13px }
+table { width:100%; border-collapse:collapse; font-size:16px; line-height:1.45 }
+th,td { text-align:left; padding:13px 18px }
+th { background:var(--nav); color:var(--soft); font-size:14px; font-weight:600 }
+td { border-top:1px solid var(--rule) }
+td a { font-weight:600; text-decoration:none }
+td a:hover { text-decoration:underline }
+tr:has(a):hover { background:var(--nav) }
+blockquote { border-radius:0 12px 12px 0; margin:2em 0; padding:17px 22px; background:var(--hint); border-left:4px solid var(--accent) }
+blockquote p { margin:0 }
+blockquote p+p { margin-top:4px }
+code { padding:.11em .3em; font: .9em/1.55 ui-monospace,Consolas,"Liberation Mono",monospace; border-radius:5px; background:var(--inline) }
+.snippet { background:#191d36; color:#ececf6; border-radius:14px; margin:20px 0; overflow:hidden; border:1px solid #333955 }
+.bar { border-bottom:1px solid #363955; color:#cfd3ec; display:flex; align-items:center; justify-content:space-between;
+       background:#202540; padding:7px 14px 7px 22px; font-size:14px; font-weight:600 }
+.copy,#close { color:#e4e7ff; padding:3px 9px; font-size:14px; font-weight:500 }
+pre { margin:0; padding:1.15em 1.35em; font-size:16px; line-height:1.48; overflow:auto; tab-size:4 }
+pre code { color:inherit; background:none; padding:0 }
+.k,.kd,.kn,.kp,.kc,.kt,.ow,.nb,.bp { color:#c9aeff }
+.s,.s1,.s2,.sa,.sb,.sc,.se,.si,.sr,.ss,.sh,.dl { color:#fbc596 }
+.m,.mi,.mf,.mh,.il,.mo { color:#ffaaa7 }
+.nc,.nf,.nd,.na,.nt,.nn,.fm,.nx { color:#96dcff }
+.c,.c1,.cm,.ch,.cp { color:#9cc1b5; font-style:italic }
+.nv,.no,.nl,.vc,.vi { color:#80e7d4 }
+dialog { width:min(940px,94vw); color:#ececf6; border:0; padding:0; border-radius:14px; background:#191d36 }
+dialog::backdrop { background:#0a0d21a8 }
+dialog .snippet { margin:0 }
+dialog pre { max-height:72vh }
+dialog .bar { padding-right:90px }
+#close { position:absolute; top:8px; right:14px }
+footer { margin-top:42px; border-top:1px solid var(--rule); display:flex; gap:20px; padding-top:22px; font-size:16px }
+footer a { text-decoration:none; font-weight:600 }
+footer a:last-child { margin-left:auto; text-align:right }
+@media (max-width:850px) {
+  body { font-size:16px }
+  header { gap:10px; height:60px; padding:0 16px }
+  header a:last-child { display:none }
+  .brand { font-size:18px }
+  .brand svg { width:30px }
+  #menu { display:block; padding:8px; margin-left:auto; font-size:15px }
+  aside { display:none; top:60px; width:min(325px,100%); box-shadow:0 20px 40px #1319382b }
+  aside.open { display:flex }
+  aside a { padding:11px }
+  main { margin:0; padding:24px 5vw 64px }
+  th,td { font-size:14px; padding:10px 8px }
+  .tabs a { padding:8px; font-size:14px }
+  .table { border-radius:10px }
+  pre { font-size:15px; padding:14px }
+}
+@media (max-width:570px) {
+  pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  .table:has(th:nth-child(3)) :is(table,tbody,tr,td) { display:block }
+  .table:has(th:nth-child(3)) thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .table:has(th:nth-child(3)) tr { padding:13px 15px }
+  .table:has(th:nth-child(3)) tr+tr { border-top:1px solid var(--rule) }
+  .table:has(th:nth-child(3)) td { padding:2px 0; border:0 }
+  .table:has(th:nth-child(3)) td:first-child { font-size:17px }
+  .table:has(th:nth-child(3)) td:last-child { color:var(--soft) }
+  thead th:first-child { width:37% }
+  .version { font-size:12px }
+  header { gap:8px; padding:0 10px }
+  .brand { gap:7px; font-size:17px }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#home">
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#222644"/>
+      <path d="M7 16v5m5-9v13m6-18v22m6-17v12m5-9v6" stroke="#ffa684" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>
+    VMF Tutorials
+  </a>
+  <span class="version">v@VERSION@</span>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="contents">Lessons ☰</button>
+  <a href="https://github.com/miho/VMF-Tutorials" target="_blank" rel="noopener">View on GitHub ↗</a>
+</header>
+<aside id="contents">
+  <input type="search" aria-label="Find a lesson" placeholder="Find a lesson">
+  <nav aria-label="Lessons">@NAV@</nav>
+  <p id="empty" hidden>No matching lessons</p>
+</aside>
+<main>
+  <div class="overline"></div>
+  <article aria-label="Tutorial"></article>
+  <footer></footer>
+</main>
+<dialog aria-label="Source file">
+  <button id="close" type="button">Close ×</button>
+  <div id="source"></div>
+</dialog>
+@PAGES@
+<script>
+const $ = selector => document.querySelector(selector);
+const links = [...document.querySelectorAll("aside a")];
+const search = $("input");
+const dialog = $("dialog");
+
+function showMenu(open) {
+  $("aside").classList.toggle("open", open);
+  $("#menu").setAttribute("aria-expanded", String(open));
+}
+function filter() {
+  const text = search.value.toLowerCase().trim();
+  for (const link of links) link.hidden = !link.textContent.trim().toLowerCase().includes(text);
+  $("#empty").hidden = links.some(link => !link.hidden);
+  for (const h of document.querySelectorAll("aside h2")) h.hidden = !!text;
+}
+function render() {
+  if (dialog.open) dialog.close();
+  showMenu(false);
+  const [route, anchor] = location.hash.slice(1).split("/");
+  let idx = links.findIndex(link => link.hash === "#" + route);
+  if (idx < 0) idx = 0;
+  const active = links[idx], key = active.hash.slice(1);
+  search.value = "";
+  filter();
+  links.forEach(link => link.removeAttribute("aria-current"));
+  active.setAttribute("aria-current", "page");
+  $("main").dataset.page = key;
+  $("article").replaceChildren(document.getElementById("page-" + key).content.cloneNode(true));
+  document.title = key === "home" ? "VMF Tutorials" : $("h1").textContent + " · VMF Tutorials";
+  $(".overline").hidden = key === "home";
+  $(".overline").textContent = /^\d/.test(key) ? "Java   /   Lesson " + key : "First project";
+  $("footer").replaceChildren();
+  for (const direction of [-1, 1]) {
+    const target = links[idx + direction];
+    if (!target) continue;
+    const link = document.createElement("a");
+    link.href = target.hash;
+    const title = target.lastChild.textContent.trim();
+    link.textContent = direction < 0 ? "← " + title : title + " →";
+    $("footer").append(link);
+  }
+  if (idx === 0) $("aside nav").scrollTop = 0;
+  else active.scrollIntoView({block:"nearest"});
+  window.scrollTo(0, 0);
+  if (anchor) document.getElementById(anchor)?.scrollIntoView();
+}
+search.addEventListener("input", filter);
+search.addEventListener("keydown", event => {
+  if (event.key === "Enter") links.find(link => !link.hidden)?.click();
+});
+$("#menu").onclick = () => showMenu(!$("aside").classList.contains("open"));
+$("#close").onclick = () => dialog.close();
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !dialog.open) showMenu(false);
+});
+document.addEventListener("click", async event => {
+  const source = event.target.closest("a[data-source]");
+  const button = event.target.closest(".copy");
+  if (source) {
+    event.preventDefault();
+    $("#source").replaceChildren(document.getElementById(source.dataset.source).content.cloneNode(true));
+    dialog.showModal();
+  } else if (button) {
+    const code = button.closest(".snippet").querySelector("code");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      const selection = getSelection();
+      selection.selectAllChildren(code);
+      button.textContent = "Selected";
+    }
+    setTimeout(() => button.textContent = "Copy", 1600);
+  } else if (event.target.closest('a[href^="#"]')?.hash === location.hash) {
+    render();
+  } else if (event.target.closest("main")) showMenu(false);
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

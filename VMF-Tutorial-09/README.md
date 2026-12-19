@@ -1,6 +1,6 @@
 # Tutorial 09 · Property defaults
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-08/README.md) · [Next](../VMF-Tutorial-10/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-08/README.md) · [Next](../VMF-Tutorial-10/README.md)
 
 Use `@DefaultValue` to choose a property's initial value. VMF reports a property as unset whenever its current value equals its default.
 
@@ -43,3 +43,7 @@ Initial name = my name, isSet = false
 After set: name = another name, isSet = true
 After unset: name = my name, isSet = false
 ```
+
+> **Try it**
+>
+> Replace `name.unset()` with `object.setName("my name")`. Check the last line to see why `isSet()` alone cannot tell you whether the setter ran.

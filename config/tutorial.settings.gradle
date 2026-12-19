@@ -1,7 +1,7 @@
-// Shared by the standalone builds for Tutorials 18–20.
+// Use the same release for generation, the runtime and Jackson.
 def versions = new Properties()
 file('../config/common.properties').withInputStream { versions.load(it) }
-def vmfVersion = versions.getProperty('vmf.collections.version')
+def vmfVersion = versions.getProperty('vmf.version')
 def useLocal = providers.gradleProperty('vmfLocal').isPresent()
 
 def tutorialRepositories = {
@@ -13,16 +13,7 @@ def tutorialRepositories = {
             }
         }
     }
-    maven {
-        name = 'CentralSnapshots'
-        url = uri('https://central.sonatype.com/repository/maven-snapshots/')
-        mavenContent { snapshotsOnly() }
-        content {
-            includeGroup 'eu.mihosoft.vmf'
-            includeGroup 'eu.mihosoft.vcollections'
-        }
-    }
-    mavenCentral { mavenContent { releasesOnly() } }
+    mavenCentral()
 }
 
 settings.pluginManagement {

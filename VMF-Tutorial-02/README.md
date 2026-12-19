@@ -1,6 +1,6 @@
 # Tutorial 02 · Observe property changes
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-01/README.md) · [Next](../VMF-Tutorial-03/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-01/README.md) · [Next](../VMF-Tutorial-03/README.md)
 
 Subscribe to changes of the `name` property on a generated `Parent`. The callback receives the property name and the old and new values. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial02/vmfmodel/Parent.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial02/Main.java)
 
@@ -30,3 +30,7 @@ name: null -> Parent 1
 name: Parent 1 -> Parent 2
 Name after unsubscribe: Parent 3
 ```
+
+> **Try it**
+>
+> Move `subscription.unsubscribe()` just before the second rename. Only the first change should reach the listener. The final getter should still return `Parent 3`.

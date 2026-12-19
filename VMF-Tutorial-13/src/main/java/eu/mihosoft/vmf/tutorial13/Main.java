@@ -12,7 +12,10 @@ public class Main {
                     property.getType().getName(), property.getType().isModelType());
         }
 
-        A a = A.newInstance();
+        var instance = A.type().newBuilder().with("name", "Draft").build();
+        if (!(instance instanceof A a) || !"Draft".equals(a.getName())) {
+            throw new AssertionError("Expected an A named Draft");
+        }
         Property name = a.vmf().reflect().propertyByName("name").orElseThrow();
         var listener = name.addChangeListener(change ->
                 System.out.println("name changed to " + a.getName()));

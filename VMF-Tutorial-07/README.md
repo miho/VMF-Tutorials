@@ -1,6 +1,6 @@
 # Tutorial 07 · Immutable objects and read-only views
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-06/README.md) · [Next](../VMF-Tutorial-08/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-06/README.md) · [Next](../VMF-Tutorial-08/README.md)
 
 Immutable objects have fixed values. A read-only view exposes the current values of a mutable object. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial07/vmfmodel/ImmutableType.java) · [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial07/Main.java)
 
@@ -61,3 +61,7 @@ Original through view: 24
 Independent copy: 36
 Shared interface: immutable, mutable
 ```
+
+> **Try it**
+>
+> Change `original` again after creating `copy`. The view should show the new value while the copy keeps its own value.

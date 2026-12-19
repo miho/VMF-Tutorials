@@ -1,6 +1,6 @@
-# Tutorial 17 · Record and replay portable changes
+# Tutorial 17 · Record and replay changes
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-16/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-16/README.md) · [Next](../VMF-Tutorial-18/README.md)
 
 To save and load a model as JSON, see [Tutorial 05b on Jackson](../VMF-Tutorial-05b/README.md). Here we also save the edits made after that snapshot.
 
@@ -8,7 +8,14 @@ To save and load a model as JSON, see [Tutorial 05b on Jackson](../VMF-Tutorial-
 
 ## Record transitions from a checkpoint
 
-Give objects persistent IDs so the same objects can be identified after loading a separate graph. The example's `JournalBinding` reads each document's `id`, gives its model type a stable wire name and identifies the model version.
+In the model, mark `String getId()` with `@Id` and the `Document` interface with `@WireName("document")`. VMF can now identify `"doc-1"` after a reload and build the binding from the generated model.
+
+```java
+private static final JournalBinding BINDING =
+        JournalBinding.forModel("tutorial17.document", 1, Document.class);
+```
+
+Here `1` is the version of the application's model. It is independent of the VMF release and the frame number.
 
 Save the starting document as `checkpoint.json` and open one recorder while the working model is still at that checkpoint. `JournalRecorder.start()` starts the underlying VMF change recording. VMF applies each model edit immediately, and the recorder captures the native changes as they happen, including changes made by ordinary transition methods called while it is open. Call `publishFrame()` after each transition to group its pending edits into one verified frame.
 
@@ -29,11 +36,15 @@ try (JournalRecorder recorder = JournalRecorder.start(working, BINDING, CHECKPOI
 
 The first frame contains the rename and the tag insertion. The second contains the next rename. `finish()` publishes any pending group and returns the verified journal. For a single transition, `JournalRecorder.recordFrame()` opens the recorder, runs the callback and returns the journal in one call.
 
-If your transitions already call `Changes.startTransaction()` and `Changes.publishTransaction()`, a recorder that is active during those edits can use the native transaction boundaries. Use that approach or `publishFrame()` for the session. The live `Changes` log alone holds edits tied to the original model. The portable journal comes from the active recorder. [VMF journal guide](https://github.com/miho/VMF/blob/v0.4.0/docs/change-journal.md)
+If your transitions already call `Changes.startTransaction()` and `Changes.publishTransaction()`, an active recorder can use those boundaries. Choose native transactions or `publishFrame()` for the session. The live `Changes` log holds edits tied to the original model. The recorder produces the journal.
+
+If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/v0.6.0/docs/change-journal.md)
 
 ## Replay the files
 
-`VMFJournalCodec.Format` in VMF 0.4.0 selects JSON, YAML or XML for the journal. Each file describes the same recorded changes. Load a fresh checkpoint for each replay.
+Use `VMFDocumentFormat` with `VMFJournalCodec` to choose JSON, YAML or XML. Each file describes the same recorded changes. Load a fresh checkpoint for each replay.
+
+**Journals are a preview in VMF 0.6.0.** The portable profile supports JSON and typed Protobuf on all four targets. YAML and XML belong to the extended Java and C# profile. The [cross-language journal example](https://github.com/miho/VMF/tree/v0.6.0/examples/journal-interop) covers the portable profile.
 
 ```java
 Files.writeString(journalFile, VMFJournalCodec.write(journal, format));
@@ -50,8 +61,12 @@ With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew
 
 ```text
 Frame 1: 2 operations
-Frame 2: 1 operations
+Frame 2: 1 operation
 JSON replay: Published [reviewed]
 YAML replay: Published [reviewed]
 XML replay: Published [reviewed]
 ```
+
+> **Try it**
+>
+> Remove just the first `publishFrame()` call. Look for one frame with three operations and the same final title after replay.

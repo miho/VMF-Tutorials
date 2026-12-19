@@ -1,6 +1,6 @@
 # Tutorial 10 · Equality and hash codes
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-09/README.md) · [Next](../VMF-Tutorial-11/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-09/README.md) · [Next](../VMF-Tutorial-11/README.md)
 
 The two model types have the same scalar properties, `id` and `data`. Their equality rules use different sets of properties. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial10/vmfmodel/EqualsAndHashCode.java)
 
@@ -45,3 +45,7 @@ Same ID, different data: false
 Ignoring data, same ID: true
 Ignoring data, same hash: true
 ```
+
+> **Try it**
+>
+> Remove `@IgnoreEquals` from `ObjectToCompareId`. The two objects with different data should now compare unequal.

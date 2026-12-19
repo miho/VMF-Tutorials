@@ -1,6 +1,6 @@
 # Tutorial 06 · Graph traversal and property order
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-05b/README.md) · [Next](../VMF-Tutorial-07/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-05b/README.md) · [Next](../VMF-Tutorial-07/README.md)
 
 The model assigns traversal positions with `@PropertyOrder`. The example uses that order to visit and filter nodes. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial06/vmfmodel/Node.java) · [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial06/Main.java)
 
@@ -63,3 +63,7 @@ child 1
 Containment tree
 root
 ```
+
+> **Try it**
+>
+> Swap the indices of `child1` and `child3` in the model. Compare the order of the property names with the first traversal.

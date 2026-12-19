@@ -1,8 +1,8 @@
 # Tutorial 18 · Multiplicity, model validation, lists and sets
 
-**VMF 0.4.1 and later.** The example uses the matching `0.4.1-SNAPSHOT` builds of VMF and VMF Jackson. [Version guide](../README.md#vmf-versions)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-17/README.md) · [Next](../VMF-Tutorial-19/README.md)
 
-A workshop needs one to four stations. Its setup steps have an order and each step occurs once. A capability such as `"measure"` can be advertised once, in any order.
+A [workshop](src/main/vmf/eu/mihosoft/vmf/tutorial18/vmfmodel/Workshop.java) needs one to four stations. Its setup steps have an order and each step occurs once. A capability such as `"measure"` can be advertised once, in any order.
 
 ```java
 @Contains(opposite = "workshop")
@@ -43,9 +43,9 @@ A workshop that advertises `measure` needs a `calibrate` setup step. Build a val
 
 ```java
 var validator = ModelValidator.builder()
-        .withRule(Workshop.class, (workshop, context) -> {
-            if (workshop.getCapabilities().contains("measure")
-                    && !workshop.getSetupSteps().contains("calibrate")) {
+        .withRule(Workshop.class, (value, context) -> {
+            if (value.getCapabilities().contains("measure")
+                    && !value.getSetupSteps().contains("calibrate")) {
                 context.report(ValidationIssue.Severity.ERROR, "workshop.calibration", "setupSteps",
                         "A measuring workshop needs a calibration step");
             }
@@ -59,8 +59,19 @@ The workshop passes `workshop.vmf().content().validate()` once the station is re
 
 Pass the same validator to `VMFJacksonModule.withModelValidator(validator)` to check the completed model on import. The example enables `withReferences(true)` to preserve the workshop's inspection-station reference. The invalid import throws `VMFValidationException` with the calibration issue in `getReport()`.
 
-Generate a Draft-07 document schema with `VMFJsonSchemaGenerator`. It projects the portable getter constraints. For the calibration rule, the example calls `withTypeConstraint(Workshop.class, assertion)` with a separate `if` / `then` assertion. It uses the serialized field names `capabilities` and `setupSteps` and checks whether their arrays contain `measure` and `calibrate`. The program runs a JSON Schema validator on both documents. The uncalibrated document fails, and the updated document passes both JSON Schema validation and VMF validation on import.
+Generate a Draft-07 document schema with `VMFJsonSchemaGenerator.newInstance()`. It projects the portable getter constraints. For the calibration rule, the example calls `withTypeConstraint(Workshop.class, assertion)` with a separate `if` / `then` assertion. It uses the serialized field names `capabilities` and `setupSteps` and checks whether their arrays contain `measure` and `calibrate`. The program runs a JSON Schema validator on both documents. The uncalibrated document fails, and the updated document passes both JSON Schema validation and VMF validation on import.
 
-## Run the example
+## Run the lesson
 
-With JDK 21, open `VMF-Tutorial-18` and run `./gradlew run` on macOS or Linux, or `.\gradlew.bat run` on Windows. Add `--refresh-dependencies` if Gradle has cached an older snapshot, or `-PvmfLocal` to use your own build from Maven Local. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial18/Main.java)
+With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+
+The [program](src/main/java/eu/mihosoft/vmf/tutorial18/Main.java) deliberately starts with invalid data. The `ERROR` lines describe the problems it fixes. Look for these final lines.
+
+```text
+The calibrated workshop passed schema validation and model validation on import.
+Setup order: [connect, calibrate]
+```
+
+> **Try it**
+>
+> Insert `station.setPowerWatts(101)` just before `validate()` in `demonstrateDeclaredConstraints`. The range issue should still appear, this time above the upper limit.

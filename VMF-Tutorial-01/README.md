@@ -1,8 +1,8 @@
 # Tutorial 01 · Define your first VMF model
 
-[Tutorial index](../README.md) · [Next](../VMF-Tutorial-02/README.md)
+[Java lessons](../README.md#java-lessons) · [Next](../VMF-Tutorial-02/README.md)
 
-Define a model as a Java interface, then use the generated type from regular Java code.
+Define a model as a Java interface, then use the generated type from regular Java code. To see the same declarations generate four languages, try the [playlist project](../start/README.md).
 
 ## Define and generate the model
 
@@ -33,3 +33,7 @@ Parent name: My Name
 ```
 
 To generate sources without running the example, call `./gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. Look for the generated Java under `build/generated-src/vmf-main`.
+
+> **Try it**
+>
+> Add `int getAge();` to `Parent` and call `parent.setAge(7)` in `Main`. Run again and find both methods in the generated `Parent.java`.

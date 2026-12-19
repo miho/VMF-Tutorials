@@ -3,16 +3,10 @@ plugins {
     id 'eu.mihosoft.vmf'
 }
 
-repositories {
-    clear()
-    mavenCentral()
-}
-
-def versions = new Properties()
-file('../config/common.properties').withInputStream { versions.load(it) }
+repositories.clear() // Use the repositories from settings.
 
 dependencies {
-    implementation "eu.mihosoft.vmf:vmf-jackson:${versions.getProperty('vmf.version')}"
+    implementation libs.vmf.jackson
 }
 
 application {

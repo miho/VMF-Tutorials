@@ -1,6 +1,6 @@
 # Tutorial 14 · Document a model
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-13/README.md) · [Next](../VMF-Tutorial-15/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-13/README.md) · [Next](../VMF-Tutorial-15/README.md)
 
 Use `@Doc` to carry domain documentation from the model definition into the generated Java API. Put it on a model interface to describe the type or on a getter to describe a property.
 
@@ -30,4 +30,8 @@ Light switch: Off -> On (Press switch)
 
 Open `build/docs/javadoc/index.html` and choose `FSM` or `FSM.Builder` to see the generated documentation. You can also inspect the generated Java sources under `build/generated-src/vmf-main`.
 
-VMF 0.4.0 emits some invalid cross-references in generated Javadoc. This tutorial relaxes Javadoc's doclint checks so it can generate the HTML and surface those references as warnings.
+VMF 0.6.0 still generates some invalid `@see` links, including links to setters for collection properties. The [build](build.gradle) disables doclint for this lesson so Javadoc can produce the HTML. You may see warnings about those links.
+
+> **Try it**
+>
+> Edit the `@Doc` text on `FSM.getName()`. Regenerate Javadoc and find your sentence in the HTML for `FSM`.

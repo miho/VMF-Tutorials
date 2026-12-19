@@ -13,10 +13,9 @@ application {
 }
 
 tasks.named('javadoc', Javadoc) {
-    // VMF 0.4.0 generates a few @see tags that point to missing methods.
+    // VMF 0.6.0 emits broken @see tags in the generated interfaces.
     options.addBooleanOption('Xdoclint:none', true)
 }
-
 
 tasks.named('check') {
     dependsOn tasks.named('javadoc')

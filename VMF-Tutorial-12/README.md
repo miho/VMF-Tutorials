@@ -1,6 +1,6 @@
 # Tutorial 12 · Deep and shallow copies
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-11/README.md) · [Next](../VMF-Tutorial-13/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-11/README.md) · [Next](../VMF-Tutorial-13/README.md)
 
 Use `vmf().content().deepCopy()` to copy a model graph. Use `shallowCopy()` when a new top-level object should reuse the original reference values.
 
@@ -40,3 +40,7 @@ With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew
 | Original | `shared edit` |
 | Deep copy | `deep edit` |
 | Shallow copy | `shared edit` |
+
+> **Try it**
+>
+> Edit the second item through the shallow copy. Read its ID from the original and the deep copy to see which store shares it.

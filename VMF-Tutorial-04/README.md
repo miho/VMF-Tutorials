@@ -1,6 +1,6 @@
 # Tutorial 04 · Undo and redo on a live model
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-03b/README.md) · [Next](../VMF-Tutorial-05/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03b/README.md) · [Next](../VMF-Tutorial-05/README.md)
 
 Record a rename and a child insertion as one edit. Both changes are then available for undo on the same working model. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
@@ -33,7 +33,7 @@ for (Change change : edit.changes()) {
 }
 ```
 
-To save edits and replay them against an independent checkpoint, see [Portable changes](../VMF-Tutorial-17/README.md).
+To save edits and replay them against an independent checkpoint, see [Change journals](../VMF-Tutorial-17/README.md).
 
 ## Run the lesson
 
@@ -46,3 +46,7 @@ After redo: Published (children: 1)
 Same child instance: true
 Undo allowed after a later edit: false
 ```
+
+> **Try it**
+>
+> Comment out the final `root.setName("Edited later")`. The last call to `isUndoable()` should now return `true`.

@@ -1,0 +1,1 @@
+mihosoft-vmf-runtime==0.6.0

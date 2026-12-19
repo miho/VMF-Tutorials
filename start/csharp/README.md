@@ -1,0 +1,73 @@
+# Your first playlist in C#
+
+[All guides](../README.md) · [Java](../java/README.md) · **C#** · [TypeScript](../typescript/README.md) · [Python](../python/README.md)
+
+Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](Program.cs)
+
+## Run the player
+
+Use **JDK 21** for generation and the **.NET 10 SDK** to build and run the player. The [project](Playlist.csproj) restores `Mihosoft.Vmf.Runtime` 0.6.0 from NuGet.
+
+From the root of [VMF-Tutorials](../../README.md), open `start`.
+
+**macOS or Linux**
+
+```sh
+cd start
+sh gradlew vmfGenModelSources
+dotnet run --project csharp
+```
+
+**Windows PowerShell**
+
+```powershell
+cd start
+.\gradlew.bat vmfGenModelSources
+dotnet run --project csharp
+```
+
+Look for `Now playing: Dusk` and the new file `build/csharp.json`.
+
+The project compiles `build/generated-src/vmf-main-csharp/Radio/Model.g.cs` alongside [Program.cs](Program.cs). Import the generated namespace with `using Radio;`. Once the model is generated, `dotnet run --project csharp` is enough for edits to the player.
+
+## Build the playlist
+
+Use object initializers for the two tracks. The generated `Tracks` property already holds a managed collection.
+
+```csharp
+var daybreak = new Track { Id = "t1", Title = "Daybreak" };
+var dusk = new Track { Id = "t2", Title = "Dusk" };
+var playlist = new Playlist();
+playlist.Tracks.Add(daybreak);
+playlist.Tracks.Add(dusk);
+playlist.CurrentTrack = dusk;
+```
+
+After the second `Add`, `ReferenceEquals(dusk.Playlist, playlist)` is true. Setting `CurrentTrack` selects the existing object.
+
+## Save and reopen
+
+Use the generated `ModelSnapshot` class. Its JSON writer keeps references by default. Supply the root type as the generic argument when reading.
+
+```csharp
+const string output = "build/csharp.json";
+File.WriteAllText(output, ModelSnapshot.Write(playlist));
+
+var input = args.Length == 0 ? output : args[0];
+var restored = ModelSnapshot.Read<Playlist>(File.ReadAllText(input));
+```
+
+In the file, `"currentTrack":"t2"` refers to the track with `"id":"t2"`. `ReferenceEquals(restored.CurrentTrack, restored.Tracks[1])` checks object identity. The player also checks that the track's `Playlist` is the restored owner.
+
+## Try an edit
+
+Add these lines at the end of the program, after the identity check. Run it again.
+
+```csharp
+current.Title = "Afterglow";
+Console.WriteLine(restored.Tracks[1]?.Title);
+```
+
+The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
+
+[Exchange a playlist](../README.md#exchange-a-playlist) · [Generate during an MSBuild build](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-generation) · [Bind a collection to a .NET view](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/csharp.md#native-collection-binding)

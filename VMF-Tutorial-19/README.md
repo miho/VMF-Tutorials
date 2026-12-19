@@ -1,8 +1,8 @@
 # Tutorial 19 · Looking up model objects by key
 
-**VMF 0.4.1 and later.** This example currently uses `0.4.1-SNAPSHOT`. [Version guide](../README.md#vmf-versions)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-18/README.md) · [Next](../VMF-Tutorial-20/README.md)
 
-A catalog owns its items. Looking up an item by SKU should return the very same object held by the catalog.
+A [catalog](src/main/vmf/eu/mihosoft/vmf/tutorial19/vmfmodel/Catalog.java) owns its items. Looking up an item by SKU should return the very same object held by the catalog.
 
 ```java
 @Contains
@@ -11,6 +11,14 @@ Item[] getItems();
 ```
 
 `catalog.findItemsBySku("G-27")` returns an `Optional<Item>`. The item list is the source of truth. The same declaration can use a model reference as its key. In this example an inspection references its item and owns several readings. `catalog.findInspectionsByItem(gauge)` looks up the inspection by the identity of that item.
+
+The [program](src/main/java/eu/mihosoft/vmf/tutorial19/Main.java) changes the SKU. The old key stops matching and the new one works through the read-only view as well.
+
+```java
+gauge.setSku("G-28");
+boolean oldKeyGone = catalog.findItemsBySku("G-27").isEmpty();
+boolean newKeyFound = catalog.asReadOnly().findItemsBySku("G-28").isPresent();
+```
 
 For plain values, declare a `VMap<K,V>`. This example binds a generic table to integer years and stock counts.
 
@@ -23,6 +31,14 @@ interface Table<K, V> {
 interface StockByYear extends Table<Integer, Integer> {}
 ```
 
-## Run the example
+## Run the lesson
 
-With JDK 21, open `VMF-Tutorial-19` and run `./gradlew run` on macOS or Linux, or `.\gradlew.bat run` on Windows.
+With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+
+```text
+G-28 measured 19.75
+```
+
+> **Try it**
+>
+> Look up `"G-27"` again just after the rename. Compare the empty result with the object returned by `findItemsBySku("G-28")`.

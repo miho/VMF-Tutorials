@@ -1,6 +1,6 @@
 # Tutorial 13 · The reflection API
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-12/README.md) · [Next](../VMF-Tutorial-14/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-12/README.md) · [Next](../VMF-Tutorial-14/README.md)
 
 VMF reflection lets tools discover a model's types and properties at runtime and work with properties by name. The [model](src/main/vmf/eu/mihosoft/vmf/tutorial13/vmfmodel/Reflection.java) defines a type `A` with a string property and a reference to another `A`. Type `B` extends `A`.
 
@@ -18,12 +18,24 @@ for (Property property : type.properties()) {
 
 The `a` property has a model type, while `name` is a Java string. The [example](src/main/java/eu/mihosoft/vmf/tutorial13/Main.java) also uses `B.type().superTypes()` to find the parent type and `type.annotationByKey("my-key")` to read the annotation declared on `A`. See [Tutorial 11](../VMF-Tutorial-11/README.md) for property annotations.
 
+## Create an instance by property name
+
+In VMF 0.6 you can use a type selected at runtime to construct an object. For example, an editor could build a node from a form field named `name`.
+
+```java
+var instance = A.type().newBuilder().with("name", "Draft").build();
+if (!(instance instanceof A a) || !"Draft".equals(a.getName())) {
+    throw new AssertionError("Expected an A named Draft");
+}
+```
+
+The builder takes the exact model property name. Use `A.type().canInstantiate()` on a [model type](https://github.com/miho/VMF/blob/v0.6.0/docs/reflective-construction.md#java) before offering it in a picker. An interface-only declaration has no factory.
+
 ## Edit an instance
 
 Use `a.vmf().reflect()` to read or edit the values of a particular instance. This form also gives a listener a concrete object to observe.
 
 ```java
-A a = A.newInstance();
 Property name = a.vmf().reflect().propertyByName("name").orElseThrow();
 var listener = name.addChangeListener(change ->
         System.out.println("name changed to " + a.getName()));
@@ -46,3 +58,7 @@ Supertypes of B:
 eu.mihosoft.vmf.tutorial13.A
 Annotation on A: info about type a
 ```
+
+> **Try it**
+>
+> Print `a.getName()` just before installing the listener. You should see `Draft` before the later rename triggers the callback.

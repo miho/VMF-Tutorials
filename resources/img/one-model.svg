@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="304" viewBox="0 0 1080 304" role="img" aria-labelledby="title summary">
+  <title id="title">One model. Four languages.</title>
+  <desc id="summary">A record with the tracks Daybreak and Dusk connects to Java, C#, TypeScript and Python.</desc>
+  <defs>
+    <linearGradient id="ink" x1="0" x2="1" y1="0" y2="0.35">
+      <stop stop-color="#151a32"/><stop offset="1" stop-color="#232043"/>
+    </linearGradient>
+    <radialGradient id="disk">
+      <stop stop-color="#343353"/><stop offset="1" stop-color="#10152a"/>
+    </radialGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#ffce91"/><stop offset=".62" stop-color="#ff856f"/><stop offset="1" stop-color="#da6085"/>
+    </linearGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#adb9ef" opacity=".18"/>
+    </pattern>
+    <clipPath id="label"><circle r="49"/></clipPath>
+  </defs>
+
+  <rect width="1080" height="304" rx="20" fill="url(#ink)"/>
+  <rect x="474" y="12" width="420" height="280" fill="url(#grid)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g fill="#ffc097" font-size="16" font-weight="bold" letter-spacing="3">
+      <path d="M55 57v-6m7 11V46m7 20V42m7 17V49m7 13V46m7 11v-6" fill="none" stroke="#ffc097" stroke-linecap="round" stroke-width="3"/>
+      <text x="109" y="60">THE PLAYLIST</text>
+    </g>
+    <g font-weight="bold" font-size="58" letter-spacing="-2.2" fill="#fff9ee">
+      <text x="51" y="136">One model.</text>
+      <text x="51" y="197">Four languages.</text>
+    </g>
+    <g font-size="19" fill="#e1e4ff">
+      <text x="55" y="260"><tspan fill="#ffb28d" font-weight="bold">01</tspan>  Daybreak</text>
+      <path d="M199 254h45" stroke="#656586" stroke-width="2"/>
+      <text x="264" y="260"><tspan fill="#ffb28d" font-weight="bold">02</tspan>  Dusk</text>
+    </g>
+    <g fill="none" stroke-width="3">
+      <path d="M710 122C794 122 774 59 841 59H881" stroke="#ffab87"/>
+      <path d="M710 142C810 142 795 121 841 121H881" stroke="#c6a9ff"/>
+      <path d="M710 162C810 162 795 183 841 183H881" stroke="#83ceff"/>
+      <path d="M710 182C794 182 774 245 841 245H881" stroke="#77e5ca"/>
+    </g>
+    <g font-size="25" font-weight="bold">
+      <circle cx="881" cy="59" r="6" fill="#ffab87"/><text x="905" y="67" fill="#ffab87">Java</text>
+      <circle cx="881" cy="121" r="6" fill="#c6a9ff"/><text x="905" y="129" fill="#c6a9ff">C#</text>
+      <circle cx="881" cy="183" r="6" fill="#83ceff"/><text x="905" y="191" fill="#83ceff">TypeScript</text>
+      <circle cx="881" cy="245" r="6" fill="#77e5ca"/><text x="905" y="253" fill="#77e5ca">Python</text>
+    </g>
+  </g>
+
+  <g transform="translate(633 152)">
+    <circle r="130" fill="url(#disk)" stroke="#68618b" stroke-width="1.5"/>
+    <g fill="none" stroke="#474365">
+      <circle r="123"/><circle r="118"/><circle r="113"/><circle r="108"/>
+      <circle r="103"/><circle r="98"/><circle r="93"/><circle r="88"/>
+      <circle r="83"/><circle r="78"/><circle r="73"/><circle r="68"/>
+      <circle r="63"/><circle r="58"/>
+    </g>
+    <path d="M-50 -119 A129 129 0 0 0 -125 -31 L-52 -13 A54 54 0 0 1 -21 -50Z
+             M50 119 A129 129 0 0 0 125 31 L52 13 A54 54 0 0 1 21 50Z" fill="#928ff3" opacity=".18"/>
+    <g fill="none" stroke-linecap="round" stroke-width="2">
+      <path d="M-112 -49A122 122 0 0 1 -74 -97M74 97A122 122 0 0 0 112 49" stroke="#bca2ff"/>
+      <path d="M-71 -74A103 103 0 0 1 8 -103M71 74A103 103 0 0 1 -8 103" stroke="#6485c6"/>
+      <path d="M-70 31A77 77 0 0 1 -48 -60M48 60A77 77 0 0 0 70 -31" stroke="#7974bd"/>
+    </g>
+    <g clip-path="url(#label)">
+      <circle r="49" fill="url(#sunset)"/>
+      <circle cx="-10" cy="-12" r="19" fill="#ffe2a5"/>
+      <path d="M-50 13L-31 6 -17 14 9 -7 18 2 38 -18 50 -11V50H-50Z" fill="#aa507f"/>
+      <path d="M-50 5L-28 15 -18 11 7 28 31 12 50 9V50H-50Z" fill="#493866"/>
+      <path d="M-50 31L-26 26 -6 33 11 28 30 31 50 24V50H-50Z" fill="#28274e"/>
+      <circle r="6" stroke="#ffd19e" stroke-width="2" fill="#151a32"/>
+    </g>
+  </g>
+</svg>

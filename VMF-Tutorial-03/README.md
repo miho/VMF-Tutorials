@@ -1,6 +1,6 @@
 # Tutorial 03 · Containment references
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-02/README.md) · [Next](../VMF-Tutorial-03b/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-02/README.md) · [Next](../VMF-Tutorial-03b/README.md)
 
 Containment establishes ownership. A model object can belong to one container at a time, and moving it preserves its identity. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial03/vmfmodel/Parent.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial03/Main.java)
 
@@ -54,3 +54,7 @@ Child value after the move: 43
 List child's parent: Root
 Containment cycle rejected
 ```
+
+> **Try it**
+>
+> Subscribe on `secondParent` instead of `firstParent`. The listener should now see `42 -> 43` after the move.

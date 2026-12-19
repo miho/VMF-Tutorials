@@ -1,0 +1,98 @@
+# One playlist in four languages
+
+[Tutorial index](../README.md) · [Java](java/README.md) · [C#](csharp/README.md) · [TypeScript](typescript/README.md) · [Python](python/README.md)
+
+A player needs to remember two tracks and one selection. **Dusk** is both the second track in the list and the track that's playing. Change its title through one path and the other path should show the edit.
+
+![Playlist owns Daybreak and Dusk. The currentTrack reference points to Dusk in that same list.](../resources/img/playlist.svg)
+
+## Choose a guide
+
+Each guide starts in the `start` directory of this repository. Install **JDK 21** for generation, then follow one guide.
+
+| Guide | Program | Output |
+| :--- | :--- | :--- |
+| [Java](java/README.md) | [Main.java](java/Main.java) | `build/java.json` |
+| [C#](csharp/README.md) | [Program.cs](csharp/Program.cs) | `build/csharp.json` |
+| [TypeScript](typescript/README.md) | [main.ts](typescript/main.ts) | `build/typescript.json` |
+| [Python](python/README.md) | [main.py](python/main.py) | `build/python.json` |
+
+## Read the model
+
+The generator reads [Playlist.java](src/main/vmf/radio/vmfmodel/Playlist.java). The package ends in `.vmfmodel`. That suffix disappears from the generated APIs.
+
+```java
+interface Playlist {
+    @Contains(opposite = "playlist")
+    Track[] getTracks();
+
+    Track getCurrentTrack();
+}
+
+interface Track {
+    @Id
+    String getId();
+    String getTitle();
+
+    @Container(opposite = "tracks")
+    Playlist getPlaylist();
+}
+```
+
+- **Ownership** comes from `@Contains`. Adding a track to the generated collection also sets the opposite `@Container` property on the track.
+- **Selection** is an ordinary reference. Assigning `currentTrack` points at an existing object without moving it or adding another entry.
+- **Identity in the file** comes from `@Id`. Give each track a unique ID so a reader can reconnect the selection even when two tracks share a title.
+
+The [Gradle build](build.gradle) generates Java by default and requests three additional targets.
+
+```groovy
+vmf {
+    targets = ['csharp', 'typescript', 'python']
+}
+```
+
+After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. The files under `build/generated-src` are disposable. Changes to a client program only need that language's build or run command.
+
+## Exchange a playlist
+
+Every program writes its own file before reading it back. Open any of the four files and look for the matching `t2` values.
+
+```json
+{
+  "currentTrack": "t2",
+  "tracks": [
+    { "id": "t1", "title": "Daybreak" },
+    { "id": "t2", "title": "Dusk" }
+  ]
+}
+```
+
+Complete any two guides. In the first program's JSON file, change the title `Dusk` to `Afterglow`. Leave the ID and list order alone. From `start`, give the second program that file as its input. These examples show one pairing per reader.
+
+| Reader | Example command on macOS or Linux |
+| :--- | :--- |
+| Java | `sh gradlew run --args=build/python.json` |
+| C# | `dotnet run --project csharp -- build/java.json` |
+| TypeScript | `npm start -- build/csharp.json` |
+| Python | `.venv/bin/python python/main.py build/typescript.json` |
+
+Use `.\gradlew.bat` and `.\.venv\Scripts\python.exe` on Windows. The second program should print `Now playing: Afterglow`. Rerunning the writer replaces its own file. Use a copy if you want to keep edits.
+
+## Check all four programs
+
+With all four toolchains installed, run the following in `start` on macOS or Linux.
+
+```sh
+sh gradlew clean installDist run
+dotnet run --project csharp
+npm ci
+npm start
+python3 -m venv .venv
+.venv/bin/python -m pip install -r python/requirements.txt
+.venv/bin/python python/main.py
+.venv/bin/python check.py
+```
+
+On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) compares version pins and JSON values. It gives each of the 16 writer/reader pairs a distinct title so a reader that ignores its input will fail.
+
+For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-workshop).

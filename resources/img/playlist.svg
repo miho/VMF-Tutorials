@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="268" viewBox="0 0 960 268" role="img" aria-labelledby="title summary">
+  <title id="title">One track, two ways to reach it</title>
+  <desc id="summary">The tracks collection owns Daybreak and Dusk. The currentTrack property refers to the same Dusk object with ID t2.</desc>
+  <rect width="960" height="268" rx="18" fill="#181c36"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="40" y="35" width="288" height="198" rx="14" fill="#262b4b" stroke="#56577a"/>
+    <text x="66" y="82" font-size="30" fill="#fff9ee" font-weight="bold">Playlist</text>
+    <path d="M40 104H328" stroke="#56577a"/>
+    <g font-family="Consolas, Menlo, monospace" font-size="23">
+      <text x="66" y="145" fill="#86e4cf">tracks</text>
+      <text x="66" y="201" fill="#ffae8b">currentTrack</text>
+    </g>
+    <g stroke-width="3" fill="none">
+      <path d="M305 138H381Q403 138 403 116V88Q403 66 425 66H600M403 114V148Q403 165 422 165H600" stroke="#86e4cf"/>
+      <path d="M305 194H385C435 194 418 212 469 212H600" stroke="#ffae8b" stroke-dasharray="8 7"/>
+    </g>
+    <g fill="#86e4cf">
+      <circle cx="305" cy="138" r="6"/>
+      <path d="M594 58L609 66 594 74ZM594 157L609 165 594 173Z"/>
+    </g>
+    <g fill="#ffae8b">
+      <circle cx="305" cy="194" r="6"/>
+      <path d="M594 204L609 212 594 220Z"/>
+    </g>
+    <g font-weight="bold" font-size="18">
+      <text x="457" y="55" fill="#86e4cf">owns</text>
+      <text x="457" y="154" fill="#86e4cf">owns</text>
+      <text x="457" y="240" fill="#ffae8b">selects</text>
+    </g>
+    <rect x="615" y="25" width="304" height="83" rx="14" fill="#262b4b" stroke="#56577a"/>
+    <rect x="615" y="135" width="304" height="105" rx="14" fill="#332b48" stroke="#ffae8b" stroke-width="2"/>
+    <g fill="#fff9ee" font-size="26" font-weight="bold">
+      <text x="699" y="76">Daybreak</text>
+      <text x="699" y="197">Dusk</text>
+    </g>
+    <g font-family="Consolas, Menlo, monospace" font-size="22" fill="#cbc8ed">
+      <text x="642" y="75">t1</text>
+      <text x="642" y="196">t2</text>
+    </g>
+    <path d="M842 193v-10m8 18v-26m8 34v-42m8 31v-20m8 26v-32m8 21v-10" fill="none" stroke="#ffae8b" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

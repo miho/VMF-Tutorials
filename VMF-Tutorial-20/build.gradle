@@ -3,8 +3,7 @@ plugins {
     id 'eu.mihosoft.vmf'
 }
 
-// Use the tutorial repositories from settings in place of VMF's defaults.
-repositories.clear()
+repositories.clear() // Use the repositories from settings.
 
 dependencies {
     implementation libs.vmf.jackson

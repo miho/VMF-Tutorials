@@ -78,9 +78,8 @@ public class Main {
         }
         report.getIssues().forEach(System.out::println);
 
-        var mode = VMFJacksonModule.RUNTIME_TYPE.EXPERIMENTAL;
         var mapper = new ObjectMapper().registerModule(
-                VMFJacksonModule.newInstance(mode).withReferences(true).withModelValidator(validator));
+                VMFJacksonModule.newInstance().withReferences(true).withModelValidator(validator));
         var document = mapper.writeValueAsBytes(workshop);
         try {
             mapper.readValue(document, Workshop.class);
@@ -93,7 +92,7 @@ public class Main {
             }
         }
 
-        var schema = VMFJsonSchemaGenerator.newInstance(mode)
+        var schema = VMFJsonSchemaGenerator.newInstance()
                 .withReferences(true)
                 .withTypeConstraint(Workshop.class, Map.of(
                         "if", Map.of("required", List.of("capabilities"), "properties",

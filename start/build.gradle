@@ -1,0 +1,20 @@
+plugins {
+    id 'application'
+    id 'eu.mihosoft.vmf'
+}
+
+repositories.clear() // Use the repositories from settings.
+
+vmf {
+    targets = ['csharp', 'typescript', 'python']
+}
+
+sourceSets.main.java.srcDir 'java'
+
+dependencies {
+    implementation libs.vmf.jackson
+}
+
+application {
+    mainClass = 'Main'
+}

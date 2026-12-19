@@ -9,8 +9,7 @@ import java.nio.file.Path;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        var mode = VMFJacksonModule.RUNTIME_TYPE.EXPERIMENTAL;
-        var mapper = new ObjectMapper().registerModule(VMFJacksonModule.newInstance(mode));
+        var mapper = new ObjectMapper().registerModule(VMFJacksonModule.newInstance());
 
         Track track = Track.newBuilder().withTitle("Daybreak").withSeconds(180).build();
         String json = mapper.writeValueAsString(track);
@@ -20,7 +19,6 @@ public class Main {
 
         Track second = Track.newBuilder().withTitle("Dusk").withSeconds(210).build();
         Playlist playlist = Playlist.newBuilder().withTracks(track, second).build();
-        playlist.setCurrentTrack(track);
 
         Path directory = Files.createDirectories(Path.of("build", "tutorial-output"));
         Path file = directory.resolve("playlist.json");
@@ -33,13 +31,13 @@ public class Main {
         checkTrack(track, loaded.getTracks().get(0));
         checkTrack(second, loaded.getTracks().get(1));
 
+        playlist.setCurrentTrack(track);
         saveWithReferences(playlist);
     }
 
     private static void saveWithReferences(Playlist playlist) throws IOException {
-        var mode = VMFJacksonModule.RUNTIME_TYPE.EXPERIMENTAL;
         var mapper = new ObjectMapper().registerModule(
-                VMFJacksonModule.newInstance(mode).withReferences(true));
+                VMFJacksonModule.newInstance().withReferences(true));
         String json = mapper.writeValueAsString(playlist);
         System.out.println(json);
         Playlist restored = mapper.readValue(json, Playlist.class);

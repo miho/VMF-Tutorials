@@ -1,6 +1,6 @@
 # Tutorial 11 · Model annotations
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-10/README.md) · [Next](../VMF-Tutorial-12/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-10/README.md) · [Next](../VMF-Tutorial-12/README.md)
 
 Use `@Annotation` to add key-value metadata to a model type or property. In this lesson, a node has two input properties and one output property. The [model definition](src/main/vmf/eu/mihosoft/vmf/tutorial11/vmfmodel/Annotations.java) uses `api` as the metadata key.
 
@@ -43,3 +43,7 @@ input a -> node:a
 input b -> node:b
 output c -> node:c
 ```
+
+> **Try it**
+>
+> Change the metadata on `getB()` to `"output"`. Run the program again and find `b` in the output group without changing the filter.

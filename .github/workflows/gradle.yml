@@ -25,3 +25,38 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: call build-and-run-all.bat
+
+  playlist:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: start
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Generate the model and run the four guides
+        run: |
+          sh gradlew clean installDist run
+          dotnet run --project csharp
+          npm ci
+          npm start
+          python -m pip install -r python/requirements.txt
+          python python/main.py
+      - name: Check release versions and exchange all four playlists
+        run: python check.py
+      - name: Build the offline reader and check local links
+        run: |
+          python -m pip install -r ../reader/requirements.txt
+          python ../reader/build.py

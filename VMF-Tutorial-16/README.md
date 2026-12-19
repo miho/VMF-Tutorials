@@ -1,8 +1,8 @@
 # Tutorial 16 · Generating models with Maven
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-17/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-17/README.md)
 
-This tutorial uses `eu.mihosoft.vmf:vmf-maven-plugin:0.4.0` and `vmf-runtime` from Maven Central. [POM](pom.xml)
+This tutorial uses `eu.mihosoft.vmf:vmf-maven-plugin:0.6.0` and `vmf-runtime` from Maven Central. [POM](pom.xml)
 
 ## How the build works
 
@@ -20,3 +20,7 @@ mvn -B -ntp clean verify
 ```
 
 The build generates and compiles the model and prints `Hello from Maven!`.
+
+> **Try it**
+>
+> Change the greeting passed to `withMessage` in `Main.java` and rerun `mvn verify`. Find the generated `Greeting.java` under `target/generated-sources/java-vmf`.

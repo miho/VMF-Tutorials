@@ -1,6 +1,8 @@
 # Tutorial 20b · Choosing a generic bound
 
-**VMF 0.4.1 and later.** These examples and generator diagnostics were verified with `0.4.1-SNAPSHOT`. [Version guide](../README.md#vmf-versions)
+[Java lessons](../README.md#java-lessons) · [Previous](README.md) · [VMF 0.6.0](../README.md#vmf-versions)
+
+This optional companion uses the model from Tutorial 20. The snippets and the rejected declarations were checked with the 0.6.0 generator.
 
 A type parameter on a model interface can describe either a value or a model reference. The supplier’s shelf holds products with SKUs. If the stockroom also recorded a delivery count, that property could use a numeric value. The model snippets below use Tutorial 20’s `eu.mihosoft.vmf.tutorial20.vmfmodel` package. [Catalog.java](src/main/vmf/eu/mihosoft/vmf/tutorial20/vmfmodel/Catalog.java)
 
@@ -79,4 +81,4 @@ A `Shipment` now inherits the ordered product collection from `Shelf`. Its featu
 | `@InterfaceOnly interface Rank<T extends Comparable<T>> { T getRank(); }` | VMF rejects parameterized bounds. For numeric ranks use `T extends Number`. |
 | `interface Pick extends Slot<Instrument> {}` with `@InterfaceOnly interface Slot<T> { T getFeatured(); }` | A mutable model binding needs a named model upper bound. Declare `Slot<T extends Product>` so VMF can project the result to `ReadOnlyInstrument`. |
 
-[Generator validation rules](https://github.com/miho/VMF/blob/4261fe098401493a934c3a65c20373e4c5b59968/core/src/main/java/eu/mihosoft/vmf/core/GenericModelTypes.java) · [Validation tests](https://github.com/miho/VMF/blob/4261fe098401493a934c3a65c20373e4c5b59968/core/src/test/java/eu/mihosoft/vmf/generics/vmfmodel/GenericModelValidationTest.java) · [Run Tutorial 20](README.md#run-the-example)
+[Generator validation rules](https://github.com/miho/VMF/blob/v0.6.0/core/src/main/java/eu/mihosoft/vmf/core/GenericModelTypes.java) · [Validation tests](https://github.com/miho/VMF/blob/v0.6.0/core/src/test/java/eu/mihosoft/vmf/generics/vmfmodel/GenericModelValidationTest.java) · [Run Tutorial 20](README.md#run-the-lesson)

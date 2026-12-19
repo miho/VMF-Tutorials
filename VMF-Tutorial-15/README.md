@@ -1,6 +1,6 @@
 # Tutorial 15 · Use an external Java type
 
-[Tutorial index](../README.md) · [Previous](../VMF-Tutorial-14/README.md) · [Next](../VMF-Tutorial-16/README.md)
+[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-14/README.md) · [Next](../VMF-Tutorial-16/README.md)
 
 Declare an external Java type in a model with `@ExternalType`. This lesson uses a VVecMath vector as the location in a [model object](src/main/vmf/eu/mihosoft/vmf/tutorial15/vmfmodel/ModelWithExternalTypes.java).
 
@@ -31,3 +31,7 @@ With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew
 ```text
 Location: 1.0, 2.0, 3.0
 ```
+
+> **Try it**
+>
+> Replace the third coordinate with `-4`. The getter should now return a vector whose `z()` is `-4.0`.

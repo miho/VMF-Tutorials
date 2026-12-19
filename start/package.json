@@ -1,0 +1,15 @@
+{
+  "name": "vmf-playlist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsc -p typescript && node build/js/typescript/main.js"
+  },
+  "dependencies": {
+    "@mihosoft/vmf-runtime": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
