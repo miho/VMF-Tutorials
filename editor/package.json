@@ -1,0 +1,17 @@
+{
+  "name": "vmf-flow-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node bundle.mjs",
+    "test": "node check.cjs"
+  },
+  "dependencies": {
+    "@mihosoft/vmf-runtime": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-runtime-0.7.0-SNAPSHOT.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3"
+  }
+}

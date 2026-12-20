@@ -8,9 +8,9 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-[Prepare the local VMF snapshot](../../README.md#vmf-versions) once for this language.
+[Download the VMF snapshot](../../README.md#vmf-versions) once for this language.
 
-Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) uses the local `@mihosoft/vmf-runtime` and pins the Node types and compiler.
+Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) uses the downloaded `@mihosoft/vmf-runtime` and pins the Node types and compiler.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 

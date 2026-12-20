@@ -21,28 +21,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: VMF-Tutorials
-      - uses: actions/checkout@v7
-        with:
-          repository: miho/VMF
-          path: VMF
-          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            11
-            17
-            21
-      - name: Locate VMF build toolchains
-        shell: bash
-        working-directory: VMF
-        run: |
-          mkdir -p "$HOME/.gradle"
-          echo 'org.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_11_AARCH64,JAVA_HOME_17_AARCH64' >> "$HOME/.gradle/gradle.properties"
+          java-version: '21'
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Build the VMF session API
+      - name: Install the pinned VMF snapshot
         run: python VMF-Tutorials/config/prepare-vmf.py java
       - name: Build and run tutorials
         if: runner.os != 'Windows'
@@ -63,24 +49,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: VMF-Tutorials
-      - uses: actions/checkout@v7
-        with:
-          repository: miho/VMF
-          path: VMF
-          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            11
-            17
-            21
-      - name: Locate VMF build toolchains
-        shell: bash
-        working-directory: VMF
-        run: |
-          mkdir -p "$HOME/.gradle"
-          echo 'org.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_11_AARCH64,JAVA_HOME_17_AARCH64' >> "$HOME/.gradle/gradle.properties"
+          java-version: '21'
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -90,7 +62,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Build VMF packages for all four targets
+      - name: Install snapshot packages for all four targets
         run: python ../config/prepare-vmf.py all
       - name: Generate the model and run the four guides
         run: |
@@ -113,6 +85,14 @@ jobs:
           npm --prefix ../reader ci --ignore-scripts
           npm --prefix ../reader test
           install -Dm644 ../build/VMF-Tutorials.html ../build/pages/index.html
+      - name: Generate the diagram editor, test the offline app and publish it alongside the reader
+        working-directory: VMF-Tutorials/editor
+        run: |
+          sh ../start/gradlew vmfGenModelSources
+          npm ci
+          npm run build
+          npm test
+          install -Dm644 build/index.html ../build/pages/editor/index.html
       - name: Upload the reader for GitHub Pages
         if: github.repository == 'miho/VMF-Tutorials' && github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5

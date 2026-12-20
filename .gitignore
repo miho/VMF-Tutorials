@@ -3,6 +3,8 @@
 /**/.idea/
 /**/build/
 /reader/node_modules/
+/editor/node_modules/
+/.vmf/
 
 .dropbox.attr
 VMF-Tutorial-05.iml

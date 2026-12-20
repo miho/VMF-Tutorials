@@ -5,6 +5,8 @@
 
 VMF turns annotated Java interfaces into native model APIs for Java, C#, TypeScript and Python.
 
+[**Try the diagram editor**](https://miho.github.io/VMF-Tutorials/editor/) in your browser. Move a step, edit its properties or delete it and undo. The canvas and outline share one generated model. [See how it works](https://github.com/miho/VMF-Tutorials/tree/master/editor).
+
 - [**Run your first project**](#choose-a-language)
   Save a [two-track playlist](start/README.md), reopen it and check that the player still selects the same track.
 - [**Explore by topic**](#topics)
@@ -12,7 +14,7 @@ VMF turns annotated Java interfaces into native model APIs for Java, C#, TypeScr
 
 ## Choose a language
 
-Clone [this repository](https://github.com/miho/VMF-Tutorials) and install **JDK 21** for the generator. [Prepare the development version of VMF](#vmf-versions) once, then follow a setup guide to save and reopen a playlist.
+Clone [this repository](https://github.com/miho/VMF-Tutorials) and install **JDK 21** for the generator. [Download the VMF snapshot](#vmf-versions) once, then follow a setup guide to save and reopen a playlist.
 
 | Start here | Also install | What you will use |
 | :--- | :--- | :--- |
@@ -144,23 +146,17 @@ Open the HTML file in a browser. Rebuild after editing the lessons. To run the o
 
 ## VMF versions
 
-The playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md), [Batch edits](VMF-Tutorial-04b/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.6.1-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
+The diagram editor, the playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md), [Batch edits](VMF-Tutorial-04b/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.7.0-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
 
-Keep the [VMF source tree](https://github.com/miho/VMF) with the session APIs next to `VMF-Tutorials`. Building the development version takes JDK 21 and the JDK 11 and 17 build toolchains. From `VMF-Tutorials`, use [the setup script](config/prepare-vmf.py) with the name of your language (`java`, `csharp`, `typescript` or `python`). For example, to prepare the C# course run
-
-```sh
-python config/prepare-vmf.py csharp
-```
-
-Use `python3` if needed. The script prepares the Java generator and libraries in Maven Local and builds packages for the selected language. Use `all` to run the cross-language checks. For Java alone, you can also run the following from `VMF` without Python. On Windows, replace `./gradlew` with `.\gradlew.bat`.
+From the root of VMF-Tutorials run this once with Python 3 (or use `python3`).
 
 ```sh
-./gradlew publishToMavenLocal
-./gradlew -p targets/java/jackson publishToMavenLocal
-./gradlew -p targets/java/protobuf publishToMavenLocal
+python config/prepare-vmf.py
 ```
 
-Return to `VMF-Tutorials/start` and follow the [guide for your language](start/README.md#choose-a-guide). The projects resolve the local [NuGet packages](start/Directory.Build.props), [npm modules](start/package.json) and [Python wheels](start/python/requirements.txt). Regenerate the models and reinstall the packages when the snapshot changes.
+The [setup script](config/prepare-vmf.py) downloads the [snapshot bundle](https://github.com/miho/VMF/releases/tag/v0.7.0-SNAPSHOT.ae7bf551), verifies its SHA-256 digest and unpacks it into `.vmf/`. It contains the Java generator, Gradle plugin, libraries, NuGet packages, npm tarballs and Python wheels. You need only this checkout, JDK 21 and the tools for your language. The cached archive also works offline.
+
+Now follow the [guide for your language](start/README.md#choose-a-guide). When the snapshot changes, run the script again, regenerate the models and reinstall your language packages.
 
 - Jackson 2 snapshots and [Draft-07 schemas](VMF-Tutorial-18/README.md#validate-a-json-import-and-generate-a-schema) are stable in Java. [Protobuf v1 snapshots](start/lessons/Protobuf.md) work across all four targets.
 - [Typed properties](start/lessons/Properties.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion](VMF-Tutorial-04b/README.md) and [Sync](#sync) are previews.
@@ -171,4 +167,4 @@ For local development, the shared project and lessons 02b, 03c, 03d, 04b, 05b an
 
 ## Run every tutorial
 
-Run `./build-and-run-all.sh` on macOS or Linux, or `.\build-and-run-all.bat` on Windows, from the repository root. These scripts clean, build and run the 29 numbered Java projects with JDK 21 and Maven 3.9. The [cross-language check](start/README.md#check-all-four-programs) runs separately so the Java course needs no other SDKs.
+After [downloading the snapshot](#vmf-versions), run `./build-and-run-all.sh` on macOS or Linux, or `.\build-and-run-all.bat` on Windows, from the repository root. These scripts clean, build and run the 29 numbered Java projects with JDK 21 and Maven 3.9. The [cross-language check](start/README.md#check-all-four-programs) runs separately so the Java course needs no other SDKs.

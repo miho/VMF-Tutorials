@@ -1,0 +1,6 @@
+plugins {
+    id 'eu.mihosoft.vmf'
+}
+
+repositories.clear()
+vmf { targets = ['typescript'] }

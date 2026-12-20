@@ -1,0 +1,85 @@
+import { UndoHistory } from "@mihosoft/vmf-runtime";
+import { Arrow, Diagram, ModelSnapshot, Step } from "./build/generated-src/vmf-main-typescript/flow/model.g.js";
+
+export { Arrow, Diagram, Step };
+export const kinds = ["Start", "Task", "Decision", "End"];
+export type Item = Step | Arrow;
+export type Point = { x: number, y: number };
+
+export function step(kind: string, name: string, x: number, y: number, owner = "") {
+    return Object.assign(new Step(), { id: crypto.randomUUID(), kind, name, x, y, owner });
+}
+
+export function link(from: Step, to: Step, label = "") {
+    return Object.assign(new Arrow(), { from, to, label });
+}
+
+export function example(spacing = 162) {
+    const diagram = Object.assign(new Diagram(), { title: "Article review" });
+    const draft = step("Start", "Draft ready", 280, 0, "Writer");
+    const review = step("Task", "Review article", 280, spacing, "Editor");
+    const decision = step("Decision", "Approved?", 280, 2 * spacing, "Editor");
+    const revise = step("Task", "Revise draft", 0, 2 * spacing, "Writer");
+    const done = step("End", "Published", 560, 2 * spacing, "Publisher");
+    for (const item of [draft, review, decision, revise, done]) diagram.steps.add(item);
+    for (const arrow of [link(draft, review), link(review, decision), link(decision, revise, "No"),
+            link(decision, done, "Yes"), link(revise, review)]) diagram.arrows.add(arrow);
+    return diagram;
+}
+
+// The document is the only persistent state. Both views listen at the same edit boundary.
+export class Session {
+    readonly history;
+    private readonly unsubscribe;
+
+    constructor(readonly document: Diagram, refresh: () => void) {
+        this.history = UndoHistory.open(document, 100);
+        this.unsubscribe = document.vmfChanges.afterEdit(refresh);
+    }
+
+    // A standalone write is undoable, but only an explicit edit requests a completion batch.
+    edit = (action: () => void) => this.document.vmfChanges.edit(action);
+
+    move(item: Step, point: Point) {
+        this.edit(() => {
+            item.x = point.x;
+            item.y = point.y;
+        });
+    }
+
+    remove(item: Item) {
+        const { arrows, steps } = this.document;
+        this.edit(() => {
+            if (item instanceof Step) {
+                for (const edge of [...arrows]) {
+                    if (edge.from === item || edge.to === item) arrows.remove(edge);
+                }
+                steps.remove(item);
+            } else arrows.remove(item);
+        });
+    }
+
+    close() {
+        this.unsubscribe();
+        this.history.close();
+    }
+
+    save() { return ModelSnapshot.write(this.document); }
+}
+
+// Read and check an independent graph before replacing the current session.
+export function read(text: string) {
+    const data = ModelSnapshot.read(text, Diagram);
+    if (data.title == null || data.steps.count > 500 || data.arrows.count > 2000)
+        throw new Error("Expected a diagram with a title and at most 500 steps and 2,000 connections.");
+    const steps = new Set(data.steps);
+    for (const item of steps) {
+        if (!item.id || !kinds.includes(item.kind ?? "") || item.name == null)
+            throw new Error("A step is missing its ID, name or type.");
+    }
+    for (const arrow of data.arrows) {
+        if (!arrow.from || !arrow.to || !steps.has(arrow.from) || !steps.has(arrow.to))
+            throw new Error("A connection points outside this diagram.");
+    }
+    return data;
+}

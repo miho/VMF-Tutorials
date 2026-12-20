@@ -4,6 +4,8 @@
 
 **Preview** · Clicking **Publish** renames the draft and adds an appendix. When the name changes, the appendix is still missing. When should the tree redraw?
 
+[Move a step in the diagram editor](https://miho.github.io/VMF-Tutorials/editor/). The drag previews a position. Releasing it changes both coordinates inside one edit. The canvas, outline and inspector refresh together after the edit.
+
 [Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [edit.ts](edit.ts)
 
 ```typescript

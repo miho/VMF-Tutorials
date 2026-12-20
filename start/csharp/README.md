@@ -8,9 +8,9 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-[Prepare the local VMF snapshot](../../README.md#vmf-versions) once for this language.
+[Download the VMF snapshot](../../README.md#vmf-versions) once for this language.
 
-Use **JDK 21** for generation and the **.NET 10 SDK** to build and run the player. The [project](Playlist.csproj) restores `Mihosoft.Vmf.Runtime` 0.6.1-SNAPSHOT from the local package directory.
+Use **JDK 21** for generation and the **.NET 10 SDK** to build and run the player. The [project](Playlist.csproj) restores `Mihosoft.Vmf.Runtime` 0.7.0-SNAPSHOT from the local package directory.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 
@@ -82,6 +82,6 @@ To generate during a .NET build, try this from `start` with the same JDK and SDK
 dotnet run --project msbuild/Player
 ```
 
-The [Radio library](../msbuild/Radio/Radio.csproj) sets `VmfModelProject` to `../..` and pins `Mihosoft.Vmf.Generation` 0.6.1-SNAPSHOT with `PrivateAssets="all"`. MSBuild calls the Gradle wrapper and compiles the model into `Radio.dll`. The [player project](../msbuild/Player/Player.csproj) references that library. Its [program](../msbuild/Player/Program.cs) prints `Now playing: Dusk`. The compiled player needs only .NET.
+The [Radio library](../msbuild/Radio/Radio.csproj) sets `VmfModelProject` to `../..` and pins `Mihosoft.Vmf.Generation` 0.7.0-SNAPSHOT with `PrivateAssets="all"`. MSBuild calls the Gradle wrapper and compiles the model into `Radio.dll`. The [player project](../msbuild/Player/Player.csproj) references that library. Its [program](../msbuild/Player/Program.cs) prints `Now playing: Dusk`. The compiled player needs only .NET.
 
 The [lesson project](../lessons/Lessons.csproj) shares the generated model. Pass a number to the [runner](../lessons/Program.cs) with `dotnet run --project lessons -- 01` to [build your first track](../lessons/Build.md).

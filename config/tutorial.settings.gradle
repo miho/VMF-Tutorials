@@ -2,9 +2,9 @@
 def versions = new Properties()
 file('../config/common.properties').withInputStream { versions.load(it) }
 // The session lessons use the development runtime until its first published release.
-def sessions = settingsDir.name in ['start', 'VMF-Tutorial-04', 'VMF-Tutorial-04b', 'VMF-Tutorial-17']
+def sessions = settingsDir.name in ['start', 'editor', 'VMF-Tutorial-04', 'VMF-Tutorial-04b', 'VMF-Tutorial-17']
 def vmfVersion = versions.getProperty(sessions ? 'vmf.sessions.version' : 'vmf.version')
-def useLocal = vmfVersion.endsWith('-SNAPSHOT') || providers.gradleProperty('vmfLocal').isPresent()
+def useLocal = providers.gradleProperty('vmfLocal').isPresent()
 
 def tutorialRepositories = {
     if (useLocal) {
@@ -13,6 +13,16 @@ def tutorialRepositories = {
                 includeGroup 'eu.mihosoft.vmf'
                 includeGroup 'eu.mihosoft.vcollections'
             }
+        }
+    }
+    if (sessions && vmfVersion.endsWith('-SNAPSHOT')) {
+        def dist = new File(settingsDir, "../.vmf/$vmfVersion/maven")
+        if (!useLocal && !dist.isDirectory()) {
+            throw new GradleException("From VMF-Tutorials, run python config/prepare-vmf.py once before building.")
+        }
+        maven {
+            url = dist.toURI()
+            content { includeGroup 'eu.mihosoft.vmf' }
         }
     }
     mavenCentral()

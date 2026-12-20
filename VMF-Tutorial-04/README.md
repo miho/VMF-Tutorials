@@ -4,6 +4,8 @@
 
 A click on **Publish** renames the draft and adds an appendix. How can one Undo restore the draft and remove the appendix?
 
+[Try it in the diagram editor](https://miho.github.io/VMF-Tutorials/editor/). Delete **Review article**, then undo. One action restores the step and all three connections. Undo again after moving a step to see both coordinates return together.
+
 [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
 ## Give the editor one history

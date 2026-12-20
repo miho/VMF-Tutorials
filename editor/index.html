@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMF Flow · Diagram editor</title>
+<style>/* styles */</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#5847d9"/>
+      <path d="M11 11v9q0 5 5 5h9M11 11h14" fill="none" stroke="#d3cfff" stroke-width="2.5"/>
+      <g fill="#fff"><rect x="7" y="7" width="8" height="8" rx="2"/><circle cx="25" cy="11" r="4"/><path d="m25 19 6 6-6 6-6-6z"/></g>
+    </svg>
+    <span>VMF Flow</span>
+  </div>
+  <div class="title"><input id="title" aria-label="Diagram title" maxlength="60" size="16" spellcheck="false"><span data-icon="pencil"></span></div>
+  <div class="group">
+    <button id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button>
+    <button id="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" data-icon="redo"></button>
+  </div>
+  <div class="group">
+    <button id="new" aria-label="New diagram" title="New diagram" data-icon="new"></button>
+    <button id="open" aria-label="Open diagram" title="Open a JSON diagram" data-icon="open"><span>Open</span></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="save" class="primary" aria-label="Save diagram" title="Download JSON (Ctrl/⌘ S)" data-icon="save"><span>Save</span></button>
+  </div>
+</header>
+<main>
+  <aside id="library">
+    <section>
+      <h2>Steps</h2>
+      <div id="palette"></div>
+      <p class="hint">Drag to the canvas or click to add.</p>
+    </section>
+    <section class="outline">
+      <h2>Outline <span id="count"></span></h2>
+      <div id="outline" aria-label="Diagram outline"></div>
+    </section>
+    <a class="learn" href="https://miho.github.io/VMF-Tutorials/#ts-04" target="_blank" rel="noopener" data-icon="book">VMF tutorials <span data-icon="external"></span></a>
+  </aside>
+  <div id="workspace">
+    <div id="canvas" tabindex="0" role="region" aria-label="Diagram canvas">
+      <div id="world">
+        <svg id="edges" width="1" height="1" aria-label="Connections">
+          <defs><marker id="head" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12" refX="8" refY="6" orient="auto"><path d="M1 1L9 6L1 11" fill="none" stroke="context-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></marker></defs>
+          <g id="paths"></g>
+          <path id="preview"/>
+        </svg>
+        <div id="nodes"></div>
+      </div>
+    </div>
+    <div class="tools modes">
+      <button id="select" aria-label="Select" title="Select and move (V)" data-icon="pointer" aria-pressed="true"></button>
+      <button id="pan" aria-label="Pan" title="Pan (H)" data-icon="hand" aria-pressed="false"></button>
+      <button id="connect" aria-label="Connect" title="Connect two steps (C)" data-icon="connect" aria-pressed="false"></button>
+    </div>
+    <div class="tools zoom">
+      <button id="minus" aria-label="Zoom out" data-icon="minus"></button>
+      <button id="scale" title="Reset zoom">100%</button>
+      <button id="plus" aria-label="Zoom in" data-icon="plus"></button>
+      <button id="fit" title="Fit diagram (F)" aria-label="Fit diagram" data-icon="fit"></button>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <div class="mobile">
+      <button id="add" data-icon="plus">Steps</button>
+      <button id="inspect" data-icon="sliders">Properties</button>
+    </div>
+  </div>
+  <aside id="inspector">
+    <section>
+      <h2>Properties <button id="delete" data-icon="trash" aria-label="Delete selection" title="Delete selection"></button></h2>
+      <div id="fields"></div>
+    </section>
+    <section id="links"></section>
+    <section id="health" aria-live="polite"></section>
+  </aside>
+</main>
+<footer>
+  <span id="totals"></span>
+  <span id="guide"></span>
+  <a href="https://github.com/miho/VMF-Tutorials/tree/master/editor" target="_blank" rel="noopener" data-icon="code">View source</a>
+</footer>
+<script>/* app */</script>
+</body>
+</html>

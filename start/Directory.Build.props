@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <VmfPackages>$(MSBuildThisFileDirectory)../../VMF/core/build</VmfPackages>
-    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(VmfPackages)/target-runtimes;$(VmfPackages)/sync-packages;$(VmfPackages)/generation-tools</RestoreAdditionalProjectSources>
+    <VmfPackages>$(MSBuildThisFileDirectory)../.vmf/0.7.0-SNAPSHOT/nuget</VmfPackages>
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(VmfPackages)</RestoreAdditionalProjectSources>
   </PropertyGroup>
 </Project>

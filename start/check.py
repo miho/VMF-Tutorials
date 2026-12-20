@@ -29,7 +29,7 @@ def check_versions():
     python = Path("python/requirements.txt").read_text().splitlines()
     for package in ("runtime", "sync"):
         name = f"@mihosoft/vmf-{package}"
-        require("npm", npm.get(name), f"file:../../VMF/targets/typescript/{package}")
+        require("npm", npm.get(name), f"file:../.vmf/{version}/npm/mihosoft-vmf-{package}-{version}.tgz")
         require(name, json.loads((Path("node_modules") / name / "package.json").read_text())["version"], version)
         python_version = version.replace("-SNAPSHOT", ".dev0")
         if f"mihosoft-vmf-{package}=={python_version}" not in python:
