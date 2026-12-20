@@ -1,31 +1,37 @@
-# Resolve a conflict
+# Resolve a Sync conflict
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../csharp/sync.md) · [Exchange playlists](../README.md#exchange-a-playlist)
+[All topics](../../README.md#topics) · [Previous](../csharp/sync.md)
 
-**Preview** · Two [linked players](../csharp/sync.md) start with **Dusk**. Both rename track `t2` before the session flushes. Which title wins?
+**Preview** · The [heading and outline entry](../csharp/sync.md) both start as **Draft**. Both editors rename them before the first flush. Which edit wins?
+
+[Model definition](../../VMF-Tutorial-21/src/main/vmf/eu/mihosoft/vmf/tutorial21/vmfmodel/Document.java) · [Conflict.cs](Conflict.cs)
 
 ```csharp
-using var session = rules.Open(Propagation.Both, Deletion.Reject);
-a.Title = "Dawn";
-b.Title = "Night";
+using var session = mapping.Open(Propagation.Both, Deletion.Reject);
+heading.Title = "Introduction";
+entry.Label = "Preface";
 var conflict = session.Flush();
 if (conflict.Ok || conflict.Writes != 0) throw new InvalidOperationException("Expected a conflict");
-Console.WriteLine($"Conflict: {conflict.Writes} writes");
+Console.WriteLine($"Conflict: {heading.Title} / {entry.Label} ({conflict.Writes} writes)");
 
-a.Title = "Dusk"; // Withdraw the left edit. The right edit is still pending.
+heading.Title = "Draft";
 if (!session.Flush().Ok) throw new InvalidOperationException("Retry failed");
-Console.WriteLine("Retry: " + a.Title);
+Console.WriteLine("Retry: " + heading.Title);
 ```
 
-After [C# setup](../csharp/README.md#run-the-player), run [Conflict.cs](Conflict.cs) from `start`.
+After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 13b
 ```
 
 ```text
-Conflict: 0 writes
-Retry: Night
+Conflict: Introduction / Preface (0 writes)
+Retry: Preface
 ```
 
-The first flush leaves both edits pending. Restoring **Dusk** on the left withdraws that edit. The retry carries **Night** from right to left.
+Neither edit wins automatically. Restoring **Draft** on the document side withdraws that change. The retry carries **Preface** back from the outline.
+
+> **Try it**
+>
+> Restore the outline label instead and print it after the retry.

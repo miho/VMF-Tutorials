@@ -1,29 +1,37 @@
-# Record changes
+# Which edits made it into the history?
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Select.md) · [Next](History.md)
+[All topics](../../README.md#topics) · [Previous](Index.md) · [Next](History.md)
 
-Record just the first rename. Change the title again after recording stops, then inspect the history and the live track.
+Rename the document twice. Stop recording after **Published**. Will **Revised** appear in the history, on the document, or both?
+
+[Model definition](../../VMF-Tutorial-04/src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Record.cs](Record.cs)
 
 ```csharp
-var dusk = new Track { Title = "Dusk" };
-var changes = dusk.VmfChanges;
+var root = new Node { Name = "Draft" };
+var changes = root.VmfChanges;
 changes.Start();
-dusk.Title = "Afterglow";
+root.Name = "Published";
 changes.Stop();
-dusk.Title = "Night";
-Console.WriteLine($"Recorded: {changes.History.Count}");
-Console.WriteLine($"Now: {dusk.Title}");
+root.Name = "Revised";
+
+foreach (var change in changes.History)
+    Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
+Console.WriteLine("Now: " + root.Name);
 ```
 
-After [C# setup](../csharp/README.md#run-the-player), run [Record.cs](Record.cs) from `start`.
+After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 03c
 ```
 
 ```text
-Recorded: 1
-Now: Night
+Recorded: Draft -> Published
+Now: Revised
 ```
 
-Move the stop call below the second rename. The count becomes two while the final title stays the same.
+Stopping the recorder leaves the document editable. The first change still holds both the old name and the new one.
+
+> **Try it**
+>
+> Move the stop call below the second rename. Which line appears in the history?

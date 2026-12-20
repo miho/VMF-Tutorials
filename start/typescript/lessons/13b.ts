@@ -1,29 +1,31 @@
 import { SyncMapping } from "@mihosoft/vmf-sync";
-import { Playlist, Track, TrackProperties } from "../../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Document, Entry, EntryProperties, Heading, HeadingProperties, Outline } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial21/model.g.js";
 
-const create = (id: string) => Object.assign(new Track(), { id });
-const a = create("t2"), b = create("t2");
-a.title = b.title = "Dusk";
-const left = new Playlist(), right = new Playlist();
-left.tracks.add(a);
-right.tracks.add(b);
-const rules = new SyncMapping(
-    { root: left, items: left.tracks, key: TrackProperties.id, create },
-    { root: right, items: right.tracks, key: TrackProperties.id, create },
+const newHeading = (id: string) => Object.assign(new Heading(), { id });
+const newEntry = (id: string) => Object.assign(new Entry(), { id });
+const heading = newHeading("h1"), entry = newEntry("h1");
+heading.title = entry.label = "Draft";
+const doc = new Document(), outline = new Outline();
+doc.headings.add(heading);
+outline.entries.add(entry);
+
+const mapping = new SyncMapping(
+    { root: doc, items: doc.headings, key: HeadingProperties.id, create: newHeading },
+    { root: outline, items: outline.entries, key: EntryProperties.id, create: newEntry },
 );
-rules.field("title", TrackProperties.title, TrackProperties.title);
+mapping.field("title", HeadingProperties.title, EntryProperties.label);
 
-const session = rules.open("both", "reject");
+const session = mapping.open("both", "reject");
 try {
-    a.title = "Dawn";
-    b.title = "Night";
+    heading.title = "Introduction";
+    entry.label = "Preface";
     const conflict = session.flush();
     if (conflict.ok || conflict.writes !== 0) throw new Error("Expected a conflict");
-    console.log("Conflict: " + conflict.writes + " writes");
+    console.log(`Conflict: ${heading.title} / ${entry.label} (${conflict.writes} writes)`);
 
-    a.title = "Dusk"; // Withdraw the left edit. The right edit is still pending.
+    heading.title = "Draft";
     if (!session.flush().ok) throw new Error("Retry failed");
-    console.log("Retry: " + a.title);
+    console.log("Retry:", heading.title);
 } finally {
     session.close();
 }

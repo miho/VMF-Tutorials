@@ -1,34 +1,46 @@
-# Batch edits
+# Batch edits and refresh once
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../lessons/History.md) · [Next](../lessons/Nested.md)
+[All topics](../../README.md#topics) · [Previous](../lessons/History.md) · [Next](../lessons/Nested.md)
 
-**Preview** · Rename **Dusk** and select it. Subscribe on the playlist to refresh once with the final title. Import `Mihosoft.Vmf.Runtime` for `Edit`.
+**Preview** · Clicking **Publish** renames the draft and adds an appendix. When the name changes, the appendix is still missing. When should the tree redraw? Import `Mihosoft.Vmf.Runtime` for `Edit`.
+
+[Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Edit.cs](../lessons/Edit.cs)
 
 ```csharp
-var dusk = new Track { Id = "t2", Title = "Dusk" };
-var player = new Playlist { Tracks = { dusk } };
-using var sub = player.VmfChanges.AfterEdit(batch =>
+var root = new Node { Name = "Draft" };
+var child = new Node { Name = "Appendix" };
+
+var changes = root.VmfChanges;
+using var live = changes.AddListener(c => Console.WriteLine("Changed: " + c.PropertyName));
+using var done = changes.AfterEdit(batch =>
 {
     if (batch.Failure != null) return;
-    Console.WriteLine($"{batch.Changes.Count} changes -> {player.CurrentTrack?.Title}");
+    var names = batch.Changes.Select(c => c.PropertyName);
+    Console.WriteLine($"Batch: [{string.Join(", ", names)}]");
+    Console.WriteLine($"Refresh: {root.Name} ({root.Children[0]!.Name})");
 });
-player.Edit(() =>
+root.Edit(() =>
 {
-    dusk.Title = "Afterglow";
-    player.CurrentTrack = dusk;
+    root.Name = "Published";
+    root.Children.Add(child);
 });
 ```
 
-After [C# setup](README.md#run-the-player), run [Edit.cs](../lessons/Edit.cs) from `start`.
+After [C# setup](README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 04b
 ```
 
 ```text
-2 changes -> Afterglow
+Changed: name
+Changed: children
+Batch: [name, children]
+Refresh: Published (Appendix)
 ```
 
-Ordinary listeners still see each write. The completion listener runs once for both. Move the rename just above the edit and run again. The batch now contains only the selection.
+The local listener sees each write to the root. The completion listener redraws the finished tree once. Recording is off. Use a [transaction](../lessons/History.md) for one undo step.
 
-Use a [transaction](../lessons/History.md) for one undo step.
+> **Try it**
+>
+> Run both writes outside the edit. Which lines disappear?

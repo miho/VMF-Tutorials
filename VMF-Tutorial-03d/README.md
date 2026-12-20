@@ -1,12 +1,12 @@
 # Tutorial 03d · Keep a reference index open
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03c/README.md) · [Next](../VMF-Tutorial-04/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-03c/README.md) · [Next](../start/java/lessons/03c.md)
 
 **Preview** · Ada and Lin wrote **My Book** together. A review credits Ada with a quote that came from Lin. Can we correct the credit without changing who wrote the book?
 
 [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial03d/vmfmodel/Book.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial03d/Main.java)
 
-`review.getQuotedAuthor()` tells us whom the review quotes. To go the other way, open an index on the book. It tracks references in the book and its contained reviews, even though `Author` has no `getReviews()`.
+`review.getQuotedAuthor()` tells us whom the review quotes. An index answers the reverse question. Which properties point to Ada right now? Open it once on the book. It tracks the book and its contained reviews, even though `Author` has no `getReviews()`.
 
 ```java
 Book book = Book.newBuilder().withTitle("My Book").build();
@@ -40,7 +40,7 @@ private static void show(VMFReferences.Index index, Author author) {
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-03d`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Ada: [authors, quotedAuthor]

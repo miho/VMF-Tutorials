@@ -1,6 +1,6 @@
 # Tutorial 12 · Deep and shallow copies
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-11/README.md) · [Next](../VMF-Tutorial-13/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-07/README.md) · [Next](../VMF-Tutorial-10/README.md)
 
 Use `vmf().content().deepCopy()` to copy a model graph. Use `shallowCopy()` when a new top-level object should reuse the original reference values.
 
@@ -33,7 +33,7 @@ The deep copy has its own first item. The shallow copy reuses the original item,
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. The first item printed for each store shows whether it was copied or shared.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-12`. On Windows, use `.\gradlew.bat run`. The first item printed for each store shows whether it was copied or shared.
 
 | Store | First item ID |
 | --- | --- |
@@ -44,3 +44,5 @@ With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew
 > **Try it**
 >
 > Edit the second item through the shallow copy. Read its ID from the original and the deep copy to see which store shares it.
+
+[Check which track a copied playlist selects](../start/java/lessons/Copy.java) with `sh gradlew lesson07b` from [`start`](../start/java/README.md#run-the-player).

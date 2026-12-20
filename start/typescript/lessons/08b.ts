@@ -1,16 +1,25 @@
-import { ModelSnapshot, Playlist, Track } from "../../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Author, Book, ModelSnapshot, Review } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial03d/model.g.js";
 
-const dusk = Object.assign(new Track(), { id: "t2", title: "Dusk" });
-const player = new Playlist();
-player.tracks.add(dusk);
-player.currentTrack = dusk;
+const ada = Object.assign(new Author(), { name: "Ada" });
+const lin = Object.assign(new Author(), { name: "Lin" });
+const review = Object.assign(new Review(), { headline: "A fresh look", quotedAuthor: ada });
+const book = Object.assign(new Book(), { title: "My Book" });
+book.authors.add(ada);
+book.authors.add(lin);
+book.reviews.add(review);
 
-const index = ModelSnapshot.indexReferences(player);
+const index = ModelSnapshot.indexReferences(book);
+function show(author: Author) {
+    const names = index.findUsages(author).map(use => use.property.name);
+    console.log(`${author.name}: [${names.join(", ")}]`);
+}
 try {
-    const [use] = index.findUsages(dusk);
-    console.log(use.property.name);
-    player.currentTrack = null;
-    console.log("Uses:", index.findUsages(dusk).length);
+    show(ada);
+    show(lin);
+    review.quotedAuthor = lin;
+    console.log("Quote credited to", review.quotedAuthor.name);
+    show(ada);
+    show(lin);
 } finally {
     index.close();
 }

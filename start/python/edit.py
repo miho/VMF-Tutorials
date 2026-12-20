@@ -2,23 +2,27 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build/generated-src/vmf-main-python"))
-from radio.model import Playlist, Track
+from eu.mihosoft.vmf.tutorial04b.model import Node
 
-dusk = Track(id="t2", title="Dusk")
-player = Playlist(tracks=[dusk])
+root = Node(name="Draft")
+child = Node(name="Appendix")
 
 
 def refresh(batch):
-    if batch.failure is not None:
+    if batch.failed:
         return
-    print(f"{len(batch.changes)} changes -> {player.current_track.title}")
+    names = [c.property for c in batch.changes]
+    print(f"Batch: [{', '.join(names)}]")
+    print(f"Refresh: {root.name} ({root.children[0].name})")
 
 
-changes = player.vmf_changes
-stop = changes.after_edit(refresh)
+changes = root.vmf_changes
+live = changes.add_listener(lambda c: print("Changed:", c.property), "local")
+done = changes.after_edit(refresh)
 try:
     with changes.edit():
-        dusk.title = "Afterglow"
-        player.current_track = dusk
+        root.name = "Published"
+        root.children.add(child)
 finally:
-    stop()
+    done()
+    live()

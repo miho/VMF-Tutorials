@@ -1,6 +1,6 @@
 # Tutorial 21 · Sync a document and its outline
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-20/Tutorial-20b.md) · [VMF 0.6.0](../README.md#vmf-versions)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-17b/README.md) · [Next](../start/java/lessons/13b.md)
 
 **Preview** · A writer sees a heading called **Draft**. An outline editor sees a separate entry with the same label. If either editor renames it, how does the other find the right object?
 
@@ -42,7 +42,7 @@ The first `flush()` carries the new title to the outline. The second carries the
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-21`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Before flush: Draft

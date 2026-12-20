@@ -1,6 +1,6 @@
 # Tutorial 01 · Define your first VMF model
 
-[Java lessons](../README.md#java-lessons) · [Next](../VMF-Tutorial-02/README.md)
+[All topics](../README.md#topics) · [Setup](../start/java/README.md) · [Next](../VMF-Tutorial-02/README.md)
 
 Define a model as a Java interface, then use the generated type from regular Java code. To see the same declarations generate four languages, try the [playlist project](../start/README.md).
 
@@ -26,7 +26,7 @@ System.out.println("Parent name: " + parent.getName());
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. The Gradle 9 wrapper runs generation before compiling the Java example.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-01`. On Windows, use `.\gradlew.bat run`. The Gradle 9 wrapper runs generation before compiling the Java example.
 
 ```text
 Parent name: My Name
@@ -37,3 +37,5 @@ To generate sources without running the example, call `./gradlew vmfGenModelSour
 > **Try it**
 >
 > Add `int getAge();` to `Parent` and call `parent.setAge(7)` in `Main`. Run again and find both methods in the generated `Parent.java`.
+
+[Create a track with a title and an ID](../start/java/lessons/Build.java) with `sh gradlew lesson01` from [`start`](../start/java/README.md#run-the-player).

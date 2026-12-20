@@ -2,13 +2,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build/generated-src/vmf-main-python"))
-from radio.model import Track
+from eu.mihosoft.vmf.tutorial04.model import Node
 
-dusk = Track(title="Dusk")
-changes = dusk.vmf_changes
+root = Node(name="Draft")
+changes = root.vmf_changes
 changes.start()
-dusk.title = "Afterglow"
+root.name = "Published"
 changes.stop()
-dusk.title = "Night"
-print("Recorded:", len(changes.history))
-print("Now:", dusk.title)
+root.name = "Revised"
+
+for command in changes.history:
+    for change in command.changes:
+        print("Recorded:", change.old_value, "->", change.new_value)
+print("Now:", root.name)

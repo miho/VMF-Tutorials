@@ -1,6 +1,6 @@
 # Tutorial 04 · Undo and redo on a live model
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03d/README.md) · [Next](../VMF-Tutorial-04b/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/03c.md) · [Next](../VMF-Tutorial-04b/README.md)
 
 Record a rename and a child insertion as one edit. Both changes are then available for undo on the same working model. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
@@ -39,7 +39,7 @@ To save edits and replay them against an independent checkpoint, see [Change jou
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-04`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 After the edit: Published (children: 1)

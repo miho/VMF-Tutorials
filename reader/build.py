@@ -18,7 +18,7 @@ from course import INDEX, LANGUAGES, LESSONS, ROOT
 
 VERSION = re.search(r"^vmf.version=(.+)$", (ROOT / "config/common.properties").read_text(), re.M)[1]
 PREFIXES = {"java": "java", "csharp": "cs", "typescript": "ts", "python": "py"}
-JAVA = re.findall(r"^\| \[([0-9]+[a-z]?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX, re.M)
+EXTRAS = re.findall(r"^\| \[([0-9]+[a-z]?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX, re.M)
 PAGES = {ROOT / "README.md": "home", ROOT / "start/README.md": "playlist"}
 SWITCHES = {}
 
@@ -32,8 +32,12 @@ def register_group(paths, keys):
 
 register_group({lang: ROOT / f"start/{lang}/README.md" for lang in LANGUAGES}, {lang: lang for lang in LANGUAGES})
 for lesson in LESSONS:
-    register_group(lesson.guides, {lang: f"{prefix}-{lesson.number}" for lang, prefix in PREFIXES.items()})
-for number, _, path in JAVA:
+    keys = {lang: f"{prefix}-{lesson.number}" for lang, prefix in PREFIXES.items()}
+    project = lesson.guides["java"].parent.name
+    if project.startswith("VMF-Tutorial-"):
+        keys["java"] = project.removeprefix("VMF-Tutorial-")
+    register_group(lesson.guides, keys)
+for number, _, path in EXTRAS:
     PAGES[ROOT / path] = number
 SOURCES = {}
 ANCHORS = set()
@@ -101,13 +105,7 @@ def render(path, key):
 
 def nav():
     yield '<a href="#home">Overview</a>'
-    yield f'<details><summary>Java in depth <small>{len(JAVA)}</small></summary>'
-    for number, label, _ in JAVA:
-        yield (f'<a href="#{number}" data-lang="java" data-label="Java in depth" '
-               f'data-deep="{number}"><span>{number}</span> {escape(label)}</a>')
-    yield '</details>'
-    yield '<h2>Compare languages</h2>'
-    yield '<a href="#playlist">The playlist model</a>'
+    yield '<a href="#playlist">First project</a>'
     yield '<div class="courses" role="group" aria-label="Choose a language">'
     for lang, name in LANGUAGES.items():
         yield f'<button type="button" data-course="{lang}"><i class="{lang}"></i>{name}</button>'
@@ -122,7 +120,12 @@ def nav():
         for lang, name in LANGUAGES.items():
             key = PAGES[lesson.guides[lang]]
             yield (f'<a href="#{key}" data-lang="{lang}" data-label="{name}" '
-                   f'data-lesson="{lesson.number}"><span>{lesson.number}</span> {escape(lesson.title)}</a>')
+                   f'data-lesson="{lesson.number}" data-group="{escape(section)}">{escape(lesson.title)}</a>')
+    yield f'<details><summary>More in Java <small>{len(EXTRAS)}</small></summary>'
+    for number, label, _ in EXTRAS:
+        yield (f'<a href="#{number}" data-lang="java" data-label="Java" '
+               f'data-deep="{number}">{escape(label)}</a>')
+    yield '</details>'
 
 
 def build():
@@ -131,8 +134,8 @@ def build():
         guides.update((ROOT / "start" / lang).glob("*.md"))
         guides.update((ROOT / "start" / lang).glob("lessons/*.md"))
     missing = guides - PAGES.keys()
-    expected = 2 + len(JAVA) + len(LANGUAGES) * (1 + len(LESSONS))
-    if missing or not JAVA or not LESSONS or len(set(PAGES.values())) != expected:
+    expected = 2 + len(EXTRAS) + len(LANGUAGES) * (1 + len(LESSONS))
+    if missing or not EXTRAS or not LESSONS or len(set(PAGES.values())) != expected:
         raise ValueError(f"Check the tutorial index for duplicate numbers or missing lessons: {missing}")
     bodies = {key: render(path, key) for path, key in PAGES.items()}
     for key, fragment in ANCHORS:

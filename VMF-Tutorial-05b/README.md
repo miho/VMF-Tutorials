@@ -1,6 +1,6 @@
 # Tutorial 05b · Save and load VMF models with Jackson
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-05/README.md) · [Next](../VMF-Tutorial-06/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/10.md) · [Next](../start/java/lessons/10c.md)
 
 Register `VMFJacksonModule` once on a Jackson `ObjectMapper`. You can then pass a generated model instance directly to `writeValueAsString` and read it back with `readValue`. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial05b/vmfmodel/Playlist.java) · [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial05b/Main.java)
 
@@ -109,12 +109,14 @@ The value of `currentTrack` matches the first track's `@vmf-id`. The VMF module 
 boolean sameTrack = restored.getCurrentTrack() == restored.getTracks().get(0); // true
 ```
 
-To deliberately leave selections out of a plain export, configure a fresh module with `.withReferences(VMFJacksonModule.ReferenceMode.OMIT)`. For a playlist that uses your own track IDs, see the [four-language example](../start/README.md).
+To deliberately leave selections out of a plain export, configure a fresh module with `.withReferences(VMFJacksonModule.ReferenceMode.OMIT)`. To keep your own track IDs across saves, [declare a stable ID](../start/java/lessons/10c.md).
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. The program prints the three JSON documents above and checks the track values, list order and current track after loading.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-05b`. On Windows, use `.\gradlew.bat run`. The program prints the three JSON documents above and checks the track values, list order and current track after loading.
 
 > **Try it**
 >
 > Give the second track the same title as the first. Inspect the reference-aware JSON and find the ID that still singles out the first object.
+
+[Round-trip a single title in memory](../start/java/lessons/Json.java) with `sh gradlew lesson10b` from [`start`](../start/java/README.md#run-the-player).

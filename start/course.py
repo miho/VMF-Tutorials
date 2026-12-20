@@ -1,4 +1,4 @@
-"""Read the playlist course once for both the offline reader and the example checks."""
+"""One topic list for the offline reader and the runnable examples."""
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -16,22 +16,28 @@ class Lesson:
     guides: dict[str, Path]
 
 
-def playlist_lessons():
-    course = INDEX.split("## Playlist lessons\n", 1)[1].split("\n## ", 1)[0]
+def topics():
+    course = INDEX.split("## Topics\n", 1)[1].split("\n## ", 1)[0]
     section = ""
-    previous = ""
+    seen = set()
     for line in course.splitlines():
         if line.startswith("### "):
             section = line[4:]
-        row = re.fullmatch(r"\| (\d{2}[a-z]?) · ([^|]+?) \| (.+) \|", line)
+        row = re.fullmatch(r"\| ([^|]+?) \| (\[.+) \|", line)
         if not row:
             continue
-        number, title, links = row.groups()
-        paths = dict(re.findall(r"\[([^\]]+)\]\((start/[^)]+\.md)\)", links))
-        if not section or number <= previous or set(paths) != set(LANGUAGES.values()):
-            raise ValueError(f"Check section, order and language links for lesson {number}")
-        previous = number
-        yield Lesson(number, title, section, {lang: ROOT / paths[name] for lang, name in LANGUAGES.items()})
+        title, links = row.groups()
+        paths = re.findall(r"\[([^\]]+)\]\(([^)]+\.md)\)", links)
+        if not section or [name for name, _ in paths] != list(LANGUAGES.values()):
+            raise ValueError(f"Check the section and language links for {title}")
+        guides = {lang: ROOT / path for lang, (_, path) in zip(LANGUAGES, paths)}
+        # Keep the existing command and bookmark IDs independent of reading order.
+        stem = guides["typescript"].stem
+        number = {"edit": "04b", "sync": "13"}.get(stem, stem)
+        if number in seen or title in seen or guides["python"].stem != stem:
+            raise ValueError(f"Duplicate or mismatched topic {number} ({title})")
+        seen.update((number, title))
+        yield Lesson(number, title, section, guides)
 
 
-LESSONS = list(playlist_lessons())
+LESSONS = list(topics())

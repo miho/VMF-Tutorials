@@ -1,21 +1,26 @@
 using Mihosoft.Vmf.Runtime;
-using Radio;
+using Eu.Mihosoft.Vmf.Tutorial04b;
 
 static partial class Lessons
 {
     public static void Edit()
     {
-        var dusk = new Track { Id = "t2", Title = "Dusk" };
-        var player = new Playlist { Tracks = { dusk } };
-        using var sub = player.VmfChanges.AfterEdit(batch =>
+        var root = new Node { Name = "Draft" };
+        var child = new Node { Name = "Appendix" };
+
+        var changes = root.VmfChanges;
+        using var live = changes.AddListener(c => Console.WriteLine("Changed: " + c.PropertyName));
+        using var done = changes.AfterEdit(batch =>
         {
             if (batch.Failure != null) return;
-            Console.WriteLine($"{batch.Changes.Count} changes -> {player.CurrentTrack?.Title}");
+            var names = batch.Changes.Select(c => c.PropertyName);
+            Console.WriteLine($"Batch: [{string.Join(", ", names)}]");
+            Console.WriteLine($"Refresh: {root.Name} ({root.Children[0]!.Name})");
         });
-        player.Edit(() =>
+        root.Edit(() =>
         {
-            dusk.Title = "Afterglow";
-            player.CurrentTrack = dusk;
+            root.Name = "Published";
+            root.Children.Add(child);
         });
     }
 }

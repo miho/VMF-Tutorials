@@ -1,28 +1,31 @@
-# Failed edits
+# What survives a failed edit?
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Nested.md) · [Next](Binding.md)
+[All topics](../../README.md#topics) · [Previous](Nested.md) · [Next](Traverse.md)
 
-**Preview** · A rename succeeds, then the action throws. Inspect the failed batch and read the track again after catching the error.
+**Preview** · The draft has already been renamed when loading the appendix fails. What will the tree show after the error?
+
+[Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Failure.cs](Failure.cs)
 
 ```csharp
-var dusk = new Track { Title = "Dusk" };
-using var sub = dusk.VmfChanges.AfterEdit(batch =>
+var root = new Node { Name = "Draft" };
+
+using var done = root.VmfChanges.AfterEdit(batch =>
     Console.WriteLine($"Failed: {batch.Failure != null}"));
 try
 {
-    dusk.Edit(() =>
+    root.Edit(() =>
     {
-        dusk.Title = "Night";
-        throw new InvalidOperationException("Import interrupted");
+        root.Name = "Published";
+        throw new InvalidOperationException("Missing appendix");
     });
 }
 catch (InvalidOperationException)
 {
-    Console.WriteLine($"Title: {dusk.Title}");
+    Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
 }
 ```
 
-After [C# setup](../csharp/README.md#run-the-player), run [Failure.cs](Failure.cs) from `start`.
+After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 04d
@@ -30,7 +33,11 @@ dotnet run --project lessons -- 04d
 
 ```text
 Failed: True
-Title: Night
+Published (children: 0)
 ```
 
-VMF reports the failure before the error reaches the caller. The write stays applied. Remove the rename. An empty edit sends no batch.
+The completion listener sees the failure first. The caller catches the error with the new name still in place.
+
+> **Try it**
+>
+> Throw before the rename. An empty edit sends no batch.

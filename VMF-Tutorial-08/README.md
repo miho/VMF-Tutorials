@@ -1,6 +1,6 @@
 # Tutorial 08 · Custom behavior and delegation
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-07/README.md) · [Next](../VMF-Tutorial-09/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-05/README.md) · [Next](../VMF-Tutorial-09/README.md)
 
 Declare custom methods in the model and implement them in an ordinary Java delegate. Declare properties as getters and give custom methods names distinct from the generated accessors. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial08/vmfmodel/CustomBehavior.java) · [Java delegate](src/main/java/eu/mihosoft/vmf/tutorial08/CustomBehavior.java)
 
@@ -53,7 +53,7 @@ The program checks that the direct and reflective calls agree. For overloaded me
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. The example creates the object, sets `a` and `b` to 2 and 3, and calls `computeSum()`. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial08/Main.java)
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-08`. On Windows, use `.\gradlew.bat run`. The example creates the object, sets `a` and `b` to 2 and 3, and calls `computeSum()`. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial08/Main.java)
 
 ```text
 Object instantiated

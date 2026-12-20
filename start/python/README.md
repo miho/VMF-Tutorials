@@ -4,7 +4,7 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](main.py)
 
-[Start Python lesson 01](lessons/01.md) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+[Build a track](lessons/01.md) · [Batch edits](edit.md) · [Sync an outline](sync.md)
 
 ## Run the player
 
@@ -74,4 +74,4 @@ print(restored.tracks.at(1).title)
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Start Python lesson 01](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/python.md)
+[Build a track](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/v0.6.0/docs/targets/python.md)

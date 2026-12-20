@@ -3,30 +3,36 @@ package lessons;
 import eu.mihosoft.vmf.sync.Deletion;
 import eu.mihosoft.vmf.sync.Propagation;
 import eu.mihosoft.vmf.sync.SyncMapping;
-import radio.Playlist;
-import radio.Track;
+import eu.mihosoft.vmf.tutorial21.Document;
+import eu.mihosoft.vmf.tutorial21.Entry;
+import eu.mihosoft.vmf.tutorial21.Heading;
+import eu.mihosoft.vmf.tutorial21.Outline;
 
 public class Conflict {
     public static void main(String[] args) {
-        var a = Track.newBuilder().withId("t2").withTitle("Dusk").build();
-        var b = Track.newBuilder().withId("t2").withTitle("Dusk").build();
-        var left = Playlist.newBuilder().withTracks(a).build();
-        var right = Playlist.newBuilder().withTracks(b).build();
-        var rules = new SyncMapping<Track, Track>(
-                left, left.getTracks(), Track.Properties.id, id -> Track.newBuilder().withId(id).build(),
-                right, right.getTracks(), Track.Properties.id, id -> Track.newBuilder().withId(id).build());
-        rules.field("title", Track.Properties.title, Track.Properties.title);
+        var heading = Heading.newBuilder().withId("h1").withTitle("Draft").build();
+        var entry = Entry.newBuilder().withId("h1").withLabel("Draft").build();
+        var doc = Document.newBuilder().withHeadings(heading).build();
+        var outline = Outline.newBuilder().withEntries(entry).build();
 
-        try (var session = rules.open(Propagation.BOTH, Deletion.REJECT)) {
-            a.setTitle("Dawn");
-            b.setTitle("Night");
+        var mapping = new SyncMapping<Heading, Entry>(
+                doc, doc.getHeadings(), Heading.Properties.id,
+                id -> Heading.newBuilder().withId(id).build(),
+                outline, outline.getEntries(), Entry.Properties.id,
+                id -> Entry.newBuilder().withId(id).build());
+        mapping.field("title", Heading.Properties.title, Entry.Properties.label);
+
+        try (var session = mapping.open(Propagation.BOTH, Deletion.REJECT)) {
+            heading.setTitle("Introduction");
+            entry.setLabel("Preface");
             var conflict = session.flush();
             if (conflict.ok() || conflict.writes() != 0) throw new AssertionError("Expected a conflict");
-            System.out.println("Conflict: " + conflict.writes() + " writes");
+            System.out.printf("Conflict: %s / %s (%d writes)%n",
+                    heading.getTitle(), entry.getLabel(), conflict.writes());
 
-            a.setTitle("Dusk"); // Withdraw the left edit. The right edit is still pending.
+            heading.setTitle("Draft");
             if (!session.flush().ok()) throw new AssertionError("Retry failed");
-            System.out.println("Retry: " + a.getTitle());
+            System.out.println("Retry: " + heading.getTitle());
         }
     }
 }

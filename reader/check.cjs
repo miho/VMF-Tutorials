@@ -14,17 +14,28 @@ async function check(browser) {
     assert.equal(new Set(keys).size, await page.locator('template[id^="page-"]').count());
     const courses = {java: "java", csharp: "cs", typescript: "ts", python: "py"};
     const lessons = [
-        "01", "01b", "02", "02b", "03", "03b", "03c", "04", "04b", "04c", "04d",
-        "05", "06", "07", "07b", "07c", "08", "08b", "09", "09b",
-        "10", "10b", "10c", "11", "12", "13", "13b"
+        "01", "02", "01b", "02b", "05", "03", "03b", "03r", "08", "08b",
+        "03c", "04", "04b", "04c", "04d", "06", "07", "07b", "07c", "09b",
+        "09", "10", "10b", "10c", "11", "12", "13", "13b"
     ];
-    for (const [lang, prefix] of Object.entries(courses)) {
+    const projects = {
+        "01": "01", "02": "02", "01b": "02b", "03": "03", "03r": "03b", "08": "03c",
+        "08b": "03d", "04": "04", "04b": "04b", "06": "06", "07": "07", "07b": "12",
+        "07c": "10", "09": "13", "10b": "05b", "11": "17", "12": "17b", "13": "21"
+    };
+    const route = (lang, n) => (lang === "java" && projects[n]) || courses[lang] + "-" + n;
+    for (const lang of Object.keys(courses)) {
         const links = page.locator(`aside a[data-lesson][data-lang="${lang}"]`);
-        assert.deepEqual(await links.evaluateAll(as => as.map(a => a.hash)), lessons.map(n => `#${prefix}-${n}`));
+        assert.deepEqual(await links.evaluateAll(as => as.map(a => a.hash)), lessons.map(n => "#" + route(lang, n)));
         for (const [old, number] of [["edit", "04b"], ["sync", "13"]]) {
             await page.evaluate(hash => { location.hash = hash; }, `${old}-${lang}`);
-            await page.locator(`main[data-page="${prefix}-${number}"]`).waitFor();
+            await page.waitForURL(url => url.hash === "#" + route(lang, number));
         }
+    }
+    for (const [number, project] of Object.entries(projects)) {
+        await page.evaluate(n => { location.hash = "java-" + n; }, number);
+        await page.waitForURL(url => url.hash === "#" + project);
+        await page.locator(`main[data-page="${project}"]`).waitFor();
     }
     assert.ok(await page.locator(".brand img").evaluate(img => img.naturalWidth > 0));
 
@@ -37,11 +48,12 @@ async function check(browser) {
             const lesson = await page.locator('aside a[aria-current="page"]').getAttribute("data-lesson");
             if (lesson) {
                 const tabs = await page.locator("nav.tabs a").evaluateAll(as => as.map(a => a.hash));
-                assert.deepEqual(tabs, Object.values(courses).map(prefix => `#${prefix}-${lesson}`));
+                assert.deepEqual(tabs, Object.keys(courses).map(lang => "#" + route(lang, lesson)));
                 assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute("href"), "#" + key);
                 assert.equal(await page.locator("aside a[data-lesson]:not([hidden])").count(), lessons.length);
                 const lang = await page.locator('aside a[aria-current="page"]').getAttribute("data-lang");
-                const path = [lang, ...lessons.map(n => courses[lang] + "-" + n)];
+                const path = [lang, ...lessons.map(n => route(lang, n))];
+                if (lang === "java") path.push("05");
                 const i = path.indexOf(key);
                 const actual = await page.locator("footer a").evaluateAll(as => as.map(a => a.hash.slice(1)));
                 assert.deepEqual(actual, [path[i - 1], path[i + 1]].filter(Boolean), key);
@@ -67,8 +79,6 @@ async function check(browser) {
     await page.locator('main[data-page="cs-01"]').waitFor();
     await page.locator('nav.tabs a[href="#ts-01"]').click();
     await page.locator('main[data-page="ts-01"]').waitFor();
-    await page.locator("footer a").last().click();
-    await page.locator('main[data-page="ts-01b"]').waitFor();
     await page.locator("footer a").last().click();
     await page.locator('main[data-page="ts-02"]').waitFor();
     await page.locator("#menu").click();
@@ -101,12 +111,12 @@ async function check(browser) {
     await page.locator("input").fill("Python undo");
     await page.locator("input").press("Enter");
     await page.locator('main[data-page="py-04"]').waitFor();
-    await page.locator('nav.tabs a[href="#java-04"]').click();
-    await page.locator('main[data-page="java-04"]').waitFor();
-    await page.locator("aside summary").click();
+    await page.locator('nav.tabs a[href="#04"]').click();
+    await page.locator('main[data-page="04"]').waitFor();
     await page.locator('aside a[href="#03b"]').click();
     await page.locator('main[data-page="03b"]').waitFor();
     await page.locator("input").fill("review");
+    assert.equal(await page.locator("aside a:visible").count(), 2);
     await page.locator("input").press("Enter");
     await page.locator('main[data-page="03c"]').waitFor();
     assert.match(await page.locator("article").innerText(), /A fresh look: quotedAuthor/);
@@ -114,16 +124,34 @@ async function check(browser) {
     await page.locator('main[data-page="03d"]').waitFor();
     assert.match(await page.locator("article").innerText(), /Lin: \[authors, quotedAuthor\]/);
     await page.locator("footer a").last().click();
+    await page.locator('main[data-page="java-03c"]').waitFor();
+    await page.locator("footer a").last().click();
     await page.locator('main[data-page="04"]').waitFor();
-    assert.ok(await page.locator("details").evaluate(group => group.open));
     await page.locator("footer a").last().click();
     await page.locator('main[data-page="04b"]').waitFor();
     assert.match(await page.locator("article").innerText(), /Refresh: Published \(Appendix\)/);
     await page.locator("footer a").last().click();
-    await page.locator('main[data-page="05"]').waitFor();
+    await page.locator('main[data-page="java-04c"]').waitFor();
+    await page.locator('aside a[href="#03d"]').click();
+    await page.locator('main[data-page="03d"]').waitFor();
+    for (const lang of Object.keys(courses)) {
+        const key = route(lang, "08b");
+        await page.locator(`nav.tabs a[href="#${key}"]`).click();
+        await page.locator(`main[data-page="${key}"]`).waitFor();
+        assert.match(await page.locator("article").innerText(), /Lin: \[authors, quotedAuthor\]/);
+        await page.locator("input").fill("index");
+        const matches = page.locator("aside a:visible");
+        assert.deepEqual(await matches.evaluateAll(as => as.map(a => a.hash)), ["#" + key]);
+        await page.locator("input").fill("");
+    }
+    await page.locator("input").fill("Java index");
+    await page.locator("input").press("Enter");
+    await page.locator('main[data-page="03d"]').waitFor();
+
     await page.locator("input").fill("stock");
     await page.locator("input").press("Enter");
     await page.locator('main[data-page="18b"]').waitFor();
+    assert.ok(await page.locator("details").evaluate(group => group.open));
     await page.locator("input").fill("MSBuild");
     await page.locator("input").press("Enter");
     await page.waitForURL(url => url.hash === "#csharp/generate-with-msbuild");

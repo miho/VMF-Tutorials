@@ -11,6 +11,14 @@ vmf {
 
 sourceSets.main.java.srcDir 'java'
 
+// Run the original Java examples here too. The other targets reuse the book,
+// document tree and outline declarations from those projects.
+['03b', '03c', '03d', '04', '04b', '21'].each { lesson ->
+    def src = "../VMF-Tutorial-$lesson/src/main"
+    sourceSets.main.vmf.getVMF().srcDir("$src/vmf")
+    sourceSets.main.java.srcDir("$src/java")
+}
+
 dependencies {
     implementation libs.vmf.jackson
     implementation libs.vmf.sync
@@ -28,9 +36,9 @@ def exampleTask = { String taskName, String example ->
     }
 }
 
-['Edit', 'SyncPlaylists', 'Protobuf'].each { example ->
-    exampleTask(example.uncapitalize(), example)
-}
+exampleTask('edit', 'eu.mihosoft.vmf.tutorial04b.Main')
+exampleTask('syncPlaylists', 'eu.mihosoft.vmf.tutorial21.Main')
+exampleTask('protobuf', 'Protobuf')
 
 [
     '01': 'lessons.Build',
@@ -39,9 +47,10 @@ def exampleTask = { String taskName, String example ->
     '02b': 'lessons.Scope',
     '03': 'lessons.Move',
     '03b': 'lessons.Select',
+    '03r': 'eu.mihosoft.vmf.tutorial03b.Main',
     '03c': 'lessons.Record',
-    '04': 'lessons.History',
-    '04b': 'Edit',
+    '04': 'eu.mihosoft.vmf.tutorial04.Main',
+    '04b': 'eu.mihosoft.vmf.tutorial04b.Main',
     '04c': 'lessons.Nested',
     '04d': 'lessons.Failure',
     '05': 'lessons.Binding',
@@ -49,8 +58,8 @@ def exampleTask = { String taskName, String example ->
     '07': 'lessons.View',
     '07b': 'lessons.Copy',
     '07c': 'lessons.Equality',
-    '08': 'lessons.References',
-    '08b': 'lessons.Index',
+    '08': 'eu.mihosoft.vmf.tutorial03c.Main',
+    '08b': 'eu.mihosoft.vmf.tutorial03d.Main',
     '09': 'lessons.Reflect',
     '09b': 'lessons.Inspect',
     '10': 'lessons.Validate',
@@ -58,7 +67,7 @@ def exampleTask = { String taskName, String example ->
     '10c': 'lessons.Identity',
     '11': 'lessons.Journal',
     '12': 'Protobuf',
-    '13': 'SyncPlaylists',
+    '13': 'eu.mihosoft.vmf.tutorial21.Main',
     '13b': 'lessons.Conflict',
 ].each { number, example ->
     exampleTask("lesson$number", example)

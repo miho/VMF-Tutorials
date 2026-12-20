@@ -6,8 +6,9 @@ from radio.model import ModelSnapshot, Playlist, Track
 
 day = Track(title="Daybreak")
 dusk = Track(title="Dusk")
-player = Playlist(tracks=[day, dusk], current_track=dusk)
+player = Playlist(tracks=[day], current_track=dusk)
 
-for item in ModelSnapshot.traverse(player, "containment_tree"):
-    if isinstance(item, Track):
-        print(item.title)
+for mode in ("containment_tree", "unique_node"):
+    nodes = ModelSnapshot.traverse(player, mode)
+    titles = sorted(t.title for t in nodes if isinstance(t, Track))
+    print(mode + ":", ", ".join(titles))

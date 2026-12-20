@@ -1,6 +1,6 @@
 # Tutorial 20b · Choosing a generic bound
 
-[Java lessons](../README.md#java-lessons) · [Previous](README.md) · [Next](../VMF-Tutorial-21/README.md) · [VMF 0.6.0](../README.md#vmf-versions)
+[More in Java](../README.md#more-in-java) · [Previous](README.md) · [All topics](../README.md#topics)
 
 This optional companion uses the model from Tutorial 20. The snippets and the rejected declarations were checked with the 0.6.0 generator.
 

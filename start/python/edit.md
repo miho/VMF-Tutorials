@@ -1,40 +1,51 @@
-# Batch edits
+# Batch edits and refresh once
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](lessons/04.md) · [Next](lessons/04c.md)
+[All topics](../../README.md#topics) · [Previous](lessons/04.md) · [Next](lessons/04c.md)
 
-**Preview** · Rename **Dusk** and select it. Subscribe on the playlist to refresh once with the final title.
+**Preview** · Clicking **Publish** renames the draft and adds an appendix. When the name changes, the appendix is still missing. When should the tree redraw?
+
+[Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [edit.py](edit.py)
 
 ```python
-dusk = Track(id="t2", title="Dusk")
-player = Playlist(tracks=[dusk])
+root = Node(name="Draft")
+child = Node(name="Appendix")
 
 
 def refresh(batch):
-    if batch.failure is not None:
+    if batch.failed:
         return
-    print(f"{len(batch.changes)} changes -> {player.current_track.title}")
+    names = [c.property for c in batch.changes]
+    print(f"Batch: [{', '.join(names)}]")
+    print(f"Refresh: {root.name} ({root.children[0].name})")
 
 
-changes = player.vmf_changes
-stop = changes.after_edit(refresh)
+changes = root.vmf_changes
+live = changes.add_listener(lambda c: print("Changed:", c.property), "local")
+done = changes.after_edit(refresh)
 try:
     with changes.edit():
-        dusk.title = "Afterglow"
-        player.current_track = dusk
+        root.name = "Published"
+        root.children.add(child)
 finally:
-    stop()
+    done()
+    live()
 ```
 
-After [Python setup](README.md#run-the-player), run [edit.py](edit.py) from `start`. On Windows replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
+After [Python setup](README.md#run-the-player), run this from `start`. On Windows replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 
 ```sh
 .venv/bin/python python/edit.py
 ```
 
 ```text
-2 changes -> Afterglow
+Changed: name
+Changed: children
+Batch: [name, children, parent]
+Refresh: Published (Appendix)
 ```
 
-Ordinary listeners still see each write. The completion listener runs once for both. Move the rename just above the edit and run again. The batch now contains only the selection.
+The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. The [undoable command](lessons/04.md) can run inside this batch when you need rollback.
 
-For rollback, place the [standalone `edit` command](lessons/04.md) inside `changes.edit()`. Only committed writes reach the batch.
+> **Try it**
+>
+> Run both writes outside the edit. Which lines disappear?

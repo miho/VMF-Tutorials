@@ -4,7 +4,7 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](Program.cs)
 
-[Start C# lesson 01](../lessons/Build.md) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+[Build a track](../lessons/Build.md) · [Batch edits](edit.md) · [Sync an outline](sync.md)
 
 ## Run the player
 

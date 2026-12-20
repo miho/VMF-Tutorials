@@ -1,6 +1,6 @@
 # Tutorial 19 · Looking up model objects by key
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-18b/README.md) · [Next](../VMF-Tutorial-20/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-18b/README.md) · [Next](../VMF-Tutorial-20/README.md)
 
 A [catalog](src/main/vmf/eu/mihosoft/vmf/tutorial19/vmfmodel/Catalog.java) owns its items. Looking up an item by SKU should return the very same object held by the catalog.
 
@@ -33,7 +33,7 @@ interface StockByYear extends Table<Integer, Integer> {}
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-19`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 G-28 measured 19.75

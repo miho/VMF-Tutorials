@@ -1,6 +1,6 @@
 # Tutorial 11 · Model annotations
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-10/README.md) · [Next](../VMF-Tutorial-12/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-09/README.md) · [Next](../VMF-Tutorial-14/README.md)
 
 Use `@Annotation` to add key-value metadata to a model type or property. In this lesson, a node has two input properties and one output property. The [model definition](src/main/vmf/eu/mihosoft/vmf/tutorial11/vmfmodel/Annotations.java) uses `api` as the metadata key.
 
@@ -36,7 +36,7 @@ This approach also works for an editor that needs to list ports based on metadat
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-11`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 input a -> node:a

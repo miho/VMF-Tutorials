@@ -1,10 +1,15 @@
-import { Track } from "../../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Node } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04/model.g.js";
 
-const dusk = Object.assign(new Track(), { title: "Dusk" });
-const changes = dusk.vmfChanges;
+const root = Object.assign(new Node(), { name: "Draft" });
+const changes = root.vmfChanges;
 changes.start();
-dusk.title = "Afterglow";
+root.name = "Published";
 changes.stop();
-dusk.title = "Night";
-console.log("Recorded:", changes.history.length);
-console.log("Now:", dusk.title);
+root.name = "Revised";
+
+for (const command of changes.history) {
+    for (const change of command.changes) {
+        console.log("Recorded:", change.oldValue, "->", change.newValue);
+    }
+}
+console.log("Now:", root.name);

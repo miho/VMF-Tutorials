@@ -1,6 +1,6 @@
 # Tutorial 16 · Generating models with Maven
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-17/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-18/README.md)
 
 This tutorial uses `eu.mihosoft.vmf:vmf-maven-plugin:0.6.0` and `vmf-runtime` from Maven Central. [POM](pom.xml)
 
@@ -13,7 +13,7 @@ This tutorial uses `eu.mihosoft.vmf:vmf-maven-plugin:0.6.0` and `vmf-runtime` fr
 
 ## Run the lesson
 
-With JDK 21 and Maven 3.9, run this from the tutorial directory.
+With JDK 21 and Maven 3.9, run this from `VMF-Tutorial-16`.
 
 ```sh
 mvn -B -ntp clean verify

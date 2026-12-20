@@ -1,28 +1,35 @@
-# Nested edits
+# Nest an edit inside another
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../csharp/edit.md) · [Next](Failure.md)
+[All topics](../../README.md#topics) · [Previous](../csharp/edit.md) · [Next](Failure.md)
 
-**Preview** · Start a second edit while the first is still running. How many times does the title display refresh?
+**Preview** · The publish action renames the draft. A helper adds an appendix inside its own edit on the same document. How many times does the tree refresh?
+
+[Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Nested.cs](Nested.cs)
 
 ```csharp
-var dusk = new Track { Title = "Dusk" };
-using var sub = dusk.VmfChanges.AfterEdit(batch =>
-    Console.WriteLine($"{batch.Changes.Count} changes -> {dusk.Title}"));
-dusk.Edit(() =>
+var root = new Node { Name = "Draft" };
+
+using var done = root.VmfChanges.AfterEdit(batch =>
+    Console.WriteLine($"Refresh: {root.Name} ({batch.Changes.Count} changes)"));
+root.Edit(() =>
 {
-    dusk.Title = "Afterglow";
-    dusk.Edit(() => dusk.Title = "Night");
+    root.Name = "Published";
+    root.Edit(() => root.Children.Add(new Node { Name = "Appendix" }));
 });
 ```
 
-After [C# setup](../csharp/README.md#run-the-player), run [Nested.cs](Nested.cs) from `start`.
+After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 04c
 ```
 
 ```text
-2 changes -> Night
+Refresh: Published (2 changes)
 ```
 
-Both scopes use the same root. The outer one delivers the batch. Move the inner edit below the outer one while still subscribed. You should see two batches of one change each.
+The outer edit delivers one batch when it finishes.
+
+> **Try it**
+>
+> Move the inner edit just after the outer edit, keeping the listener active. Count the refreshes.

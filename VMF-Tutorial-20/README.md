@@ -1,6 +1,6 @@
 # Tutorial 20 · Generic model relationships and existing JSON
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-19/README.md) · [Next · 20b](Tutorial-20b.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-19/README.md) · [Next](Tutorial-20b.md)
 
 A supplier sends a catalog with an `items` array. Each instrument carries a SKU and an inline label. Open [the input document](src/main/resources/catalog.json) to see the entire wire format.
 
@@ -57,7 +57,7 @@ For scalar bounds, related type parameters, and products that implement two mode
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-20`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Read G-27 from the supplier's JSON

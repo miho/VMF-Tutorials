@@ -1,6 +1,6 @@
 # Plain JSON
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Validate.md) · [Next](Identity.md)
+[All topics](../../README.md#topics) · [Previous](Validate.md) · [Next](Identity.md)
 
 Save just one track in memory. Load it and print its title. No file or playlist is needed.
 

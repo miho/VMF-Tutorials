@@ -1,6 +1,6 @@
 # Tutorial 03 · Containment references
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-02b/README.md) · [Next](../VMF-Tutorial-03b/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/05.md) · [Next](../start/java/lessons/03b.md)
 
 Containment establishes ownership. A model object can belong to one container at a time, and moving it preserves its identity. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial03/vmfmodel/Parent.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial03/Main.java)
 
@@ -42,7 +42,7 @@ The example attempts to add `root` under `leaf` and catches the `IllegalArgument
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-03`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Initial parent: Parent 1
@@ -58,3 +58,5 @@ Containment cycle rejected
 > **Try it**
 >
 > Subscribe on `secondParent` instead of `firstParent`. The listener should now see `42 -> 43` after the move.
+
+[Move a track between two playlists](../start/java/lessons/Move.java) with `sh gradlew lesson03` from [`start`](../start/java/README.md#run-the-player).

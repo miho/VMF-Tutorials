@@ -1,28 +1,44 @@
-# Index references
+# Keep a reference index open
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](References.md) · [Next](Reflect.md)
+[All topics](../../README.md#topics) · [Previous](References.md) · [Next](Record.md)
 
-**Preview** · The player has **Dusk** selected. Keep an index open while clearing the selection. What happens to the usage count?
+**Preview** · Ada and Lin wrote **My Book**. A review credits Ada with a quote from Lin. Which links to Ada should remain after we correct the credit?
+
+`review.QuotedAuthor` gives us the author. `index.FindUsages(ada)` finds the properties that point to Ada in the book and its reviews.
+
+[Model definition](../../VMF-Tutorial-03d/src/main/vmf/eu/mihosoft/vmf/tutorial03d/vmfmodel/Book.java) · [Index.cs](Index.cs)
 
 ```csharp
-var dusk = new Track { Id = "t2", Title = "Dusk" };
-var player = new Playlist { Tracks = { dusk }, CurrentTrack = dusk };
-using var index = ModelSnapshot.Reflection.IndexReferences(player);
-var use = index.FindUsages(dusk).Single();
-Console.WriteLine(use.Property.Name);
-player.CurrentTrack = null;
-Console.WriteLine($"Uses: {index.FindUsages(dusk).Count}");
+using var index = ModelSnapshot.Reflection.IndexReferences(book);
+void Show(Author author)
+{
+    var names = index.FindUsages(author).Select(use => use.Property.Name);
+    Console.WriteLine($"{author.Name}: [{string.Join(", ", names)}]");
+}
+Show(ada);
+Show(lin);
+review.QuotedAuthor = lin;
+Console.WriteLine("Quote credited to " + review.QuotedAuthor.Name);
+Show(ada);
+Show(lin);
 ```
 
-After [C# setup](../csharp/README.md#run-the-player), run [Index.cs](Index.cs) from `start`.
+After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 08b
 ```
 
 ```text
-currentTrack
-Uses: 0
+Ada: [authors, quotedAuthor]
+Lin: [authors]
+Quote credited to Lin
+Ada: [authors]
+Lin: [authors, quotedAuthor]
 ```
 
-The index follows changes until you close it. The list still owns the track when the count reaches zero. For a single check, [scan once](References.md).
+The same index follows the edit. Only `quotedAuthor` moves. Both `authors` links remain. `using` disposes the index at the end of the scope.
+
+> **Try it**
+>
+> Remove Ada from the book instead of changing the quote. Which usage remains? For a single check, [scan once](References.md).

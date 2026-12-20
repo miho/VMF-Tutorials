@@ -1,16 +1,17 @@
-import { Track } from "../../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Node } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
 
-const dusk = Object.assign(new Track(), { title: "Dusk" });
-const changes = dusk.vmfChanges;
-const stop = changes.afterEdit(batch => console.log("Failed:", batch.failed));
+const root = Object.assign(new Node(), { name: "Draft" });
+
+const changes = root.vmfChanges;
+const done = changes.afterEdit(batch => console.log("Failed:", batch.failed));
 try {
     changes.edit(() => {
-        dusk.title = "Night";
-        throw new Error("Import interrupted");
+        root.name = "Published";
+        throw new Error("Missing appendix");
     });
 } catch (error) {
-    if (!(error instanceof Error) || error.message !== "Import interrupted") throw error;
-    console.log("Title:", dusk.title);
+    if (!(error instanceof Error) || error.message !== "Missing appendix") throw error;
+    console.log(`${root.name} (children: ${root.children.count})`);
 } finally {
-    stop();
+    done();
 }

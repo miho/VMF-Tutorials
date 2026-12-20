@@ -1,6 +1,6 @@
 # Read-only views
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Traverse.md) · [Next](Copy.md)
+[All topics](../../README.md#topics) · [Previous](Traverse.md) · [Next](Copy.md)
 
 A label needs the latest title but should have no way to edit it. Give the label a read-only view.
 

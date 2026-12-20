@@ -4,9 +4,12 @@ import radio.Track;
 
 public class Properties {
     public static void main(String[] args) {
-        var dusk = Track.newBuilder().withTitle("Dusk").build();
         var title = Track.Properties.title;
-        title.set(dusk, title.get(dusk) + " (live)");
-        System.out.println(dusk.getTitle());
+        var day = Track.newBuilder().withTitle("  Daybreak").build();
+        var dusk = Track.newBuilder().withTitle("Dusk  ").build();
+        for (var track : new Track[]{day, dusk}) {
+            title.set(track, title.get(track).strip());
+            System.out.println("[" + track.getTitle() + "]");
+        }
     }
 }

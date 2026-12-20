@@ -58,7 +58,7 @@ vmf {
 
 After editing the declarations, rerun `sh gradlew vmfGenModelSources` or `.\gradlew.bat vmfGenModelSources`. For a wire format change, run `sh gradlew vmfUpdateWireLock` first and review the [wire lock](src/main/vmf/radio/vmfmodel/vmf-wire.lock) before committing it. The generated files under `build` are disposable.
 
-[Pick one playlist lesson](../README.md#playlist-lessons) or [compare undo, batch edits and Sync](../README.md#edit-and-sync). Each lesson creates its own objects.
+[Choose a topic](../README.md#topics). The same build also reads the standalone Java lessons’ [books and reviews](../VMF-Tutorial-03d/src/main/vmf/eu/mihosoft/vmf/tutorial03d/vmfmodel/Book.java), [document tree](../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) and [outline](../VMF-Tutorial-21/src/main/vmf/eu/mihosoft/vmf/tutorial21/vmfmodel/Document.java). Each model has its own package and wire lock. Each lesson creates its own objects.
 
 ## Exchange a playlist
 
@@ -87,16 +87,16 @@ Use `.\gradlew.bat` and `.\.venv\Scripts\python.exe` on Windows. The second prog
 
 ## Exchange a Protobuf snapshot
 
-Run lesson 12 in two languages. Each writer saves a different track. Append the other writer’s path to the read command to check that the title and selection travel together.
+Run the playlist writer in two languages. In Java, run `sh gradlew lesson12` from `start`. Each writer saves a different track. Append the other writer’s path to the read command to check that the title and selection travel together.
 
 | Writer | File | Selected track |
 | :--- | :--- | :--- |
-| [Java](java/lessons/12.md) | `build/java.pb` | Dusk |
+| [Java](java/Protobuf.java) | `build/java.pb` | Dusk |
 | [C#](lessons/Protobuf.md) | `build/csharp.pb` | Daybreak |
 | [TypeScript](typescript/lessons/12.md) | `build/typescript.pb` | Midnight |
 | [Python](python/lessons/12.md) | `build/python.pb` | Noon |
 
-For example, after running Python 12, use `node build/js/typescript/lessons/12.js build/python.pb` to see `Protobuf: Noon`. For Gradle, pass the path with `--args=build/python.pb`.
+For example, after running the Python writer, use `node build/js/typescript/lessons/12.js build/python.pb` to see `Protobuf: Noon`. For Gradle, pass the path with `--args=build/python.pb`.
 
 ## Check all four programs
 

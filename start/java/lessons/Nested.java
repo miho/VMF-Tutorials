@@ -1,19 +1,20 @@
 package lessons;
 
-import radio.Track;
+import eu.mihosoft.vmf.tutorial04b.Node;
 
 public class Nested {
     public static void main(String[] args) {
-        var dusk = Track.newBuilder().withTitle("Dusk").build();
-        var sub = dusk.vmf().changes().afterEdit(batch ->
-                System.out.println(batch.changes().size() + " changes -> " + dusk.getTitle()));
+        var root = Node.newBuilder().withName("Draft").build();
+        var done = root.vmf().changes().afterEdit(batch ->
+                System.out.printf("Refresh: %s (%d changes)%n", root.getName(), batch.changes().size()));
         try {
-            dusk.vmf().edit(() -> {
-                dusk.setTitle("Afterglow");
-                dusk.vmf().edit(() -> dusk.setTitle("Night"));
+            root.vmf().edit(() -> {
+                root.setName("Published");
+                root.vmf().edit(() -> root.getChildren().add(
+                        Node.newBuilder().withName("Appendix").build()));
             });
         } finally {
-            sub.unsubscribe();
+            done.unsubscribe();
         }
     }
 }

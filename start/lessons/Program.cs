@@ -12,6 +12,7 @@ switch (args[0])
     case "02b": Lessons.Scope(); break;
     case "03": Lessons.Move(); break;
     case "03b": Lessons.Select(); break;
+    case "03r": Lessons.Opposites(); break;
     case "03c": Lessons.Record(); break;
     case "04": Lessons.History(); break;
     case "edit":

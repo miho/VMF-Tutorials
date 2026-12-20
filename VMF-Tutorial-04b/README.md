@@ -1,6 +1,6 @@
 # Tutorial 04b · Batch edits and refresh once
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-04/README.md) · [Next](../VMF-Tutorial-05/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-04/README.md) · [Next](../start/java/lessons/04c.md)
 
 **Preview** · Imagine a tree view of the document from [Tutorial 04](../VMF-Tutorial-04/README.md). Clicking **Publish** changes the document name and adds an appendix. When the first setter returns, the appendix is still missing. When should the tree redraw?
 
@@ -44,7 +44,7 @@ The outermost `edit` on this root delivers one batch if anything changed. Record
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-04b`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Changed: name
@@ -57,4 +57,4 @@ Refresh: Published (Appendix)
 >
 > Keep both writes and remove just the `root.vmf().edit(() -> {` and `});` lines around them. Both `Changed` lines remain. What happened to `Batch` and `Refresh`?
 
-Try [the same idea in four languages](../start/java/edit.md), then explore [nested edits](../start/java/lessons/04c.md) and [what survives a failed edit](../start/java/lessons/04d.md).
+Explore [nested edits](../start/java/lessons/04c.md) and [what survives a failed edit](../start/java/lessons/04d.md).

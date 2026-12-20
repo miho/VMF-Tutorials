@@ -1,17 +1,18 @@
 using Mihosoft.Vmf.Runtime;
-using Radio;
+using Eu.Mihosoft.Vmf.Tutorial04b;
 
 static partial class Lessons
 {
     public static void Nested()
     {
-        var dusk = new Track { Title = "Dusk" };
-        using var sub = dusk.VmfChanges.AfterEdit(batch =>
-            Console.WriteLine($"{batch.Changes.Count} changes -> {dusk.Title}"));
-        dusk.Edit(() =>
+        var root = new Node { Name = "Draft" };
+
+        using var done = root.VmfChanges.AfterEdit(batch =>
+            Console.WriteLine($"Refresh: {root.Name} ({batch.Changes.Count} changes)"));
+        root.Edit(() =>
         {
-            dusk.Title = "Afterglow";
-            dusk.Edit(() => dusk.Title = "Night");
+            root.Name = "Published";
+            root.Edit(() => root.Children.Add(new Node { Name = "Appendix" }));
         });
     }
 }

@@ -1,6 +1,6 @@
 # Replay a journal
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Identity.md) · [Next](Protobuf.md)
+[All topics](../../README.md#topics) · [Previous](Identity.md) · [Next](Protobuf.md)
 
 **Preview** · Save the rename separately from the original track. `Id = "t2"` identifies the same track during replay.
 

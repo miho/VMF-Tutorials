@@ -1,6 +1,6 @@
 # Select by reference
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Move.md) · [Next](Record.md)
+[All topics](../../README.md#topics) · [Previous](Move.md) · [Next](Opposites.md)
 
 Does clearing a selection remove the track? Select the track, rename it through the list, then clear the selection.
 
@@ -25,4 +25,4 @@ Afterglow
 Tracks: 1
 ```
 
-The selection points to the very same object. Clearing a reference leaves the track in its owning list. Try moving the track before clearing the selection. The first player can still point to it.
+The selection points to the same track. Clearing it leaves the track in its owning list. The track knows its owner, but it has no list of players that selected it. For a link you can follow both ways, see [opposite references](Opposites.md).

@@ -1,8 +1,8 @@
-# JSON references
+# Preserve a selection with a stable ID
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Json.md) · [Next](Journal.md)
+[All topics](../../README.md#topics) · [Previous](Json.md) · [Next](Journal.md)
 
-Save the playlist with **Dusk** selected. Does the restored selection point to the exact track in the restored list?
+The player stores the selection by ID. Where does `t2` appear in the JSON, and what does the reader do with it?
 
 ```csharp
 var dusk = new Track { Id = "t2", Title = "Dusk" };
@@ -25,4 +25,4 @@ dotnet run --project lessons -- 10c
 Same track: True
 ```
 
-We gave the track ID `t2`. The `@Id` annotation tells VMF to use that value for `currentTrack`. The reader reconnects both paths to one instance.
+The `@Id` declaration makes `t2` the link between `currentTrack` and the track in the list. Both paths lead to one restored object. Change the title and save again. Which values stay the same?

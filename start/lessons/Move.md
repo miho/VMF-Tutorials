@@ -1,6 +1,6 @@
 # Move a track
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Scope.md) · [Next](Select.md)
+[All topics](../../README.md#topics) · [Previous](Binding.md) · [Next](Select.md)
 
 Move **Dusk** from one playlist to another. What happens to the original list and to the track’s owner?
 

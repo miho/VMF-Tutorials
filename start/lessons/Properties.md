@@ -1,14 +1,18 @@
-# Typed properties
+# Trim two titles with one property
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Build.md) · [Next](Observe.md)
+[All topics](../../README.md#topics) · [Previous](Observe.md) · [Next](Scope.md)
 
-**Preview** · Use the generated title descriptor to read a track’s title and add **(live)** to it.
+**Preview** · Two imported titles have extra spaces. Can we trim both with one property descriptor?
 
 ```csharp
-var dusk = new Track { Title = "Dusk" };
 var title = Track.Properties.Title;
-title.Set(dusk, title.Get(dusk) + " (live)");
-Console.WriteLine(dusk.Title);
+var day = new Track { Title = "  Daybreak" };
+var dusk = new Track { Title = "Dusk  " };
+foreach (var track in new[] { day, dusk })
+{
+    title.Set(track, title.Get(track)!.Trim());
+    Console.WriteLine($"[{track.Title}]");
+}
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [Properties.cs](Properties.cs) from `start`.
@@ -18,7 +22,12 @@ dotnet run --project lessons -- 01b
 ```
 
 ```text
-Dusk (live)
+[Daybreak]
+[Dusk]
 ```
 
-The descriptor and the ordinary getter read the same value. Try passing a playlist to the descriptor. It expects a `Track`.
+The descriptor belongs to the type. Pass it a track to choose which title to read or write. The ordinary getter sees the trimmed value immediately.
+
+> **Try it**
+>
+> Skip the setter. The brackets make the extra spaces visible.

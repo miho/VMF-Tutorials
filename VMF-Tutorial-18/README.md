@@ -1,6 +1,6 @@
 # Tutorial 18 · Multiplicity, model validation, lists and sets
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-17b/README.md) · [Next](../VMF-Tutorial-18b/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-16/README.md) · [Next](../VMF-Tutorial-18b/README.md)
 
 A [workshop](src/main/vmf/eu/mihosoft/vmf/tutorial18/vmfmodel/Workshop.java) needs one to four stations. Its setup steps have an order and each step occurs once. A capability such as `"measure"` can be advertised once, in any order.
 
@@ -63,7 +63,7 @@ Generate a Draft-07 document schema with `VMFJsonSchemaGenerator.newInstance()`.
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-18`. On Windows, use `.\gradlew.bat run`.
 
 The [program](src/main/java/eu/mihosoft/vmf/tutorial18/Main.java) deliberately starts with invalid data. The `ERROR` lines describe the problems it fixes. Look for these final lines.
 

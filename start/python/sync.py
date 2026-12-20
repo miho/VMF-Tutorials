@@ -4,25 +4,29 @@ from pathlib import Path
 from vmf_sync import SyncMapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build/generated-src/vmf-main-python"))
-from radio.model import Playlist, Track, TrackProperties
+from eu.mihosoft.vmf.tutorial21.model import Document, Entry, EntryProperties, Heading, HeadingProperties, Outline
 
-a = Track(id="t2", title="Dusk")
-b = Track(id="t2", title="Dusk")
-left = Playlist(tracks=[a])
-left.current_track = a
-right = Playlist(tracks=[b])
-rules = SyncMapping(
-    left, left.tracks, TrackProperties.id, lambda key: Track(id=key),
-    right, right.tracks, TrackProperties.id, lambda key: Track(id=key),
+heading = Heading(id="h1", title="Draft")
+entry = Entry(id="h1", label="Draft")
+doc = Document(headings=[heading])
+outline = Outline(entries=[entry])
+
+mapping = SyncMapping(
+    doc, doc.headings, HeadingProperties.id, lambda key: Heading(id=key),
+    outline, outline.entries, EntryProperties.id, lambda key: Entry(id=key),
 )
-rules.field("title", TrackProperties.title, TrackProperties.title)
+mapping.field("title", HeadingProperties.title, EntryProperties.label)
 
-with rules.open("both", "reject") as session:
-    a.title = "Afterglow"
-    print("Before flush:", b.title)
+with mapping.open("both", "reject") as session:
+    heading.title = "Introduction"
+    print("Before flush:", entry.label)
     result = session.flush()
     if not result.ok:
         raise ValueError(result.issues)
-    print("After flush:", b.title)
-    if left.current_track is not a or right.current_track is not None:
-        raise AssertionError("Selections must stay local")
+    print("Outline:", entry.label)
+
+    entry.label = "Preface"
+    reverse = session.flush()
+    if not reverse.ok:
+        raise ValueError(reverse.issues)
+    print("Document:", heading.title)

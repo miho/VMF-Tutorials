@@ -1,28 +1,29 @@
 using Mihosoft.Vmf.Sync;
-using Radio;
+using Eu.Mihosoft.Vmf.Tutorial21;
 
 static partial class Lessons
 {
     public static void Conflict()
     {
-        var a = new Track { Id = "t2", Title = "Dusk" };
-        var b = new Track { Id = "t2", Title = "Dusk" };
-        var left = new Playlist { Tracks = { a } };
-        var right = new Playlist { Tracks = { b } };
-        var rules = new SyncMapping<Track, Track>(
-            left, left.Tracks, Track.Properties.Id, id => new Track { Id = id },
-            right, right.Tracks, Track.Properties.Id, id => new Track { Id = id });
-        rules.Field("title", Track.Properties.Title, Track.Properties.Title);
+        var heading = new Heading { Id = "h1", Title = "Draft" };
+        var entry = new Entry { Id = "h1", Label = "Draft" };
+        var doc = new Document { Headings = { heading } };
+        var outline = new Outline { Entries = { entry } };
 
-        using var session = rules.Open(Propagation.Both, Deletion.Reject);
-        a.Title = "Dawn";
-        b.Title = "Night";
+        var mapping = new SyncMapping<Heading, Entry>(
+            doc, doc.Headings, Heading.Properties.Id, id => new Heading { Id = id },
+            outline, outline.Entries, Entry.Properties.Id, id => new Entry { Id = id });
+        mapping.Field("title", Heading.Properties.Title, Entry.Properties.Label);
+
+        using var session = mapping.Open(Propagation.Both, Deletion.Reject);
+        heading.Title = "Introduction";
+        entry.Label = "Preface";
         var conflict = session.Flush();
         if (conflict.Ok || conflict.Writes != 0) throw new InvalidOperationException("Expected a conflict");
-        Console.WriteLine($"Conflict: {conflict.Writes} writes");
+        Console.WriteLine($"Conflict: {heading.Title} / {entry.Label} ({conflict.Writes} writes)");
 
-        a.Title = "Dusk"; // Withdraw the left edit. The right edit is still pending.
+        heading.Title = "Draft";
         if (!session.Flush().Ok) throw new InvalidOperationException("Retry failed");
-        Console.WriteLine("Retry: " + a.Title);
+        Console.WriteLine("Retry: " + heading.Title);
     }
 }

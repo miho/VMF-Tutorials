@@ -1,6 +1,6 @@
 # Tutorial 10 · Equality and hash codes
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-09/README.md) · [Next](../VMF-Tutorial-11/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-12/README.md) · [Next](../start/java/lessons/09b.md)
 
 The two model types have the same scalar properties, `id` and `data`. Their equality rules use different sets of properties. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial10/vmfmodel/EqualsAndHashCode.java)
 
@@ -36,7 +36,7 @@ An unconfigured mutable type uses instance equality by default. You can set a mo
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-10`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Distinct instances: true
@@ -49,3 +49,5 @@ Ignoring data, same hash: true
 > **Try it**
 >
 > Remove `@IgnoreEquals` from `ObjectToCompareId`. The two objects with different data should now compare unequal.
+
+[Compare track identity and content](../start/java/lessons/Equality.java) with `sh gradlew lesson07c` from [`start`](../start/java/README.md#run-the-player).

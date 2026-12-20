@@ -1,14 +1,17 @@
-import { Track } from "../../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Node } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
 
-const dusk = Object.assign(new Track(), { title: "Dusk" });
-const changes = dusk.vmfChanges;
-const stop = changes.afterEdit(batch =>
-    console.log(batch.changes.length + " changes -> " + dusk.title));
+const root = Object.assign(new Node(), { name: "Draft" });
+
+const changes = root.vmfChanges;
+const done = changes.afterEdit(batch =>
+    console.log(`Refresh: ${root.name} (${batch.changes.length} changes)`));
 try {
     changes.edit(() => {
-        dusk.title = "Afterglow";
-        changes.edit(() => { dusk.title = "Night"; });
+        root.name = "Published";
+        changes.edit(() => {
+            root.children.add(Object.assign(new Node(), { name: "Appendix" }));
+        });
     });
 } finally {
-    stop();
+    done();
 }

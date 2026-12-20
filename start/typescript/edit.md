@@ -1,30 +1,35 @@
-# Batch edits
+# Batch edits and refresh once
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](lessons/04.md) · [Next](lessons/04c.md)
+[All topics](../../README.md#topics) · [Previous](lessons/04.md) · [Next](lessons/04c.md)
 
-**Preview** · Rename **Dusk** and select it. Subscribe on the playlist to refresh once with the final title.
+**Preview** · Clicking **Publish** renames the draft and adds an appendix. When the name changes, the appendix is still missing. When should the tree redraw?
+
+[Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [edit.ts](edit.ts)
 
 ```typescript
-const dusk = Object.assign(new Track(), { id: "t2", title: "Dusk" });
-const player = new Playlist();
-player.tracks.add(dusk);
+const root = Object.assign(new Node(), { name: "Draft" });
+const child = Object.assign(new Node(), { name: "Appendix" });
 
-const changes = player.vmfChanges;
-const stop = changes.afterEdit(batch => {
+const changes = root.vmfChanges;
+const live = changes.addListener(c => console.log("Changed:", c.property), "local");
+const done = changes.afterEdit(batch => {
     if (batch.failed) return;
-    console.log(batch.changes.length + " changes -> " + player.currentTrack?.title);
+    const names = batch.changes.map(c => c.property);
+    console.log(`Batch: [${names.join(", ")}]`);
+    console.log(`Refresh: ${root.name} (${root.children.at(0)!.name})`);
 });
 try {
     changes.edit(() => {
-        dusk.title = "Afterglow";
-        player.currentTrack = dusk;
+        root.name = "Published";
+        root.children.add(child);
     });
 } finally {
-    stop();
+    done();
+    live();
 }
 ```
 
-After [TypeScript setup](README.md#run-the-player), run [edit.ts](edit.ts) from `start`.
+After [TypeScript setup](README.md#run-the-player), run this from `start`.
 
 ```sh
 npx tsc -p typescript
@@ -32,9 +37,14 @@ node build/js/typescript/edit.js
 ```
 
 ```text
-2 changes -> Afterglow
+Changed: name
+Changed: children
+Batch: [name, children, parent]
+Refresh: Published (Appendix)
 ```
 
-Ordinary listeners still see each write. The completion listener runs once for both. Move the rename just above the edit and run again. The batch now contains only the selection.
+The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. The [undoable command](lessons/04.md) can run inside this batch when you need rollback.
 
-For rollback, place the [standalone `edit` command](lessons/04.md) inside `changes.edit`. Only committed writes reach the batch.
+> **Try it**
+>
+> Run both writes outside the edit. Which lines disappear?

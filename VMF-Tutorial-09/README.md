@@ -1,6 +1,6 @@
 # Tutorial 09 · Property defaults
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-08/README.md) · [Next](../VMF-Tutorial-10/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-08/README.md) · [Next](../VMF-Tutorial-11/README.md)
 
 Use `@DefaultValue` to choose a property's initial value. VMF reports a property as unset whenever its current value equals its default.
 
@@ -35,7 +35,7 @@ System.out.println(name.isSet()); // false
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. The example displays both initial values and the name's status through a complete set-and-unset cycle. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial09/Main.java)
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-09`. On Windows, use `.\gradlew.bat run`. The example displays both initial values and the name's status through a complete set-and-unset cycle. [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial09/Main.java)
 
 ```text
 Initial value = 23, isSet = false

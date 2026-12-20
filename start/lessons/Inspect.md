@@ -1,6 +1,6 @@
 # Inspect a type
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Reflect.md) · [Next](Validate.md)
+[All topics](../../README.md#topics) · [Previous](Equality.md) · [Next](Reflect.md)
 
 Which fields could a form editor offer for a track? Ask VMF for the logical property names and print them in alphabetical order.
 

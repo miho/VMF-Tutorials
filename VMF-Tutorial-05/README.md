@@ -1,6 +1,6 @@
 # Tutorial 05 · Use generated builders
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-04b/README.md) · [Next](../VMF-Tutorial-05b/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../start/java/lessons/13b.md) · [Next](../VMF-Tutorial-08/README.md)
 
 Generate builders to set initial values and copy selected state between model objects. A `Node` inherits `name` from `WithName` and `id` from `WithId`. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial05/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial05/Main.java)
 
@@ -30,7 +30,7 @@ WithName.newBuilder().applyFrom(source).applyTo(destination);
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-05`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Source: Original (ID 3)

@@ -1,0 +1,16 @@
+vmf-wire-lock 1
+model eu.mihosoft.vmf.tutorial03c
+
+field.Author 1 books list/ref:Book
+field.Author 2 name single/string
+
+field.Book 1 authors list/ref:Author
+field.Book 2 reviews list/msg:Review
+field.Book 3 title single/string
+
+field.Review 1 headline single/string
+field.Review 2 quotedAuthor single/ref:Author
+
+type 1 Author direct
+type 2 Book direct
+type 3 Review direct

@@ -1,6 +1,6 @@
 # Tutorial 03c · Where is Ada referenced?
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03b/README.md) · [Next](../VMF-Tutorial-03d/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-03b/README.md) · [Next](../VMF-Tutorial-03d/README.md)
 
 **Preview** · Ada wrote **My Book**. A review called **A fresh look** quotes her. `ada.getBooks()` tells us what she wrote. How can we also find the review?
 
@@ -36,7 +36,7 @@ for (var use : VMFReferences.findUsages(book, ada)) {
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-03c`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Ada wrote: My Book

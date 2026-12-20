@@ -8,9 +8,12 @@ public class Traverse {
     public static void main(String[] args) {
         var day = Track.newBuilder().withTitle("Daybreak").build();
         var dusk = Track.newBuilder().withTitle("Dusk").build();
-        var player = Playlist.newBuilder().withTracks(day, dusk).withCurrentTrack(dusk).build();
+        var player = Playlist.newBuilder().withTracks(day).withCurrentTrack(dusk).build();
 
-        player.vmf().content().stream(Track.class, IterationStrategy.CONTAINMENT_TREE)
-                .forEach(track -> System.out.println(track.getTitle()));
+        for (var mode : new IterationStrategy[]{IterationStrategy.CONTAINMENT_TREE, IterationStrategy.UNIQUE_NODE}) {
+            var titles = player.vmf().content().stream(Track.class, mode)
+                    .map(Track::getTitle).sorted().toList();
+            System.out.println(mode + ": " + String.join(", ", titles));
+        }
     }
 }

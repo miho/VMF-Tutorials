@@ -1,36 +1,44 @@
-# Sync two playlists
+# Sync a document and its outline
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](../lessons/Protobuf.md) · [Next](../lessons/Conflict.md)
+[All topics](../../README.md#topics) · [Previous](../lessons/Protobuf.md) · [Next](../lessons/Conflict.md)
 
-**Preview** · The left player owns track `a` and the right owns `b`. Both start as **Dusk** with ID `t2`. Map the titles and rename the left track.
+**Preview** · A document heading and an outline entry both have ID `h1` and start as **Draft**. Match them by ID and connect the heading’s title to the entry’s label.
+
+[Model definition](../../VMF-Tutorial-21/src/main/vmf/eu/mihosoft/vmf/tutorial21/vmfmodel/Document.java) · [Sync.cs](../lessons/Sync.cs)
 
 ```csharp
-var rules = new SyncMapping<Track, Track>(
-    left, left.Tracks, Track.Properties.Id, id => new Track { Id = id },
-    right, right.Tracks, Track.Properties.Id, id => new Track { Id = id });
-rules.Field("title", Track.Properties.Title, Track.Properties.Title);
+var mapping = new SyncMapping<Heading, Entry>(
+    doc, doc.Headings, Heading.Properties.Id, id => new Heading { Id = id },
+    outline, outline.Entries, Entry.Properties.Id, id => new Entry { Id = id });
+mapping.Field("title", Heading.Properties.Title, Entry.Properties.Label);
 
-using var session = rules.Open(Propagation.Both, Deletion.Reject);
-a.Title = "Afterglow";
-Console.WriteLine("Before flush: " + b.Title);
+using var session = mapping.Open(Propagation.Both, Deletion.Reject);
+heading.Title = "Introduction";
+Console.WriteLine("Before flush: " + entry.Label);
 var result = session.Flush();
 if (!result.Ok) throw new InvalidOperationException(result.Issues[0].Code);
-Console.WriteLine("After flush: " + b.Title);
-if (left.CurrentTrack != a || right.CurrentTrack != null)
-    throw new InvalidOperationException("Selections must stay local");
+Console.WriteLine("Outline: " + entry.Label);
+
+entry.Label = "Preface";
+var reverse = session.Flush();
+if (!reverse.Ok) throw new InvalidOperationException(reverse.Issues[0].Code);
+Console.WriteLine("Document: " + heading.Title);
 ```
 
-After [C# setup](README.md#run-the-player), run [Sync.cs](../lessons/Sync.cs) from `start`.
+After [C# setup](README.md#run-the-player), run this from `start`.
 
 ```sh
 dotnet run --project lessons -- 13
 ```
 
 ```text
-Before flush: Dusk
-After flush: Afterglow
+Before flush: Draft
+Outline: Introduction
+Document: Preface
 ```
 
-The first flush copies the title to the track with the same ID. Selections stay local. Try editing `b` and printing the title of `a`.
+The first flush sends **Introduction** to the outline. The second brings **Preface** back to the document. Both models live in this process.
 
-[Resolve a conflict](../lessons/Conflict.md) · [Sync two different models](../../VMF-Tutorial-21/README.md)
+> **Try it**
+>
+> Move the label change above the first flush. Now the two editors disagree. [Resolve the conflict](../lessons/Conflict.md).

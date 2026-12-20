@@ -1,6 +1,6 @@
 # Content equality
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Copy.md) · [Next](References.md)
+[All topics](../../README.md#topics) · [Previous](Copy.md) · [Next](Inspect.md)
 
 Two editors created a track with the same title. Are they looking at one object? Do the values agree?
 

@@ -1,4 +1,4 @@
-"""Run the playlist lessons and cross-language checks from start/."""
+"""Run the shared topics and cross-language checks from start/."""
 import json
 import re
 import subprocess
@@ -99,19 +99,43 @@ def check_protobuf(readers):
         print(f"All four targets read the {writer} Protobuf snapshot")
 
 
+# Some standalone Java lessons also link a compact player program for API comparison.
+# Its output differs from the main example printed in the guide.
+PLAYER_OUTPUT = {
+    "lessons.Build": "t2 plays Dusk",
+    "lessons.Properties": "[Daybreak]\n[Dusk]",
+    "lessons.Observe": "Dusk -> Afterglow",
+    "lessons.Move": "First list: 0\nNew owner: true",
+    "lessons.Traverse": "CONTAINMENT_TREE: Daybreak\nUNIQUE_NODE: Daybreak, Dusk",
+    "lessons.View": "Dusk\nAfterglow",
+    "lessons.Copy": "Original: Afterglow\nDraft: Dusk\nDraft selects its own track: true",
+    "lessons.Equality": "Same object: false\nSame content: true",
+    "lessons.Reflect": "Dusk",
+    "lessons.Json": '{"title":"Dusk"}\nDusk',
+    "lessons.Journal": "Dusk -> Afterglow",
+    "Protobuf": "Protobuf: Dusk",
+}
+
+
 def check_lessons():
     java = ["java", "-cp", "build/install/vmf-playlist/lib/*"]
     csharp = ["dotnet", "lessons/bin/Debug/net10.0/Lessons.dll"]
     expect(["dotnet", "msbuild/Player/bin/Debug/net10.0/Player.dll"], "Now playing: Dusk")
-    if not LESSONS:
-        raise ValueError("No playlist lessons in the tutorial index")
+    tasks = dict(re.findall(r"'(\d\d[a-z]?)': '([^']+)'", Path("build.gradle").read_text()))
+    if not LESSONS or tasks.keys() != {lesson.number for lesson in LESSONS}:
+        raise ValueError("The topic list and Gradle tasks disagree")
     seen = set()
-    gradle = Path("build.gradle").read_text()
     for i, lesson in enumerate(LESSONS):
         number, guides = lesson.number, lesson.guides
-        sources = {lang: check_snippet(path, lang) for lang, path in guides.items()}
-        java_class = ".".join(sources["java"].relative_to("java").with_suffix("").parts)
-        if f"'{number}': '{java_class}'" not in gradle:
+        java_class = tasks[number]
+        standalone = guides["java"].parent.name.startswith("VMF-Tutorial-")
+        sources = {lang: check_snippet(path, lang) for lang, path in guides.items()
+                   if lang != "java" or not standalone}
+        java_file = Path(*java_class.split(".")).with_suffix(".java")
+        if standalone:
+            src = Path("java") if java_class in PLAYER_OUTPUT else guides["java"].parent / "src/main/java"
+            sources["java"] = (src / java_file).resolve()
+        elif sources["java"] != Path("java") / java_file:
             raise ValueError(f"Check the Gradle task for lesson {number}")
         commands = {
             "java": [*java, java_class],
@@ -128,16 +152,25 @@ def check_lessons():
         for lang, command in commands.items():
             path = guides[lang]
             guide = path.read_text(encoding="utf-8")
-            if sources[lang] in seen or examples[lang] not in guide.splitlines():
+            source = sources[lang].resolve()
+            if lang == "java" and standalone:
+                cmd = examples[lang] if java_class in PLAYER_OUTPUT else "./gradlew run"
+                linked = any((path.parent / s).resolve() == source for s in re.findall(r"\]\(([^)]+\.java)\)", guide))
+                if not linked or cmd not in guide:
+                    raise ValueError(f"{path} must link {source} and show {cmd}")
+            elif examples[lang] not in guide.splitlines():
+                raise ValueError(f"{path} needs the command {examples[lang]}")
+            if source in seen:
                 raise ValueError(f"{path} needs its own runnable example and command")
-            seen.add(sources[lang])
+            seen.add(source)
             for label, other in [("Previous", i - 1), ("Next", i + 1)]:
                 if 0 <= other < len(LESSONS):
                     link = re.search(rf"\[{label}\]\(([^)]+)\)", guide)
                     if not link or (path.parent / link[1]).resolve() != LESSONS[other].guides[lang]:
                         raise ValueError(f"Check {label} in {path}")
-            expect(command, documented_output(guides[lang]))
-        print(f"Lesson {number} ({lesson.title}) passed on all four targets")
+            output = PLAYER_OUTPUT.get(java_class) if lang == "java" else None
+            expect(command, output or documented_output(path))
+        print(f"{lesson.title} passed on all four targets")
         if number == "12":
             check_protobuf(commands)
 

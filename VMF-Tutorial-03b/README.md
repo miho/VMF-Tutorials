@@ -1,6 +1,6 @@
-# Tutorial 03b · Cross-references
+# Tutorial 03b · Opposite references
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-03/README.md) · [Next](../VMF-Tutorial-03c/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/03b.md) · [Next](../VMF-Tutorial-03c/README.md)
 
 Use `@Refers` to keep both ends of a relationship in sync. Here a book can have several authors, and an author can be linked to several books. A book and its authors remain separate objects with their own lifetimes. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial03b/vmfmodel/Book.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial03b/Main.java)
 
@@ -31,7 +31,7 @@ lin.getBooks().remove(book);
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-03b`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Authors: [Ada, Lin]

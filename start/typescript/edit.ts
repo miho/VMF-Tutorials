@@ -1,19 +1,22 @@
-import { Playlist, Track } from "../build/generated-src/vmf-main-typescript/radio/model.g.js";
+import { Node } from "../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
 
-const dusk = Object.assign(new Track(), { id: "t2", title: "Dusk" });
-const player = new Playlist();
-player.tracks.add(dusk);
+const root = Object.assign(new Node(), { name: "Draft" });
+const child = Object.assign(new Node(), { name: "Appendix" });
 
-const changes = player.vmfChanges;
-const stop = changes.afterEdit(batch => {
+const changes = root.vmfChanges;
+const live = changes.addListener(c => console.log("Changed:", c.property), "local");
+const done = changes.afterEdit(batch => {
     if (batch.failed) return;
-    console.log(batch.changes.length + " changes -> " + player.currentTrack?.title);
+    const names = batch.changes.map(c => c.property);
+    console.log(`Batch: [${names.join(", ")}]`);
+    console.log(`Refresh: ${root.name} (${root.children.at(0)!.name})`);
 });
 try {
     changes.edit(() => {
-        dusk.title = "Afterglow";
-        player.currentTrack = dusk;
+        root.name = "Published";
+        root.children.add(child);
     });
 } finally {
-    stop();
+    done();
+    live();
 }

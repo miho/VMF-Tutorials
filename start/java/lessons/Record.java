@@ -1,16 +1,20 @@
 package lessons;
 
-import radio.Track;
+import eu.mihosoft.vmf.tutorial04.Node;
 
 public class Record {
     public static void main(String[] args) {
-        var dusk = Track.newBuilder().withTitle("Dusk").build();
-        var changes = dusk.vmf().changes();
+        var root = Node.newBuilder().withName("Draft").build();
+        var changes = root.vmf().changes();
         changes.start();
-        dusk.setTitle("Afterglow");
+        root.setName("Published");
         changes.stop();
-        dusk.setTitle("Night");
-        System.out.println("Recorded: " + changes.all().size());
-        System.out.println("Now: " + dusk.getTitle());
+        root.setName("Revised");
+
+        for (var change : changes.all()) {
+            var values = change.propertyChange().orElseThrow();
+            System.out.printf("Recorded: %s -> %s%n", values.oldValue(), values.newValue());
+        }
+        System.out.println("Now: " + root.getName());
     }
 }

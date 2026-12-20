@@ -1,6 +1,6 @@
 # Tutorial 17 · Record and replay changes
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-16/README.md) · [Next](../VMF-Tutorial-17b/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/10c.md) · [Next](../VMF-Tutorial-17b/README.md)
 
 To save and load a model as JSON, see [Tutorial 05b on Jackson](../VMF-Tutorial-05b/README.md). Here we also save the edits made after that snapshot.
 
@@ -59,7 +59,7 @@ The returned model contains the new title and tag. The loaded checkpoint keeps i
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-17`. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
 
 ```text
 Frame 1: 2 operations
@@ -72,3 +72,5 @@ XML replay: Published [reviewed]
 > **Try it**
 >
 > Remove just the first `publishFrame()` call. Look for one frame with three operations and the same final title after replay.
+
+[Replay one rename from a checkpoint](../start/java/lessons/Journal.java) with `sh gradlew lesson11` from [`start`](../start/java/README.md#run-the-player).

@@ -4,7 +4,7 @@
 
 Create two tracks, save a selection and check that it still points to the second track after loading. [Shared model](../src/main/vmf/radio/vmfmodel/Playlist.java) · [Full program](Main.java)
 
-[Start Java lesson 01](lessons/01.md) · [Batch edits](edit.md) · [Sync two playlists](sync.md)
+[Your first model](../../VMF-Tutorial-01/README.md) · [Batch edits](../../VMF-Tutorial-04b/README.md) · [Sync an outline](../../VMF-Tutorial-21/README.md)
 
 ## Run the player
 
@@ -72,4 +72,4 @@ System.out.println(restored.getTracks().get(1).getTitle());
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Start Java lesson 01](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Save a single object with Jackson](../../VMF-Tutorial-05b/README.md)
+[Your first model](../../VMF-Tutorial-01/README.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Save a single object with Jackson](../../VMF-Tutorial-05b/README.md)

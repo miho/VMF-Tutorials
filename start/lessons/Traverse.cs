@@ -7,9 +7,16 @@ static partial class Lessons
     {
         var day = new Track { Title = "Daybreak" };
         var dusk = new Track { Title = "Dusk" };
-        var player = new Playlist { Tracks = { day, dusk }, CurrentTrack = dusk };
-        var tree = ModelSnapshot.Reflection.Traverse(player, ModelTraversalStrategy.ContainmentTree);
-        foreach (var track in tree.OfType<Track>())
-            Console.WriteLine(track.Title);
+        var player = new Playlist { Tracks = { day }, CurrentTrack = dusk };
+
+        var modes = new[] {
+            ModelTraversalStrategy.ContainmentTree, ModelTraversalStrategy.UniqueNode
+        };
+        foreach (var mode in modes)
+        {
+            var nodes = ModelSnapshot.Reflection.Traverse(player, mode);
+            var titles = nodes.OfType<Track>().Select(t => t.Title).Order();
+            Console.WriteLine($"{mode}: {string.Join(", ", titles)}");
+        }
     }
 }

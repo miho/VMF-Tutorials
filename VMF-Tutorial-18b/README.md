@@ -1,6 +1,6 @@
 # Tutorial 18b · Count spare parts with a managed map
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-18/README.md) · [Next](../VMF-Tutorial-19/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-18/README.md) · [Next](../VMF-Tutorial-19/README.md)
 
 A station in our workshop has four bolts. We receive two more bolts and four nuts. How many different kinds of parts should the stock display show?
 
@@ -33,7 +33,7 @@ Here a key leads to a number. [Tutorial 19](../VMF-Tutorial-19/README.md) looks 
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-18b`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Kinds: 2

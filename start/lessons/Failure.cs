@@ -1,24 +1,25 @@
 using Mihosoft.Vmf.Runtime;
-using Radio;
+using Eu.Mihosoft.Vmf.Tutorial04b;
 
 static partial class Lessons
 {
     public static void Failure()
     {
-        var dusk = new Track { Title = "Dusk" };
-        using var sub = dusk.VmfChanges.AfterEdit(batch =>
+        var root = new Node { Name = "Draft" };
+
+        using var done = root.VmfChanges.AfterEdit(batch =>
             Console.WriteLine($"Failed: {batch.Failure != null}"));
         try
         {
-            dusk.Edit(() =>
+            root.Edit(() =>
             {
-                dusk.Title = "Night";
-                throw new InvalidOperationException("Import interrupted");
+                root.Name = "Published";
+                throw new InvalidOperationException("Missing appendix");
             });
         }
         catch (InvalidOperationException)
         {
-            Console.WriteLine($"Title: {dusk.Title}");
+            Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
         }
     }
 }

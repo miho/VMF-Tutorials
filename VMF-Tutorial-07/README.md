@@ -1,6 +1,6 @@
 # Tutorial 07 · Immutable objects and read-only views
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-06/README.md) · [Next](../VMF-Tutorial-08/README.md)
+[All topics](../README.md#topics) · [Previous](../VMF-Tutorial-06/README.md) · [Next](../VMF-Tutorial-12/README.md)
 
 Immutable objects have fixed values. A read-only view exposes the current values of a mutable object. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial07/vmfmodel/ImmutableType.java) · [Runnable example](src/main/java/eu/mihosoft/vmf/tutorial07/Main.java)
 
@@ -52,7 +52,7 @@ Both concrete types can be assigned to `WithName`. The common interface exposes 
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-07`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Immutable value: 12
@@ -65,3 +65,5 @@ Shared interface: immutable, mutable
 > **Try it**
 >
 > Change `original` again after creating `copy`. The view should show the new value while the copy keeps its own value.
+
+[Follow a rename through a read-only view](../start/java/lessons/View.java) with `sh gradlew lesson07` from [`start`](../start/java/README.md#run-the-player).

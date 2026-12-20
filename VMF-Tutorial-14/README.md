@@ -1,6 +1,6 @@
 # Tutorial 14 · Document a model
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-13/README.md) · [Next](../VMF-Tutorial-15/README.md)
+[More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-11/README.md) · [Next](../VMF-Tutorial-15/README.md)
 
 Use `@Doc` to carry domain documentation from the model definition into the generated Java API. Put it on a model interface to describe the type or on a getter to describe a property.
 
@@ -20,7 +20,7 @@ In the [full model](src/main/vmf/eu/mihosoft/vmf/tutorial14/vmfmodel/DocumentedM
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run javadoc` from this directory. On Windows, use `.\gradlew.bat run javadoc`.
+With JDK 21, run `./gradlew run javadoc` from `VMF-Tutorial-14`. On Windows, use `.\gradlew.bat run javadoc`.
 
 The [example](src/main/java/eu/mihosoft/vmf/tutorial14/Main.java) prints the transition.
 

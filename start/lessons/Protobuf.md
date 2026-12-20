@@ -1,6 +1,6 @@
 # Protobuf snapshots
 
-[Playlist lessons](../../README.md#playlist-lessons) · [Previous](Journal.md) · [Next](../csharp/sync.md)
+[All topics](../../README.md#topics) · [Previous](Journal.md) · [Next](../csharp/sync.md)
 
 Write a selected track to `build/csharp.pb`. The [wire lock](../src/main/vmf/radio/vmfmodel/vmf-wire.lock) gives all four readers the same field numbers.
 
@@ -23,4 +23,4 @@ dotnet run --project lessons -- 12
 Protobuf: Daybreak
 ```
 
-Run [Java 12](../java/lessons/12.md), then append `build/java.pb` to the .NET command. Expect `Protobuf: Dusk`. The program also checks the selected track’s identity.
+Run the [Java writer](../java/Protobuf.java) with `sh gradlew lesson12`, then append `build/java.pb` to the .NET command. Expect `Protobuf: Dusk`. The program also checks the selected track’s identity.

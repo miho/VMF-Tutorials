@@ -1,6 +1,6 @@
 # Tutorial 13 · The reflection API
 
-[Java lessons](../README.md#java-lessons) · [Previous](../VMF-Tutorial-12/README.md) · [Next](../VMF-Tutorial-14/README.md)
+[All topics](../README.md#topics) · [Previous](../start/java/lessons/09b.md) · [Next](../start/java/lessons/10.md)
 
 VMF reflection lets tools discover a model's types and properties at runtime and work with properties by name. The [model](src/main/vmf/eu/mihosoft/vmf/tutorial13/vmfmodel/Reflection.java) defines a type `A` with a string property and a reference to another `A`. Type `B` extends `A`.
 
@@ -47,7 +47,7 @@ The reflective call sets the same property as `a.setName(...)` and triggers its 
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from this directory. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-13`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Properties of A:
@@ -62,3 +62,5 @@ Annotation on A: info about type a
 > **Try it**
 >
 > Print `a.getName()` just before installing the listener. You should see `Draft` before the later rename triggers the callback.
+
+[Build a track using a field name](../start/java/lessons/Reflect.java) with `sh gradlew lesson09` from [`start`](../start/java/README.md#run-the-player).

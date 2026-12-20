@@ -1,16 +1,19 @@
-using Radio;
+using Mihosoft.Vmf.Runtime;
+using Eu.Mihosoft.Vmf.Tutorial04;
 
 static partial class Lessons
 {
     public static void Record()
     {
-        var dusk = new Track { Title = "Dusk" };
-        var changes = dusk.VmfChanges;
+        var root = new Node { Name = "Draft" };
+        var changes = root.VmfChanges;
         changes.Start();
-        dusk.Title = "Afterglow";
+        root.Name = "Published";
         changes.Stop();
-        dusk.Title = "Night";
-        Console.WriteLine($"Recorded: {changes.History.Count}");
-        Console.WriteLine($"Now: {dusk.Title}");
+        root.Name = "Revised";
+
+        foreach (var change in changes.History)
+            Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
+        Console.WriteLine("Now: " + root.Name);
     }
 }
