@@ -40,7 +40,7 @@ The first frame contains the rename and the tag insertion. The second contains t
 
 Keep the frame boundary on the recorder. Calls to `Changes.startTransaction()` and `Changes.publishTransaction()` are rejected while it owns the recording. A [saved transaction](../start/java/lessons/03c.md) can undo changes to the working model. The journal can replay them on a fresh copy.
 
-If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/v0.6.0/docs/change-journal.md)
+If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/main/docs/change-journal.md)
 
 ## Replay the files
 

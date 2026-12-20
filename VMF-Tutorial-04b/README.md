@@ -19,42 +19,54 @@ var done = changes.afterEdit(batch -> {
     if (batch.failure().isPresent()) return;
     var names = batch.changes().stream().map(c -> c.propertyName()).toList();
     System.out.println("Batch: " + names);
-    System.out.printf("Refresh: %s (%s)%n",
-            root.getName(), root.getChildren().get(0).getName());
+    System.out.printf("Refresh: %s (children: %d)%n",
+            root.getName(), root.getChildren().size());
 });
 ```
 
-The local listener prints each property as it changes. The second listener prints the properties together, then reads the finished tree. Its batch can include changes to contained nodes, too.
+The local listener prints each change to the root. The completion listener reads the finished tree once per action. It counts the children so it can also draw the empty draft after Undo.
 
-## Publish the document
+## Publish, undo and redo
 
 ```java
-try {
+try (var history = UndoHistory.open(root, 100)) {
     root.vmf().edit(() -> {
         root.setName("Published");
         root.getChildren().add(child);
     });
+    history.undo();
+    history.redo();
 } finally {
     done.unsubscribe();
     live.unsubscribe();
 }
 ```
 
-The outermost `edit` on this root delivers one batch if anything changed. Recording is off throughout this example. Open [an undo history](../VMF-Tutorial-04/README.md) and the same edit also gives you one undo step.
+The outermost `edit` groups both writes into one batch and one [undo step](../VMF-Tutorial-04/README.md). Undo and Redo each open their own edit. Keep the listeners subscribed for all three actions.
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from `VMF-Tutorial-04b`. On Windows, use `.\gradlew.bat run`.
+[Prepare the Java snapshot](../README.md#vmf-versions) once. With JDK 21, run `./gradlew run` from `VMF-Tutorial-04b`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Changed: name
 Changed: children
 Batch: [name, children]
-Refresh: Published (Appendix)
+Refresh: Published (children: 1)
+Changed: children
+Changed: name
+Batch: [parent, children, name]
+Refresh: Draft (children: 0)
+Changed: name
+Changed: children
+Batch: [name, children]
+Refresh: Published (children: 1)
 ```
+
+The batch can also include changes to contained nodes. During Undo, Java reports the appendix's `parent` change to the document as it detaches. The local listener sees only `children` and `name`. Each action still refreshes the tree once.
 
 > **Try it**
 >
-> Keep both writes and remove just the `root.vmf().edit(() -> {` and `});` lines around them. Both `Changed` lines remain. What happened to `Batch` and `Refresh`?
+> Remove the history and its Undo and Redo calls. Keep the edit and both listeners. How many times does Publish refresh the tree?
 
 Explore [nested edits](../start/java/lessons/04c.md) and [what survives a failed edit](../start/java/lessons/04d.md).

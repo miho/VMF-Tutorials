@@ -15,6 +15,11 @@ try {
     console.log(`Undo: ${root.name} (children: ${root.children.count})`);
     history.redo();
     console.log(`Redo: ${root.name} (children: ${root.children.count})`);
+    console.log("Same child instance:", root.children.at(0) === child);
+
+    history.undo();
+    root.name = "Revised";
+    console.log("Redo available after a new edit:", history.canRedo);
 } finally {
     history.close();
 }

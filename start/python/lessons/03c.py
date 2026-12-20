@@ -15,3 +15,4 @@ root.name = "Revised"
 for change in saved.changes:
     print("Recorded:", change.old_value, "->", change.new_value)
 print("Now:", root.name)
+print("Can undo the saved rename:", saved.can_undo)

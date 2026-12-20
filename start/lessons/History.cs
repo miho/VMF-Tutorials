@@ -19,5 +19,10 @@ static partial class Lessons
         Console.WriteLine($"Undo: {root.Name} (children: {root.Children.Count})");
         history.Redo();
         Console.WriteLine($"Redo: {root.Name} (children: {root.Children.Count})");
+        Console.WriteLine($"Same child instance: {ReferenceEquals(root.Children[0], child)}");
+
+        history.Undo();
+        root.Name = "Revised";
+        Console.WriteLine($"Redo available after a new edit: {history.CanRedo}");
     }
 }

@@ -21,6 +21,11 @@ history.Undo();
 Console.WriteLine($"Undo: {root.Name} (children: {root.Children.Count})");
 history.Redo();
 Console.WriteLine($"Redo: {root.Name} (children: {root.Children.Count})");
+Console.WriteLine($"Same child instance: {ReferenceEquals(root.Children[0], child)}");
+
+history.Undo();
+root.Name = "Revised";
+Console.WriteLine($"Redo available after a new edit: {history.CanRedo}");
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
@@ -32,10 +37,14 @@ dotnet run --project lessons -- 04
 ```text
 Undo: Draft (children: 0)
 Redo: Published (children: 1)
+Same child instance: True
+Redo available after a new edit: False
 ```
 
 Open one history for the lifetime of the document. Ordinary writes automatically become undo steps. The outer edit groups the rename and insertion into one step. The limit of 100 counts steps. After Undo, a new edit discards the redo branch.
 
+Use the booleans `CanUndo` and `CanRedo` to enable the toolbar buttons. The commands `Undo()` and `Redo()` return `Applied` on success, `Empty` when there is no step, or `Stale` when replay would overwrite a conflicting change. For one screen refresh per action, [batch the edits](../csharp/edit.md).
+
 > **Try it**
 >
-> Check whether redo restores the original child instance. For one screen refresh, [batch the edits](../csharp/edit.md).
+> Move the appendix insertion outside the edit. What does the first Undo leave on the document?

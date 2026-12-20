@@ -46,6 +46,14 @@ async function check(browser) {
             await page.locator(`main[data-page="${key}"] h1`).waitFor({state: "attached"});
             await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
             const lesson = await page.locator('aside a[aria-current="page"]').getAttribute("data-lesson");
+            if (lesson === "04b") {
+                const output = await page.locator("article").innerText();
+                assert.deepEqual(output.match(/^Refresh: .+$/gm), [
+                    "Refresh: Published (children: 1)",
+                    "Refresh: Draft (children: 0)",
+                    "Refresh: Published (children: 1)"
+                ], key);
+            }
             if (lesson) {
                 const tabs = await page.locator("nav.tabs a").evaluateAll(as => as.map(a => a.hash));
                 assert.deepEqual(tabs, Object.keys(courses).map(lang => "#" + route(lang, lesson)));
@@ -129,7 +137,6 @@ async function check(browser) {
     await page.locator('main[data-page="04"]').waitFor();
     await page.locator("footer a").last().click();
     await page.locator('main[data-page="04b"]').waitFor();
-    assert.match(await page.locator("article").innerText(), /Refresh: Published \(Appendix\)/);
     await page.locator("footer a").last().click();
     await page.locator('main[data-page="java-04c"]').waitFor();
     await page.locator('aside a[href="#03d"]').click();

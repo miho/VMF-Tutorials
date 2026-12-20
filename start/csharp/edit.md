@@ -11,20 +11,25 @@ var root = new Node { Name = "Draft" };
 var child = new Node { Name = "Appendix" };
 
 var changes = root.VmfChanges;
-using var live = changes.AddListener(c => Console.WriteLine("Changed: " + c.PropertyName));
+using var live = changes.AddLocalListener(c => Console.WriteLine("Changed: " + c.PropertyName));
 using var done = changes.AfterEdit(batch =>
 {
     if (batch.Failure != null) return;
     var names = batch.Changes.Select(c => c.PropertyName);
     Console.WriteLine($"Batch: [{string.Join(", ", names)}]");
-    Console.WriteLine($"Refresh: {root.Name} ({root.Children[0]!.Name})");
+    Console.WriteLine($"Refresh: {root.Name} (children: {root.Children.Count})");
 });
+using var history = UndoHistory.Open(root, 100);
 root.Edit(() =>
 {
     root.Name = "Published";
     root.Children.Add(child);
 });
+history.Undo();
+history.Redo();
 ```
+
+The outermost `Edit` groups both writes into one batch and one [undo step](../lessons/History.md). Undo and Redo each open their own edit. The completion listener counts the children so it can also draw the empty draft after Undo.
 
 After [C# setup](README.md#run-the-player), run this from `start`.
 
@@ -36,11 +41,19 @@ dotnet run --project lessons -- 04b
 Changed: name
 Changed: children
 Batch: [name, children]
-Refresh: Published (Appendix)
+Refresh: Published (children: 1)
+Changed: children
+Changed: name
+Batch: [parent, children, name]
+Refresh: Draft (children: 0)
+Changed: name
+Changed: children
+Batch: [name, children]
+Refresh: Published (children: 1)
 ```
 
-The local listener sees each write to the root. The completion listener redraws the finished tree once. Recording is off. An open [undo history](../lessons/History.md) uses the same edit as one step.
+The local listener sees only writes to the root. The batch can also include changes to contained nodes. During Undo, C# reports the appendix's `parent` change to the document as it detaches. Each action still refreshes the tree once.
 
 > **Try it**
 >
-> Run both writes outside the edit. Which lines disappear?
+> Remove the history and its Undo and Redo calls. Keep the edit and both listeners. How many times does Publish refresh the tree?

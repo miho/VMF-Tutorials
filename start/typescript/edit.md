@@ -16,18 +16,24 @@ const done = changes.afterEdit(batch => {
     if (batch.failed) return;
     const names = batch.changes.map(c => c.property);
     console.log(`Batch: [${names.join(", ")}]`);
-    console.log(`Refresh: ${root.name} (${root.children.at(0)!.name})`);
+    console.log(`Refresh: ${root.name} (children: ${root.children.count})`);
 });
+const history = UndoHistory.open(root, 100);
 try {
     changes.edit(() => {
         root.name = "Published";
         root.children.add(child);
     });
+    history.undo();
+    history.redo();
 } finally {
+    history.close();
     done();
     live();
 }
 ```
+
+The outermost `edit` groups both writes into one batch and one [undo step](lessons/04.md). Undo and Redo each open their own edit. The completion listener counts the children so it can also draw the empty draft after Undo.
 
 After [TypeScript setup](README.md#run-the-player), run this from `start`.
 
@@ -40,11 +46,21 @@ node build/js/typescript/edit.js
 Changed: name
 Changed: children
 Batch: [name, children, parent]
-Refresh: Published (Appendix)
+Refresh: Published (children: 1)
+Changed: children
+Changed: name
+Batch: [children, name]
+Refresh: Draft (children: 0)
+Changed: name
+Changed: children
+Batch: [name, children, parent]
+Refresh: Published (children: 1)
 ```
 
-The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. An open [undo history](lessons/04.md) uses this same edit as one step. For rollback on failure use `atomicEdit(root, body)` inside the batch.
+The local listener sees only writes to the root. The batch also includes the appendix's `parent` change on Publish and Redo. By the time TypeScript delivers the Undo notifications, the appendix has left the tree. Each action still refreshes the tree once.
+
+For rollback on failure use `atomicEdit(root, body)` inside the edit.
 
 > **Try it**
 >
-> Run both writes outside the edit. Which lines disappear?
+> Remove the history and its Undo and Redo calls. Keep the edit and both listeners. How many times does Publish refresh the tree?

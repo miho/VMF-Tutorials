@@ -14,5 +14,6 @@ public class Record {
             System.out.printf("Recorded: %s -> %s%n", values.oldValue(), values.newValue());
         }
         System.out.println("Now: " + root.getName());
+        System.out.println("Can undo the saved rename: " + saved.isUndoable());
     }
 }

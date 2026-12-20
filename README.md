@@ -144,7 +144,7 @@ Open the HTML file in a browser. Rebuild after editing the lessons. To run the o
 
 ## VMF versions
 
-The playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.6.1-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
+The playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md), [Batch edits](VMF-Tutorial-04b/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.6.1-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
 
 Keep the [VMF source tree](https://github.com/miho/VMF) with the session APIs next to `VMF-Tutorials`. Building the development version takes JDK 21 and the JDK 11 and 17 build toolchains. From `VMF-Tutorials`, use [the setup script](config/prepare-vmf.py) with the name of your language (`java`, `csharp`, `typescript` or `python`). For example, to prepare the C# course run
 

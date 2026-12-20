@@ -9,3 +9,4 @@ for (const change of saved.changes) {
     console.log("Recorded:", change.oldValue, "->", change.newValue);
 }
 console.log("Now:", root.name);
+console.log("Can undo the saved rename:", saved.canUndo);

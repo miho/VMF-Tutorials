@@ -22,7 +22,7 @@ try (var history = UndoHistory.open(root, 100)) {
 }
 ```
 
-Undo restores both the old name and the empty list. Redo puts the very same child back. Bind toolbar buttons to `canUndo()` and `canRedo()`. Each call returns `APPLIED` on success, `EMPTY` when there is no step, or `STALE` when replay would overwrite a conflicting change.
+Undo restores both the old name and the empty list. Redo puts the very same child back. Use the booleans from `canUndo()` and `canRedo()` to enable the toolbar buttons. The commands `undo()` and `redo()` return `APPLIED` on success, `EMPTY` when there is no step, or `STALE` when replay would overwrite a conflicting change.
 
 ## Try a different edit
 

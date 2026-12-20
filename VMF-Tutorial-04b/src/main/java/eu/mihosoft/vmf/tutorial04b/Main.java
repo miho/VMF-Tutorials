@@ -1,5 +1,7 @@
 package eu.mihosoft.vmf.tutorial04b;
 
+import eu.mihosoft.vmf.runtime.core.UndoHistory;
+
 public class Main {
     public static void main(String[] args) {
         Node root = Node.newBuilder().withName("Draft").build();
@@ -12,14 +14,16 @@ public class Main {
             if (batch.failure().isPresent()) return;
             var names = batch.changes().stream().map(c -> c.propertyName()).toList();
             System.out.println("Batch: " + names);
-            System.out.printf("Refresh: %s (%s)%n",
-                    root.getName(), root.getChildren().get(0).getName());
+            System.out.printf("Refresh: %s (children: %d)%n",
+                    root.getName(), root.getChildren().size());
         });
-        try {
+        try (var history = UndoHistory.open(root, 100)) {
             root.vmf().edit(() -> {
                 root.setName("Published");
                 root.getChildren().add(child);
             });
+            history.undo();
+            history.redo();
         } finally {
             done.unsubscribe();
             live.unsubscribe();

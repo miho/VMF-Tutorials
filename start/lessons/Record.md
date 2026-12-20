@@ -14,6 +14,7 @@ root.Name = "Revised";
 foreach (var change in saved.Changes)
     Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
 Console.WriteLine("Now: " + root.Name);
+Console.WriteLine("Can undo the saved rename: " + saved.CanUndo);
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run this from `start`.
@@ -25,9 +26,10 @@ dotnet run --project lessons -- 03c
 ```text
 Recorded: Draft -> Published
 Now: Revised
+Can undo the saved rename: False
 ```
 
-The saved transaction retains the first change and its old and new names. It remains available when the recorder closes. For an editor with Undo and Redo buttons, open an `UndoHistory` instead.
+The saved transaction keeps the first rename even after the recorder closes. It expects **Published** before it can undo that change. The document now says **Revised**, so `saved.CanUndo` is false. An editor that needs to undo the most recent rename can use [UndoHistory](History.md) to track both steps.
 
 > **Try it**
 >

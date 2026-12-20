@@ -18,3 +18,8 @@ with UndoHistory.open(root, 100) as history:
     print(f"Undo: {root.name} (children: {len(root.children)})")
     history.redo()
     print(f"Redo: {root.name} (children: {len(root.children)})")
+    print("Same child instance:", root.children[0] is child)
+
+    history.undo()
+    root.name = "Revised"
+    print("Redo available after a new edit:", history.can_redo)

@@ -12,5 +12,6 @@ static partial class Lessons
         foreach (var change in saved.Changes)
             Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
         Console.WriteLine("Now: " + root.Name);
+        Console.WriteLine("Can undo the saved rename: " + saved.CanUndo);
     }
 }

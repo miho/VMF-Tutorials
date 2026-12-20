@@ -16,20 +16,25 @@ def refresh(batch):
         return
     names = [c.property for c in batch.changes]
     print(f"Batch: [{', '.join(names)}]")
-    print(f"Refresh: {root.name} ({root.children[0].name})")
+    print(f"Refresh: {root.name} (children: {len(root.children)})")
 
 
 changes = root.vmf_changes
 live = changes.add_listener(lambda c: print("Changed:", c.property), "local")
 done = changes.after_edit(refresh)
 try:
-    with changes.edit():
-        root.name = "Published"
-        root.children.add(child)
+    with UndoHistory.open(root, 100) as history:
+        with changes.edit():
+            root.name = "Published"
+            root.children.add(child)
+        history.undo()
+        history.redo()
 finally:
     done()
     live()
 ```
+
+The outermost `edit` groups both writes into one batch and one [undo step](lessons/04.md). Undo and Redo each open their own edit. The completion listener counts the children so it can also draw the empty draft after Undo.
 
 After [Python setup](README.md#run-the-player), run this from `start`. On Windows replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 
@@ -41,11 +46,21 @@ After [Python setup](README.md#run-the-player), run this from `start`. On Window
 Changed: name
 Changed: children
 Batch: [name, children, parent]
-Refresh: Published (Appendix)
+Refresh: Published (children: 1)
+Changed: children
+Changed: name
+Batch: [children, name]
+Refresh: Draft (children: 0)
+Changed: name
+Changed: children
+Batch: [name, children, parent]
+Refresh: Published (children: 1)
 ```
 
-The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. An open [undo history](lessons/04.md) uses this same edit as one step. For rollback on failure use `atomic_edit(root)` inside the batch.
+The local listener sees only writes to the root. The batch also includes the appendix's `parent` change on Publish and Redo. By the time Python delivers the Undo notifications, the appendix has left the tree. Each action still refreshes the tree once.
+
+For rollback on failure use `atomic_edit(root)` inside the edit.
 
 > **Try it**
 >
-> Run both writes outside the edit. Which lines disappear?
+> Remove the history and its Undo and Redo calls. Keep the edit and both listeners. How many times does Publish refresh the tree?
