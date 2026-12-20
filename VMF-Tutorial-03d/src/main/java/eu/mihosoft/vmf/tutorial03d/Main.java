@@ -7,12 +7,25 @@ public class Main {
         Book book = Book.newBuilder().withTitle("My Book").build();
         Author ada = Author.newBuilder().withName("Ada").withBooks(book).build();
         Author lin = Author.newBuilder().withName("Lin").withBooks(book).build();
+        Review review = Review.newBuilder().withHeadline("A fresh look")
+                .withQuotedAuthor(ada).build();
+        book.getReviews().add(review);
 
         try (var index = VMFReferences.index(book)) {
-            System.out.println("Before: " + index.findUsages(lin).size());
-            lin.getBooks().remove(book);
-            System.out.println("After: " + index.findUsages(lin).size());
-            System.out.println("Ada: " + index.findUsages(ada).size());
+            show(index, ada);
+            show(index, lin);
+
+            review.setQuotedAuthor(lin);
+            System.out.println("Quote credited to " + review.getQuotedAuthor().getName());
+            show(index, ada);
+            show(index, lin);
         }
+    }
+
+    private static void show(VMFReferences.Index index, Author author) {
+        var properties = index.findUsages(author).stream()
+                .map(use -> use.getProperty().getName())
+                .toList();
+        System.out.println(author.getName() + ": " + properties);
     }
 }

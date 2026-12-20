@@ -99,8 +99,8 @@ For a first encounter with VMF, [01](VMF-Tutorial-01/README.md) starts with one 
 | [02b · Typed properties](VMF-Tutorial-02b/README.md) | Trim a name through a generated property descriptor. |
 | [03 · Containment](VMF-Tutorial-03/README.md) | Move a child and inspect both parents. |
 | [03b · Cross-references](VMF-Tutorial-03b/README.md) | Keep a book and its authors in sync. |
-| [03c · Find references](VMF-Tutorial-03c/README.md) | Find the exact place where a book lists Ada. |
-| [03d · Index references](VMF-Tutorial-03d/README.md) | Keep a list of incoming links up to date as the authors edit a book. |
+| [03c · Find references](VMF-Tutorial-03c/README.md) | Find Ada in a book’s author list and in a review that quotes her. |
+| [03d · Index references](VMF-Tutorial-03d/README.md) | Correct a quote credit and see which references change. |
 | [04 · Undo and redo](VMF-Tutorial-04/README.md) | Reverse two changes in one undo step. |
 | [04b · Batch edits](VMF-Tutorial-04b/README.md) | Watch a document change twice and refresh the tree once. |
 | [05 · Builders](VMF-Tutorial-05/README.md) | Copy selected properties to another object. |

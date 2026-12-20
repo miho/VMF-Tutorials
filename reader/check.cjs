@@ -104,7 +104,16 @@ async function check(browser) {
     await page.locator('nav.tabs a[href="#java-04"]').click();
     await page.locator('main[data-page="java-04"]').waitFor();
     await page.locator("aside summary").click();
-    await page.locator('aside a[href="#04"]').click();
+    await page.locator('aside a[href="#03b"]').click();
+    await page.locator('main[data-page="03b"]').waitFor();
+    await page.locator("input").fill("review");
+    await page.locator("input").press("Enter");
+    await page.locator('main[data-page="03c"]').waitFor();
+    assert.match(await page.locator("article").innerText(), /A fresh look: quotedAuthor/);
+    await page.locator("footer a").last().click();
+    await page.locator('main[data-page="03d"]').waitFor();
+    assert.match(await page.locator("article").innerText(), /Lin: \[authors, quotedAuthor\]/);
+    await page.locator("footer a").last().click();
     await page.locator('main[data-page="04"]').waitFor();
     assert.ok(await page.locator("details").evaluate(group => group.open));
     await page.locator("footer a").last().click();
