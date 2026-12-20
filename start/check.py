@@ -20,6 +20,8 @@ def check_versions():
     require("Maven", ET.parse("../VMF-Tutorial-16/pom.xml").findtext(".//{*}vmf.version"), version)
     version = next(line.split("=", 1)[1] for line in properties if line.startswith("vmf.sessions.version="))
     require("MSBuild", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorVersion"), version)
+    revision = (Path("../.vmf") / version / "REVISION").read_text().strip()[:8]
+    require("MSBuild snapshot", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorRevision"), revision)
     for project in ("csharp/Playlist.csproj", "lessons/Lessons.csproj"):
         pins = {pkg.get("Include"): pkg.get("Version") for pkg in ET.parse(project).iter("PackageReference")}
         require(project, pins.get("Mihosoft.Vmf.Runtime"), f"[{version}]")

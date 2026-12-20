@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <VmfPackages>$(MSBuildThisFileDirectory)../.vmf/0.7.0-SNAPSHOT/nuget</VmfPackages>
-    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(VmfPackages)</RestoreAdditionalProjectSources>
+    <VmfSnapshot>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../.vmf/0.7.0-SNAPSHOT'))</VmfSnapshot>
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(VmfSnapshot)/nuget</RestoreAdditionalProjectSources>
   </PropertyGroup>
 </Project>
