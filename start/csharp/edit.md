@@ -39,7 +39,7 @@ Batch: [name, children]
 Refresh: Published (Appendix)
 ```
 
-The local listener sees each write to the root. The completion listener redraws the finished tree once. Recording is off. Use a [transaction](../lessons/History.md) for one undo step.
+The local listener sees each write to the root. The completion listener redraws the finished tree once. Recording is off. An open [undo history](../lessons/History.md) uses the same edit as one step.
 
 > **Try it**
 >

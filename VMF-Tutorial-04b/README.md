@@ -40,7 +40,7 @@ try {
 }
 ```
 
-The outermost `edit` on this root delivers one batch if anything changed. Recording is off throughout this example. For a single undo step, use the transaction from [04](../VMF-Tutorial-04/README.md).
+The outermost `edit` on this root delivers one batch if anything changed. Recording is off throughout this example. Open [an undo history](../VMF-Tutorial-04/README.md) and the same edit also gives you one undo step.
 
 ## Run the lesson
 

@@ -19,29 +19,68 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: VMF-Tutorials
+      - uses: actions/checkout@v7
+        with:
+          repository: miho/VMF
+          path: VMF
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            11
+            17
+            21
+      - name: Locate VMF build toolchains
+        shell: bash
+        working-directory: VMF
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo 'org.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_11_AARCH64,JAVA_HOME_17_AARCH64' >> "$HOME/.gradle/gradle.properties"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Build the VMF session API
+        run: python VMF-Tutorials/config/prepare-vmf.py java
       - name: Build and run tutorials
         if: runner.os != 'Windows'
+        working-directory: VMF-Tutorials
         run: ./build-and-run-all.sh
       - name: Build and run tutorials
         if: runner.os == 'Windows'
         shell: cmd
+        working-directory: VMF-Tutorials
         run: call build-and-run-all.bat
 
   playlist:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: start
+        working-directory: VMF-Tutorials/start
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: VMF-Tutorials
+      - uses: actions/checkout@v7
+        with:
+          repository: miho/VMF
+          path: VMF
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            11
+            17
+            21
+      - name: Locate VMF build toolchains
+        shell: bash
+        working-directory: VMF
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo 'org.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_11_AARCH64,JAVA_HOME_17_AARCH64' >> "$HOME/.gradle/gradle.properties"
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -51,6 +90,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Build VMF packages for all four targets
+        run: python ../config/prepare-vmf.py all
       - name: Generate the model and run the four guides
         run: |
           dotnet build msbuild/Player
@@ -76,7 +117,7 @@ jobs:
         if: github.repository == 'miho/VMF-Tutorials' && github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: build/pages
+          path: VMF-Tutorials/build/pages
 
   deploy:
     needs: [tutorials, playlist]

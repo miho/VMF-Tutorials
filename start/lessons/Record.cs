@@ -6,13 +6,10 @@ static partial class Lessons
     public static void Record()
     {
         var root = new Node { Name = "Draft" };
-        var changes = root.VmfChanges;
-        changes.Start();
-        root.Name = "Published";
-        changes.Stop();
+        var saved = ChangeRecorder.Capture(root, () => root.Name = "Published");
         root.Name = "Revised";
 
-        foreach (var change in changes.History)
+        foreach (var change in saved.Changes)
             Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
         Console.WriteLine("Now: " + root.Name);
     }

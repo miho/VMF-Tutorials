@@ -1,2 +1,4 @@
-mihosoft-vmf-runtime==0.6.0
-mihosoft-vmf-sync==0.6.0
+--find-links ../../VMF/core/build/target-runtimes
+--find-links ../../VMF/core/build/sync-packages
+mihosoft-vmf-runtime==0.6.1.dev0
+mihosoft-vmf-sync==0.6.1.dev0

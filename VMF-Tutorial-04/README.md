@@ -2,53 +2,46 @@
 
 [All topics](../README.md#topics) · [Previous](../start/java/lessons/03c.md) · [Next](../VMF-Tutorial-04b/README.md)
 
-Record a rename and a child insertion as one edit. Both changes are then available for undo on the same working model. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
+A click on **Publish** renames the draft and adds an appendix. How can one Undo restore the draft and remove the appendix?
 
-One transaction gives you one undo step. To see the same two writes trigger a single refresh, try [04b · Batch edits](../VMF-Tutorial-04b/README.md).
+[Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial04/Main.java)
 
-## Record and reverse an edit
+## Give the editor one history
+
+Open the history when a document opens and close it with the editor. The limit of 100 counts user actions. VMF tracks ordinary setters and list changes automatically. Put both writes inside one `edit` to make Publish a single action.
 
 ```java
-var changes = root.vmf().changes();
-changes.start();
-changes.startTransaction();
-root.setName("Published");
-root.getChildren().add(child);
-changes.publishTransaction();
-changes.stop();
+try (var history = UndoHistory.open(root, 100)) {
+    root.vmf().edit(() -> {
+        root.setName("Published");
+        root.getChildren().add(child);
+    });
 
-var edit = changes.transactions().get(0);
-if (edit.isUndoable()) {
-    edit.undo();
+    history.undo();
+    history.redo();
 }
 ```
 
-The setters and list operations edit the live model immediately. Publishing groups the already-recorded changes. Stop recording before undo or redo so these operations do not add to this recording. Undo applies the changes in reverse order and checks the live values or list positions. A later write can make the recorded edit ineligible for undo.
+Undo restores both the old name and the empty list. Redo puts the very same child back. Bind toolbar buttons to `canUndo()` and `canRedo()`. Each call returns `APPLIED` on success, `EMPTY` when there is no step, or `STALE` when replay would overwrite a conflicting change.
 
-## Reapply the changes
+## Try a different edit
 
-After undo, iterate over the recorded changes in their original order. Reapplying to `change.object()` uses the affected live object and preserves the identity of the inserted child.
+Undo Publish again and rename the draft to **Revised**. That new action discards the redo branch. The editor never has to publish a transaction or start a recorder.
 
-```java
-for (Change change : edit.changes()) {
-    change.apply(change.object());
-}
-```
-
-To save edits and replay them against an independent checkpoint, see [Change journals](../VMF-Tutorial-17/README.md).
+Use [edit completion](../VMF-Tutorial-04b/README.md) to refresh a tree view once per action. [Capture a transaction](../start/java/lessons/03c.md) when your tool needs the changes themselves. Use [a journal](../VMF-Tutorial-17/README.md) to replay changes against an independent checkpoint.
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from `VMF-Tutorial-04`. On Windows, use `.\gradlew.bat run`.
+[Prepare the Java snapshot](../README.md#vmf-versions) once. With JDK 21, run `./gradlew run` from `VMF-Tutorial-04`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 After the edit: Published (children: 1)
 After undo: Draft (children: 0)
 After redo: Published (children: 1)
 Same child instance: true
-Undo allowed after a later edit: false
+Redo available after a new edit: false
 ```
 
 > **Try it**
 >
-> Comment out the final `root.setName("Edited later")`. The last call to `isUndoable()` should now return `true`.
+> Move the appendix insertion outside `edit`. What does the first Undo leave on the document?

@@ -8,7 +8,9 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-Use **JDK 21** for generation and **Python 3.10+** with pip and venv for the player. The [requirements file](requirements.txt) pins `mihosoft-vmf-runtime` 0.6.0. The commands call the virtual environment directly.
+[Prepare the local VMF snapshot](../../README.md#vmf-versions) once for this language.
+
+Use **JDK 21** for generation and **Python 3.10+** with pip and venv for the player. The [requirements file](requirements.txt) pins `mihosoft-vmf-runtime` 0.6.1.dev0. The commands call the virtual environment directly.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 

@@ -1,36 +1,28 @@
 package eu.mihosoft.vmf.tutorial04;
 
-import eu.mihosoft.vmf.runtime.core.Change;
+import eu.mihosoft.vmf.runtime.core.UndoHistory;
 
 public class Main {
     public static void main(String[] args) {
         Node root = Node.newBuilder().withName("Draft").build();
         Node child = Node.newBuilder().withName("Appendix").build();
-        var changes = root.vmf().changes();
+        try (var history = UndoHistory.open(root, 100)) {
+            root.vmf().edit(() -> {
+                root.setName("Published");
+                root.getChildren().add(child);
+            });
+            printState("After the edit", root);
 
-        changes.start();
-        changes.startTransaction();
-        root.setName("Published");
-        root.getChildren().add(child);
-        changes.publishTransaction();
-        changes.stop();
+            history.undo();
+            printState("After undo", root);
+            history.redo();
+            printState("After redo", root);
+            System.out.println("Same child instance: " + (root.getChildren().get(0) == child));
 
-        var edit = changes.transactions().get(0);
-        printState("After the edit", root);
-        if (!edit.isUndoable()) {
-            throw new IllegalStateException("The recorded edit cannot be undone in the current state");
+            history.undo();
+            root.setName("Revised");
+            System.out.println("Redo available after a new edit: " + history.canRedo());
         }
-        edit.undo();
-        printState("After undo", root);
-
-        for (Change change : edit.changes()) {
-            change.apply(change.object());
-        }
-        printState("After redo", root);
-        System.out.println("Same child instance: " + (root.getChildren().get(0) == child));
-
-        root.setName("Edited later");
-        System.out.println("Undo allowed after a later edit: " + edit.isUndoable());
     }
 
     private static void printState(String stage, Node root) {

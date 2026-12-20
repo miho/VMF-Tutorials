@@ -8,7 +8,7 @@ A player needs to remember two tracks and one selection. **Dusk** is both the se
 
 ## Choose a guide
 
-Each guide starts in the `start` directory of this repository. Install **JDK 21** for generation, then follow one guide.
+Each guide starts in the `start` directory of this repository. First [prepare the VMF snapshot](../README.md#vmf-versions) for your language. Then follow one guide.
 
 | Guide | Program | Output |
 | :--- | :--- | :--- |

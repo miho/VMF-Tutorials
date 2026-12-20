@@ -19,12 +19,12 @@ private static final JournalBinding BINDING =
 
 Here `1` is the version of the application's model. It is independent of the VMF release and the frame number.
 
-Save the starting document as `checkpoint.json` and open one recorder while the working model is still at that checkpoint. `JournalRecorder.start()` starts the underlying VMF change recording. VMF applies each model edit immediately, and the recorder captures the native changes as they happen, including changes made by ordinary transition methods called while it is open. Call `publishFrame()` after each transition to group its pending edits into one verified frame.
+Save the starting document as `checkpoint.json` and open one recorder while the working model is still at that checkpoint. `JournalRecorder.open()` collects changes privately. It leaves the manual log and any open undo history under their owners’ control. VMF applies each model edit immediately, and the recorder captures the native changes as they happen, including changes made by ordinary transition methods called while it is open. Call `publishFrame()` after each transition to group its pending edits into one verified frame.
 
 ```java
 mapper.writeValue(checkpointFile.toFile(), working);
 ChangeJournal journal;
-try (JournalRecorder recorder = JournalRecorder.start(working, BINDING, CHECKPOINT_ID, 0)) {
+try (JournalRecorder recorder = JournalRecorder.open(working, BINDING, CHECKPOINT_ID, 0)) {
     working.setTitle("Ready to publish");
     working.getTags().add("reviewed");
     recorder.publishFrame();
@@ -38,7 +38,7 @@ try (JournalRecorder recorder = JournalRecorder.start(working, BINDING, CHECKPOI
 
 The first frame contains the rename and the tag insertion. The second contains the next rename. `finish()` publishes any pending group and returns the verified journal. For a single transition, `JournalRecorder.recordFrame()` opens the recorder, runs the callback and returns the journal in one call.
 
-If your transitions already call `Changes.startTransaction()` and `Changes.publishTransaction()`, an active recorder can use those boundaries. Choose native transactions or `publishFrame()` for the session. The live `Changes` log holds edits tied to the original model. The recorder produces the journal.
+Keep the frame boundary on the recorder. Calls to `Changes.startTransaction()` and `Changes.publishTransaction()` are rejected while it owns the recording. A [saved transaction](../start/java/lessons/03c.md) can undo changes to the working model. The journal can replay them on a fresh copy.
 
 If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/v0.6.0/docs/change-journal.md)
 
@@ -59,7 +59,7 @@ The returned model contains the new title and tag. The loaded checkpoint keeps i
 
 ## Run the lesson
 
-With JDK 21, run `./gradlew run` from `VMF-Tutorial-17`. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
+[Prepare the Java snapshot](../README.md#vmf-versions) once. With JDK 21, run `./gradlew run` from `VMF-Tutorial-17`. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
 
 ```text
 Frame 1: 2 operations

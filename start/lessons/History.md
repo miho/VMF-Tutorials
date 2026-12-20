@@ -2,7 +2,7 @@
 
 [All topics](../../README.md#topics) · [Previous](Record.md) · [Next](../csharp/edit.md)
 
-Clicking **Publish** renames a draft and adds an appendix. Record both changes as one command. Can one undo restore the draft and remove the appendix?
+Clicking **Publish** renames a draft and adds an appendix. Group both changes in one edit. Can one undo restore the draft and remove the appendix?
 
 [Model definition](../../VMF-Tutorial-04/src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [History.cs](History.cs)
 
@@ -10,17 +10,16 @@ Clicking **Publish** renames a draft and adds an appendix. Record both changes a
 var root = new Node { Name = "Draft" };
 var child = new Node { Name = "Appendix" };
 
-var changes = root.VmfChanges;
-changes.Start();
-changes.StartTransaction();
-root.Name = "Published";
-root.Children.Add(child);
-var command = changes.PublishTransaction() ?? throw new InvalidOperationException();
-changes.Stop();
+using var history = UndoHistory.Open(root, 100);
+root.Edit(() =>
+{
+    root.Name = "Published";
+    root.Children.Add(child);
+});
 
-if (!command.Undo()) throw new InvalidOperationException("Cannot undo");
+history.Undo();
 Console.WriteLine($"Undo: {root.Name} (children: {root.Children.Count})");
-if (!command.Redo()) throw new InvalidOperationException("Cannot redo");
+history.Redo();
 Console.WriteLine($"Redo: {root.Name} (children: {root.Children.Count})");
 ```
 
@@ -35,7 +34,7 @@ Undo: Draft (children: 0)
 Redo: Published (children: 1)
 ```
 
-The transaction groups both writes. Stop recording before undoing. A later edit can invalidate the command, so check the return value.
+Open one history for the lifetime of the document. Ordinary writes automatically become undo steps. The outer edit groups the rename and insertion into one step. The limit of 100 counts steps. After Undo, a new edit discards the redo branch.
 
 > **Try it**
 >

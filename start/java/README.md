@@ -8,7 +8,9 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-Use **JDK 21**. The wrapper downloads Gradle and the [build](../build.gradle) resolves the VMF plugin, runtime and Jackson 2 module from Maven Central.
+[Prepare the local VMF snapshot](../../README.md#vmf-versions) once for this language.
+
+Use **JDK 21**. The wrapper downloads Gradle and the [build](../build.gradle) resolves the VMF plugin, runtime and Jackson 2 module from Maven Local.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 

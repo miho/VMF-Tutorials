@@ -44,7 +44,7 @@ Batch: [name, children, parent]
 Refresh: Published (Appendix)
 ```
 
-The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. The [undoable command](lessons/04.md) can run inside this batch when you need rollback.
+The local listener sees each write to the root. The batch also includes the child’s new `parent` link. The completion listener redraws the finished tree once. Recording is off. An open [undo history](lessons/04.md) uses this same edit as one step. For rollback on failure use `atomic_edit(root)` inside the batch.
 
 > **Try it**
 >

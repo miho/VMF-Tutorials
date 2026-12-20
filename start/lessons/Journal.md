@@ -8,7 +8,7 @@
 var original = new Track { Id = "t2", Title = "Dusk" };
 var working = ModelSnapshot.Reflection.DeepCopy(original);
 var binding = ModelSnapshot.CreateJournalBinding("radio");
-using var recorder = JournalRecorder<Track>.Start(
+using var recorder = JournalRecorder<Track>.Open(
     working, ModelSnapshot.Registry, binding, "start", 0);
 working.Title = "Afterglow";
 recorder.PublishFrame();

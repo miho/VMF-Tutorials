@@ -1,20 +1,17 @@
-# Which edits made it into the history?
+# Capture one edit for inspection
 
 [All topics](../../README.md#topics) · [Previous](Index.md) · [Next](History.md)
 
-Rename the document twice. Stop recording after **Published**. Will **Revised** appear in the history, on the document, or both?
+A tool wants to inspect the first of two renames. Save the change to **Published**, then rename the document to **Revised**.
 
 [Model definition](../../VMF-Tutorial-04/src/main/vmf/eu/mihosoft/vmf/tutorial04/vmfmodel/Node.java) · [Record.cs](Record.cs)
 
 ```csharp
 var root = new Node { Name = "Draft" };
-var changes = root.VmfChanges;
-changes.Start();
-root.Name = "Published";
-changes.Stop();
+var saved = ChangeRecorder.Capture(root, () => root.Name = "Published");
 root.Name = "Revised";
 
-foreach (var change in changes.History)
+foreach (var change in saved.Changes)
     Console.WriteLine($"Recorded: {change.OldValue} -> {change.NewValue}");
 Console.WriteLine("Now: " + root.Name);
 ```
@@ -30,8 +27,8 @@ Recorded: Draft -> Published
 Now: Revised
 ```
 
-Stopping the recorder leaves the document editable. The first change still holds both the old name and the new one.
+The saved transaction retains the first change and its old and new names. It remains available when the recorder closes. For an editor with Undo and Redo buttons, open an `UndoHistory` instead.
 
 > **Try it**
 >
-> Move the stop call below the second rename. Which line appears in the history?
+> Include the second rename in the same capture. Which two changes do you see?

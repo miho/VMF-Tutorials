@@ -18,6 +18,7 @@ def check_versions():
             raise ValueError(f"{source} has {value}, expected {expected}")
 
     require("Maven", ET.parse("../VMF-Tutorial-16/pom.xml").findtext(".//{*}vmf.version"), version)
+    version = next(line.split("=", 1)[1] for line in properties if line.startswith("vmf.sessions.version="))
     require("MSBuild", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorVersion"), version)
     for project in ("csharp/Playlist.csproj", "lessons/Lessons.csproj"):
         pins = {pkg.get("Include"): pkg.get("Version") for pkg in ET.parse(project).iter("PackageReference")}
@@ -27,9 +28,12 @@ def check_versions():
     npm = json.loads(Path("package.json").read_text())["dependencies"]
     python = Path("python/requirements.txt").read_text().splitlines()
     for package in ("runtime", "sync"):
-        require("npm", npm.get(f"@mihosoft/vmf-{package}"), version)
-        if f"mihosoft-vmf-{package}=={version}" not in python:
-            raise ValueError(f"Pin Python {package} to {version}")
+        name = f"@mihosoft/vmf-{package}"
+        require("npm", npm.get(name), f"file:../../VMF/targets/typescript/{package}")
+        require(name, json.loads((Path("node_modules") / name / "package.json").read_text())["version"], version)
+        python_version = version.replace("-SNAPSHOT", ".dev0")
+        if f"mihosoft-vmf-{package}=={python_version}" not in python:
+            raise ValueError(f"Pin Python {package} to {python_version}")
 
 
 def check_snapshots():

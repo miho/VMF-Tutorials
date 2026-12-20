@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[0.6.0]" />
+    <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[0.6.1-SNAPSHOT]" />
     <Compile Include="../build/generated-src/vmf-main-csharp/**/*.cs" />
   </ItemGroup>
 </Project>

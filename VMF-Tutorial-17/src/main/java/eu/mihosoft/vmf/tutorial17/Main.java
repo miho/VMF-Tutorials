@@ -29,7 +29,7 @@ public class Main {
         mapper.writeValue(checkpointFile.toFile(), working);
 
         ChangeJournal journal;
-        try (JournalRecorder recorder = JournalRecorder.start(working, BINDING, CHECKPOINT_ID, 0)) {
+        try (JournalRecorder recorder = JournalRecorder.open(working, BINDING, CHECKPOINT_ID, 0)) {
             working.setTitle("Ready to publish");
             working.getTags().add("reviewed");
             recorder.publishFrame();
