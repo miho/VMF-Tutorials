@@ -1,5 +1,6 @@
-import { Arrow, Diagram, example, type Item, kinds, link, type Point, read, Session, Step, step } from "./diagram.js";
-import { badge, canvas, center, draw, fit, height, layout, name, pan, position, width, zoom } from "./graph.js";
+import { type Arrow, Diagram, example, type Item, kinds, link, type Point, type Port, read, Session, Step, step } from "./diagram.js";
+import { badge, boxSelection, canvas, center, clearPreview, draw, fit, height, highlight, layout, name, pan,
+         position, previewLink, previewStep, width, zoom } from "./graph.js";
 import { icon } from "./icons.js";
 import { inspect, row } from "./inspector.js";
 
@@ -11,10 +12,31 @@ const mobile = matchMedia("(max-width:950px)");
 for (const node of document.querySelectorAll<HTMLElement>("[data-icon]"))
     node.insertAdjacentHTML("afterbegin", icon(node.dataset.icon!));
 
+const theme = button("theme");
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const themeKey = "vmf-flow-theme";
+let preference: string | null = null;
+try { preference = localStorage.getItem(themeKey); } catch { /* Storage can be disabled for local files. */ }
+function applyTheme() {
+    const dark = preference ? preference === "dark" : systemDark.matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    theme.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    theme.setAttribute("aria-label", theme.title);
+    theme.innerHTML = icon(dark ? "sun" : "moon");
+}
+theme.onclick = () => {
+    preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    try { localStorage.setItem(themeKey, preference); } catch { /* Keep this tab's choice. */ }
+};
+systemDark.onchange = applyTheme;
+applyTheme();
+
 let session = new Session(example(innerWidth < 570 ? 285 : 162), refresh);
-let selected: Item | null = session.document.steps.at(1);
-let source: Step | null = null;
+let selection = new Set<Item>([session.document.steps.at(1)]);
+let source: { step: Step, port: Port | null } | null = null;
 let mode = "select";
+let space = false;
 let timer: number;
 let saved = session.save();
 const steps = () => [...session.document.steps];
@@ -35,16 +57,34 @@ function showPanel(id = "") {
 function tool(next: string) {
     source = null;
     mode = next;
-    el("preview").removeAttribute("d");
-    canvas.className = next;
-    for (const id of ["select", "pan", "connect"]) el(id).setAttribute("aria-pressed", String(next === id));
-    el("guide").textContent = next === "connect" ? "Choose a source and a destination. Esc cancels." :
-        next === "pan" ? "Drag to pan. Press V to select." : "Drag a step to move it. Drag a port to connect.";
+    clearLink();
+    showTool();
+}
+
+function showTool() {
+    const current = space ? "pan" : mode;
+    for (const id of ["select", "pan", "connect"]) {
+        canvas.classList.toggle(id, current === id);
+        el(id).setAttribute("aria-pressed", String(current === id));
+    }
+    el("guide").textContent = space ? "Drag to pan. Release Space to return to the previous tool." :
+        current === "pan" ? "Drag to pan. Press V to select." :
+        source ? "Choose a destination. Esc cancels." :
+        current === "connect" ? "Choose a source and a destination. Esc cancels." :
+        "Drag a port to connect · Drag a box to select · Shift or Ctrl/⌘ to add · Hold Space to pan";
 }
 
 function select(item: Item | null, open = false) {
-    selected = item;
+    selection = new Set(item ? [item] : []);
     if (open && mobile.matches) showPanel("inspector");
+    refresh();
+}
+
+const modified = (e: MouseEvent) => e.shiftKey || e.ctrlKey || e.metaKey;
+
+function pick(item: Item, additive: boolean) {
+    if (!additive) return select(item, true);
+    if (!selection.delete(item)) selection.add(item);
     refresh();
 }
 
@@ -53,28 +93,34 @@ function controls() {
     button("redo").disabled = !session.history.canRedo;
 }
 
+function showSelection(items: Step[], arrows: Arrow[], selected: ReadonlySet<Item>) {
+    highlight(items, arrows, selected);
+    el("totals").textContent = `${items.length} steps  ·  ${arrows.length} connections` +
+        (selected.size > 1 ? `  ·  ${selected.size} selected` : "");
+}
+
 function refresh() {
     const model = session.document, items = steps(), arrows = edges();
-    if (selected instanceof Step ? !items.includes(selected) : selected && !arrows.includes(selected)) selected = null;
-    if (source && !items.includes(source)) tool("select");
+    const present = new Set<Item>([...items, ...arrows]);
+    for (const item of selection) if (!present.has(item)) selection.delete(item);
+    const selected = selection.size === 1 ? [...selection][0] : null;
+    if (source && !items.includes(source.step)) tool("select");
     title.value = model.title ?? "";
     title.size = Math.min(28, Math.max(6, Math.ceil(title.value.length * .8)));
     document.title = (model.title || "Untitled") + " · VMF Flow";
-    button("delete").disabled = !selected;
+    button("delete").disabled = !selection.size;
     controls();
-    el("totals").textContent = `${items.length} steps  ·  ${arrows.length} connections`;
     el("count").textContent = String(items.length);
     el("outline").replaceChildren(...items.map(item => {
-        const entry = row(name(item), badge(item), () => {
+        const entry = row(name(item), badge(item.kind!), e => {
             if (source) connect(item);
-            else if (item === selected) rename(item);
-            else select(item, true);
+            else if (item === selected && !modified(e)) rename(item);
+            else pick(item, modified(e));
         });
-        entry.classList.toggle("selected", item === selected);
         entry.title = "Select " + name(item);
         return entry;
     }));
-    inspect(selected, arrows, session.edit, item => select(item, true));
+    inspect(selection, arrows, session.edit, (item, e) => pick(item, modified(e)));
     const health = el("health"), invalid = new Set<Step>();
     const issues = model.validate();
     health.classList.toggle("invalid", !!issues.length);
@@ -94,7 +140,8 @@ function refresh() {
             el(focus)?.focus();
         }));
     }
-    draw(items, arrows, selected, invalid);
+    draw(items, arrows, invalid);
+    showSelection(items, arrows, selection);
 }
 
 function rename(item: Step) {
@@ -102,23 +149,43 @@ function rename(item: Step) {
     (el("field-name") as HTMLInputElement).select();
 }
 
-function connect(target: Step) {
+function clearLink() {
+    el("preview").removeAttribute("d");
+    canvas.querySelector(".port.target")?.classList.remove("target");
+}
+
+function connect(target: Step, port: Port | null = null) {
     if (!source) {
         tool("connect");
-        source = target;
-        select(source);
-        el("guide").textContent = "Choose a destination. Esc cancels.";
+        source = { step: target, port };
+        select(target);
+        showTool();
         return;
     }
-    const start = source;
+    const { step: start, port: fromPort } = source;
     tool("select");
     if (start === target) return;
     const existing = edges().find(a => a.from === start && a.to === target);
-    if (existing) { select(existing); notify("These steps are already connected."); return; }
-    const arrow = link(start, target);
-    selected = arrow;
+    if (existing) {
+        // Dragging a different pair of ports reroutes the same link, preserving its label.
+        if ((fromPort && fromPort !== existing.fromPort) || (port && port !== existing.toPort)) {
+            selection = new Set([existing]);
+            session.edit(() => {
+                if (fromPort) existing.fromPort = fromPort;
+                if (port) existing.toPort = port;
+            });
+        } else {
+            select(existing);
+            notify("Selected the existing connection.");
+        }
+        return;
+    }
+    const arrow = link(start, target, "", fromPort, port);
+    selection = new Set([arrow]);
     session.edit(() => session.document.arrows.add(arrow));
 }
+
+const newName = (kind: string) => "New " + kind.toLowerCase();
 
 function add(kind: string, point?: Point) {
     const p = point ?? center();
@@ -136,115 +203,174 @@ function add(kind: string, point?: Point) {
     }
     tool("select");
     showPanel();
-    const item = step(kind, "New " + kind.toLowerCase(), x, y);
-    selected = item;
+    const item = step(kind, newName(kind), x, y);
+    selection = new Set([item]);
     session.edit(() => session.document.steps.add(item));
     if (!point) fit(steps());
 }
 
-type Gesture = { id: number, x: number, y: number, start: Point, type: string, step?: Step,
-                 next?: Point, kind?: string, moved?: boolean };
+type Action =
+    | { type: "pan" | "connect" }
+    | { type: "add", kind: string }
+    | { type: "box", base: Set<Item>, link?: Item, preview?: Set<Item> }
+    | { type: "move", item: Step, group: Set<Item>, preview?: Map<Step, Point> };
+type Gesture = Action & {
+    id: number, x: number, y: number, start: Point, moved: boolean, additive: boolean
+};
 let drag: Gesture | null = null;
 const under = (e: PointerEvent) => document.elementFromPoint(e.clientX, e.clientY);
+const portAt = (node: Element | null) => node?.closest<HTMLElement>("[data-port]")?.dataset.port as Port | undefined;
 const stepAt = (node: Element | null) => {
     const hit = node?.closest<HTMLElement>("[data-step]");
     return hit ? steps()[Number(hit.dataset.step)] : undefined;
 };
 
+function begin(e: PointerEvent, action: Action) {
+    // Capture on a stable element. The palette drawer closes during a touch drag.
+    const host = action.type === "add" ? document.body : canvas;
+    host.setPointerCapture(e.pointerId);
+    drag = { ...action, id: e.pointerId, x: e.clientX, y: e.clientY, start: position(e),
+             moved: false, additive: modified(e) };
+}
+
 for (const kind of kinds) {
     const addButton = document.createElement("button");
-    addButton.innerHTML = `<span class="type" data-kind="${kind}">${icon(kind)}</span>${kind}${icon("grip")}`;
-    addButton.title = "Add " + kind;
+    addButton.innerHTML = badge(kind) + kind + icon("grip");
+    addButton.title = "Drag " + kind + " to the canvas or click to add";
     addButton.onpointerdown = e => {
-        if (e.button || !e.isPrimary) return;
-        addButton.setPointerCapture(e.pointerId);
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: position(e), type: "add", kind };
+        if (!e.button && e.isPrimary && !drag) begin(e, { type: "add", kind });
     };
     addButton.onclick = e => { if (!e.detail) add(kind); };
     el("palette").append(addButton);
 }
 
 canvas.onpointerdown = e => {
-    if (!e.isPrimary || e.button > 1) return;
+    if (drag || !e.isPrimary || e.button > 1) return;
     showPanel();
-    const target = e.target as Element;
+    // On touch, browsers can retarget a press in the middle of a small step to a nearby port.
+    const target = under(e) ?? (e.target as Element);
     const item = stepAt(target);
     const arrow = target.closest<SVGGElement>("[data-arrow]");
-    let type = "pan";
-    if (mode !== "pan" && !e.button) {
-        if (item && (mode === "connect" || target.closest(".port"))) {
-            if (source) { connect(item); return; }
-            connect(item);
-            type = "connect";
-        } else if (item) {
-            select(item);
-            type = "move";
-        } else if (arrow) {
-            select(edges()[Number(arrow.dataset.arrow)], true);
-            return;
-        } else {
-            tool("select");
-            select(null);
-        }
+    if (space || mode === "pan" || e.button === 1) {
+        begin(e, { type: "pan" });
+    } else if (item && (mode === "connect" || (!modified(e) && target.closest(".port")))) {
+        const finishing = !!source;
+        connect(item, portAt(target));
+        if (!finishing) begin(e, { type: "connect" });
+    } else if (item) {
+        // Wait for release before treating a press on a selected step as a single click.
+        const group = selection.has(item) ? selection : new Set<Item>(modified(e) ? selection : []).add(item);
+        begin(e, { type: "move", item, group });
+        showSelection(steps(), edges(), group);
+    } else {
+        tool("select");
+        begin(e, { type: "box", base: modified(e) ? selection : new Set(),
+                   link: arrow ? edges()[Number(arrow.dataset.arrow)] : undefined });
     }
-    canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: position(e), step: item, type };
 };
 
-window.addEventListener("pointermove", e => {
+function preview(e: PointerEvent) {
+    if (!drag && !source) return;
     if (drag && drag.id !== e.pointerId) return;
     const p = position(e);
-    if (source) el("preview").setAttribute("d", `M${source.x+width/2} ${source.y+height/2}L${p.x} ${p.y}`);
+    if (source && !space && drag?.type !== "pan") {
+        const hit = under(e), target = stepAt(hit);
+        clearLink();
+        if (target && target !== source.step) {
+            hit?.closest(".port")?.classList.add("target");
+            previewLink(source.step, source.port, target, portAt(hit) ?? null);
+        } else if (!target && canvas.contains(hit)) {
+            previewLink(source.step, source.port, p, null);
+        }
+    }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 3) return;
     drag.moved = true;
     if (drag.type === "pan") {
+        canvas.classList.add("dragging");
         pan(dx, dy);
         drag.x = e.clientX;
         drag.y = e.clientY;
     } else if (drag.type === "move") {
         canvas.classList.add("dragging");
-        drag.next = { x: Math.round(drag.step!.x + p.x - drag.start.x), y: Math.round(drag.step!.y + p.y - drag.start.y) };
-        layout(steps(), edges(), drag.step, drag.next);
+        const x = Math.round(p.x - drag.start.x), y = Math.round(p.y - drag.start.y);
+        drag.preview = new Map();
+        for (const step of drag.group) {
+            if (step instanceof Step) drag.preview.set(step, { x: step.x + x, y: step.y + y });
+        }
+        layout(steps(), edges(), drag.preview);
+    } else if (drag.type === "box") {
+        canvas.classList.add("selecting");
+        const items = steps();
+        drag.preview = boxSelection(drag.start, p, items, drag.base);
+        showSelection(items, edges(), drag.preview);
     } else if (drag.type === "add") {
-        canvas.style.cursor = "copy";
+        showPanel();
+        previewStep(drag.kind, newName(drag.kind), e, canvas.contains(under(e)));
+    }
+}
+
+window.addEventListener("pointermove", preview);
+window.addEventListener("pointerup", e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    preview(e);
+    const d = drag;
+    drag = null;
+    clearPreview();
+    if (d.type === "move") {
+        if (d.preview) {
+            selection = d.group;
+            const end = d.preview.get(d.item)!;
+            if (end.x === d.item.x && end.y === d.item.y) refresh();
+            else session.move(d.preview);
+        } else pick(d.item, d.additive);
+    } else if (d.type === "box") {
+        if (d.preview) {
+            selection = d.preview;
+            refresh();
+        } else if (d.link) pick(d.link, d.additive);
+        else if (!d.additive) select(null);
+    } else if (d.type === "add") {
+        if (!d.moved) add(d.kind);
+        else if (canvas.contains(under(e))) add(d.kind, position(e));
+    } else if (d.type === "connect" && d.moved) {
+        const hit = under(e), target = stepAt(hit);
+        if (target) connect(target, portAt(hit));
+        else tool("select");
     }
 });
 
-window.addEventListener("pointerup", e => {
-    if (!drag || drag.id !== e.pointerId) return;
-    const d = drag;
-    drag = null;
-    canvas.classList.remove("dragging");
-    canvas.style.cursor = "";
-    if (d.type === "move" && d.next) session.move(d.step!, d.next);
-    else if (d.type === "add") {
-        if (!d.moved) add(d.kind!);
-        else if (canvas.contains(under(e))) add(d.kind!, position(e));
-    } else if (d.type === "connect" && d.moved) {
-        const target = stepAt(under(e));
-        if (target) connect(target);
-        else tool("select");
-    } else if (d.type === "move" && mobile.matches) showPanel("inspector");
-});
-
 function cancel() {
+    const active = drag;
     drag = null;
-    canvas.style.cursor = "";
+    if (active) {
+        const host = active.type === "add" ? document.body : canvas;
+        if (host.hasPointerCapture(active.id)) host.releasePointerCapture(active.id);
+        clearPreview();
+        layout(steps(), edges());
+        showSelection(steps(), edges(), selection);
+    }
     showPanel();
     tool("select");
-    layout(steps(), edges());
 }
-window.addEventListener("pointercancel", cancel);
+for (const event of ["pointercancel", "lostpointercapture"] as const) {
+    window.addEventListener(event, e => { if (drag?.id === e.pointerId) cancel(); });
+}
+window.addEventListener("blur", () => {
+    space = false;
+    if (drag) cancel();
+    else showTool();
+});
 canvas.onwheel = e => {
     e.preventDefault();
-    zoom(Math.exp(-e.deltaY * .0014), position(e));
+    if (!drag) zoom(Math.exp(-e.deltaY * .0014), position(e));
 };
 canvas.onkeydown = e => {
     const item = stepAt(e.target as Element);
     if (e.key === "Enter" && item) {
         if (mode === "connect") connect(item);
+        else if (e.ctrlKey || e.metaKey || e.shiftKey) pick(item, true);
         else rename(item);
     }
 };
@@ -262,7 +388,7 @@ button("add").onclick = () => showPanel("library");
 button("inspect").onclick = () => showPanel("inspector");
 button("delete").onclick = () => {
     cancel();
-    if (selected) session.remove(selected);
+    if (selection.size) session.remove(selection);
 };
 button("undo").onclick = () => { cancel(); session.history.undo(); controls(); };
 button("redo").onclick = () => { cancel(); session.history.redo(); controls(); };
@@ -313,6 +439,8 @@ file.onchange = async () => {
 window.addEventListener("keydown", e => {
     const cmd = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
+    if (key === "escape" && drag) { cancel(); return; }
+    if (drag) return;
     if (cmd && key === "s") {
         e.preventDefault();
         (document.activeElement as HTMLElement)?.blur();
@@ -321,13 +449,31 @@ window.addEventListener("keydown", e => {
     }
     if ((e.target as Element).matches("input,select")) return;
     if (key === "escape") { cancel(); return; }
+    if (e.code === "Space" && !cmd && !e.altKey) {
+        e.preventDefault();
+        space = true;
+        clearLink();
+        showTool();
+        return;
+    }
     if (cmd) {
-        if (key === "z" || key === "y") {
+        if (key === "a") {
+            e.preventDefault();
+            tool("select");
+            selection = new Set(steps());
+            refresh();
+        } else if (key === "z" || key === "y") {
             e.preventDefault();
             button(key === "y" || e.shiftKey ? "redo" : "undo").click();
         }
     } else if (key === "delete" || key === "backspace") button("delete").click();
     else if (["v", "h", "c", "f"].includes(key)) button(({v:"select",h:"pan",c:"connect",f:"fit"} as Record<string,string>)[key]).click();
+});
+
+window.addEventListener("keyup", e => {
+    if (e.code !== "Space" || !space) return;
+    space = false;
+    showTool();
 });
 
 tool("select");

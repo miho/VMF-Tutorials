@@ -6,10 +6,15 @@ const { chromium } = require("playwright-core");
 
 async function check(browser) {
     const errors = [];
-    const page = await browser.newPage({ viewport: { width: 1400, height: 820 } });
-    page.on("pageerror", e => { errors.push(e.message); console.error(e); });
-    page.on("request", r => { if (!r.url().startsWith("file:")) errors.push(r.url()); });
-    page.setDefaultTimeout(5000);
+    async function open(options) {
+        const page = await browser.newPage(options);
+        page.on("pageerror", e => { errors.push(e.message); console.error(e); });
+        page.on("request", r => { if (!r.url().startsWith("file:")) errors.push(r.url()); });
+        page.setDefaultTimeout(5000);
+        await page.goto(pathToFileURL(resolve(__dirname, "build/index.html")).href);
+        return page;
+    }
+    let page = await open({ viewport: { width: 1400, height: 820 }, colorScheme: "light" });
     const $ = selector => page.locator(selector);
     const click = selector => $(selector).click();
     const counts = async (nodes, edges) => {
@@ -25,14 +30,15 @@ async function check(browser) {
         const {x,y,width,height} = await $(selector).boundingBox();
         return [x+width/2,y+height/2];
     };
-    const drag = async (selector, to) => {
-        await page.mouse.move(...await center(selector));
+    const startDrag = async (from, to) => {
+        await page.mouse.move(...(Array.isArray(from) ? from : await center(from)));
         await page.mouse.down();
         await page.mouse.move(...to, {steps: 12});
+    };
+    const drag = async (from, to) => {
+        await startDrag(from, to);
         await page.mouse.up();
     };
-    const url = pathToFileURL(resolve(__dirname, "build/index.html")).href;
-    await page.goto(url);
     await counts(5, 5);
     assert.ok(await $("#undo").isDisabled());
     assert.match(await $("#health").innerText(), /Model valid/);
@@ -40,6 +46,118 @@ async function check(browser) {
     const review = '.node[data-step="1"]';
     const point = await center(review);
     const moved = [point[0]+98, point[1]-45];
+    const draft = '.node[data-step="0"]', done = '.node[data-step="4"]';
+    const original = await center(draft);
+    const selected = async (...indices) => {
+        assert.deepEqual(await $(".node.selected").evaluateAll(nodes => nodes.map(n => +n.dataset.step)), indices);
+        assert.deepEqual(await $("#outline .selected .ellipsis").allTextContents(), await $(".node.selected strong").allTextContents());
+    };
+    const cancel = async () => { await page.keyboard.press("Escape"); await page.mouse.up(); };
+    const closeTo = (actual, expected) => assert.ok(actual.every((n,i) => Math.abs(n-expected[i]) < 1));
+
+    await click("#theme");
+    await page.reload();
+    assert.equal(await $("html").getAttribute("data-theme"), "dark");
+    await click("#theme");
+    assert.equal(await $("html").getAttribute("data-theme"), "light");
+    await $(review).click({ modifiers: ["Control"] });
+    await selected();
+    await $(draft).click({ modifiers: ["Shift"] });
+    await $("#outline button:nth-child(2)").click({ modifiers: ["Control"] });
+    await selected(0, 1);
+    assert.match(await $("#fields").innerText(), /2 steps selected/);
+    await startDrag(review, moved);
+    assert.notDeepEqual(await center(draft), original);
+    await cancel();
+    assert.deepEqual(await center(draft), original);
+    await drag(review, moved);
+    const draftMoved = await center(draft);
+    closeTo(draftMoved, [original[0]+98, original[1]-45]);
+    await click("#undo");
+    assert.deepEqual(await center(draft), original);
+    assert.deepEqual(await center(review), point);
+    assert.ok(await $("#undo").isDisabled());
+    await click("#redo");
+    assert.deepEqual(await center(draft), draftMoved);
+    await click("#undo");
+    await page.keyboard.down("Shift");
+    await page.mouse.click(point[0], (point[1]+original[1])/2);
+    await page.keyboard.up("Shift");
+    assert.equal(await $("#paths .selected").count(), 1);
+    await page.keyboard.press("Delete");
+    await counts(3,2);
+    await click("#undo");
+    await counts(5,5);
+    assert.ok(await $("#undo").isDisabled(), "one undo restores both steps and all incident links");
+    await click("#redo");
+    await counts(3,2);
+    await click("#undo");
+
+    await click("#minus");
+    await click("#connect");
+    const beforePan = await center(review);
+    await page.keyboard.down("Space");
+    assert.equal(await $("#pan").getAttribute("aria-pressed"), "true");
+    await drag(review, [beforePan[0]+42, beforePan[1]+28]);
+    await page.keyboard.up("Space");
+    assert.equal(await $("#connect").getAttribute("aria-pressed"), "true");
+    closeTo(await center(review), [beforePan[0]+42, beforePan[1]+28]);
+    await click("#pan");
+    await drag([460,230],[442,220]);
+    closeTo(await center(review), [beforePan[0]+24, beforePan[1]+18]);
+    await click("#select");
+    await drag([835,500], [552,175]);
+    await selected(0,1);
+    await page.keyboard.down("Control");
+    await startDrag([875,510], [1100,690]);
+    assert.ok(await $("#marquee").isVisible());
+    await selected(0,1,4);
+    await cancel();
+    await page.keyboard.up("Control");
+    await selected(0,1);
+    await page.keyboard.down("Shift");
+    await drag([875,510], [1100,690]);
+    await page.keyboard.up("Shift");
+    await selected(0,1,4);
+    await page.keyboard.press("Control+a");
+    await selected(0,1,2,3,4);
+    assert.ok(await $("#undo").isDisabled(), "selection and panning are view state");
+    assert.ok(await $("#redo").isEnabled());
+    const palette = "#palette button:nth-child(2)";
+    await startDrag(palette, [940,237]);
+    closeTo(await center("#ghost"), [940,237]);
+    await counts(5,5);
+    await cancel();
+    await drag(palette, [1260,185]);
+    await counts(5,5);
+    await drag(palette, [940,237]);
+    closeTo(await center('.node[data-step="5"]'), [940,237]);
+    await click("#undo");
+    await counts(5,5);
+    await click("#fit");
+
+    // The old Draft → Published line was hidden behind the middle steps and their links.
+    const line = '#paths [data-arrow="5"] .route';
+    await click("#connect");
+    await startDrag(draft+" .port.e", await center(done+" .port.n"));
+    const preview = await $("#preview").getAttribute("d");
+    assert.match(preview, /Q/);
+    await page.mouse.up();
+    await counts(5,6);
+    assert.equal(await $(line).getAttribute("d"), preview);
+    assert.match(preview, /^M477 40 .*L656 313$/);
+    await field("#field-label", "Direct");
+    await drag(draft+" .port.s", await center(done+" .port.e"));
+    await counts(5,6);
+    assert.notEqual(await $(line).getAttribute("d"), preview);
+    assert.equal(await $("#field-label").inputValue(), "Direct");
+    await click("#undo");
+    assert.equal(await $(line).getAttribute("d"), preview);
+    await drag(draft+" .port.e", await center(done+" .port.n"));
+    await counts(5,6);
+    assert.equal(await $(line).getAttribute("d"), preview);
+    await page.reload();
+
     await drag(review, moved);
     assert.notEqual(await $("#field-x").inputValue(), "280");
     assert.notEqual(await $("#field-y").inputValue(), "162");
@@ -87,6 +205,7 @@ async function check(browser) {
     const snapshot = JSON.parse(json);
     assert.equal(snapshot.steps.length, 6);
     assert.equal(snapshot.arrows.length, 7);
+    assert.equal(snapshot.arrows[5].fromPort, "e");
     await page.reload();
     await $("#file").setInputFiles({ name:"edited.json", mimeType:"application/json", buffer:Buffer.from(json) });
     await page.waitForSelector('.node[data-step="5"]');
@@ -94,6 +213,11 @@ async function check(browser) {
     assert.match(await $("#paths").textContent(), /Later/);
     assert.equal(await $(review + " strong").innerText(), "Edit <notes>");
     assert.ok(await $("#undo").isDisabled(), "the loaded document starts a new history");
+    // Older snapshots omitted both optional port names.
+    for (const edge of snapshot.arrows) { delete edge.fromPort; delete edge.toPort; }
+    await $("#file").setInputFiles({ name:"legacy.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(snapshot)) });
+    await page.waitForFunction(() => document.getElementById("toast").textContent.includes("Opened legacy.json"));
+    await counts(6,7);
     await click("#outline button:nth-child(2)");
     assert.equal(await $("#field-name").inputValue(), "Edit <notes>");
     await click("#delete");
@@ -112,10 +236,35 @@ async function check(browser) {
     await counts(1,0);
     await click("#undo");
     await counts(0,0);
-    await page.setViewportSize({width:390,height:790});
-    await page.reload();
+    await page.close();
+    page = await open({ viewport: { width:390, height:790 }, hasTouch:true, isMobile:true, colorScheme:"dark" });
+    assert.equal(await $("html").getAttribute("data-theme"), "dark");
     await counts(5,5);
     assert.equal(await page.evaluate(() => document.body.scrollWidth), 390);
+    // Exercise actual touch targeting. At phone scale a port is close to the middle of a step.
+    const session = await page.context().newCDPSession(page);
+    const swipe = async ([x,y], [u,v]) => {
+        const touch = (type, touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
+        await touch("touchStart", [{x,y}]);
+        await touch("touchMove", [{x:u,y:v}]);
+        await touch("touchEnd", []);
+    };
+    await $("#add").tap();
+    await swipe(await center(palette), [95,330]);
+    closeTo(await center('.node[data-step="5"]'), [95,330]);
+    await click("#undo");
+    await swipe([35,181], [274,474]);
+    await selected(0,1);
+    const mobileReview = await center(review);
+    await swipe(await center(draft), [240,310]);
+    await selected(0,1);
+    assert.notDeepEqual(await center(review), mobileReview);
+    await click("#undo");
+    assert.deepEqual(await center(review), mobileReview);
+    await swipe(await center(draft+" .port.e"), await center(done+" .port.n"));
+    await counts(5,6);
+    await click("#undo");
+    await counts(5,5);
     await click(review);
     await field("#field-name","Mobile review");
     await page.keyboard.press("Escape");
@@ -126,7 +275,7 @@ async function check(browser) {
     await click("#undo");
     await counts(5,5);
     assert.deepEqual(errors, []);
-    console.log("Verified offline desktop and mobile editing, grouped movement and deletion, validation, branching, connections, file round-trip and failed import.");
+    console.log("Verified selection, grouped edits, pan, palette drops, port routing, themes, history, validation and snapshot compatibility.");
 }
 
 (async () => {

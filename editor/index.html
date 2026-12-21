@@ -17,6 +17,7 @@
     <span>VMF Flow</span>
   </div>
   <div class="title"><input id="title" aria-label="Diagram title" maxlength="60" size="16" spellcheck="false"><span data-icon="pencil"></span></div>
+  <button id="theme" aria-label="Switch to dark mode"></button>
   <div class="group">
     <button id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button>
     <button id="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" data-icon="redo"></button>
@@ -50,11 +51,12 @@
           <path id="preview"/>
         </svg>
         <div id="nodes"></div>
+        <div id="marquee" hidden></div>
       </div>
     </div>
     <div class="tools modes">
-      <button id="select" aria-label="Select" title="Select and move (V)" data-icon="pointer" aria-pressed="true"></button>
-      <button id="pan" aria-label="Pan" title="Pan (H)" data-icon="hand" aria-pressed="false"></button>
+      <button id="select" aria-label="Select" title="Select (V) · Drag a box to select steps. Shift or Ctrl/⌘ adds to the selection." data-icon="pointer" aria-pressed="true"></button>
+      <button id="pan" aria-label="Pan" title="Pan (H) or hold Space and drag" data-icon="hand" aria-pressed="false"></button>
       <button id="connect" aria-label="Connect" title="Connect two steps (C)" data-icon="connect" aria-pressed="false"></button>
     </div>
     <div class="tools zoom">
@@ -83,6 +85,7 @@
   <span id="guide"></span>
   <a href="https://github.com/miho/VMF-Tutorials/tree/master/editor" target="_blank" rel="noopener" data-icon="code">View source</a>
 </footer>
+<div id="drag-layer" aria-hidden="true"><div id="ghost" class="card" hidden></div></div>
 <script>/* app */</script>
 </body>
 </html>

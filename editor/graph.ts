@@ -1,11 +1,16 @@
-import { Arrow, type Item, type Point, Step } from "./diagram.js";
+import { Arrow, type Item, type Point, ports, Step } from "./diagram.js";
 import { icon } from "./icons.js";
+import { height, Router, width } from "./routing.js";
 
-export const width = 192, height = 80;
+export { width, height };
 export const canvas = document.querySelector<HTMLElement>("#canvas")!;
 const world = document.querySelector<HTMLElement>("#world")!;
 const nodes = document.querySelector<HTMLElement>("#nodes")!;
 const paths = document.querySelector<SVGGElement>("#paths")!;
+const marquee = document.querySelector<HTMLElement>("#marquee")!;
+const ghost = document.querySelector<HTMLElement>("#ghost")!;
+const preview = document.querySelector<SVGPathElement>("#preview")!;
+let router: Router;
 const placement = { x: 0, y: 0, zoom: 1 };
 
 export function position(e: PointerEvent | WheelEvent): Point {
@@ -47,34 +52,89 @@ export function fit(steps: Step[]) {
     pan(0, 0);
 }
 
-export function badge(s: Step) {
-    return `<span class="type" data-kind="${s.kind}">${icon(s.kind!)}</span>`;
+export function badge(kind: string) {
+    return `<span class="type" data-kind="${kind}">${icon(kind)}</span>`;
 }
 
 export function name(s: Step) { return s.name || "Untitled step"; }
 
-export function draw(steps: Step[], arrows: Arrow[], selected: Item | null, invalid: Set<Step>) {
+function card(node: HTMLElement, kind: string, title: string, owner?: string | null) {
+    node.dataset.kind = kind;
+    node.innerHTML = badge(kind) + '<div class="copy"><strong></strong><small></small></div>' +
+        ports.map(p => `<i class="port ${p}" data-port="${p}" title="Drag or click to connect"></i>`).join("");
+    node.querySelector("strong")!.textContent = title;
+    node.querySelector("small")!.textContent = [kind, owner].filter(Boolean).join(" · ");
+}
+
+// The palette preview follows the pointer across the sidebar and the canvas.
+export function previewStep(kind: string, title: string, e: PointerEvent, overCanvas: boolean) {
+    if (ghost.hidden) {
+        card(ghost, kind, title);
+        ghost.hidden = false;
+        document.body.classList.add("placing");
+    }
+    ghost.classList.toggle("outside", !overCanvas);
+    ghost.parentElement!.classList.toggle("compact", placement.zoom < .73);
+    ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%) scale(${placement.zoom})`;
+}
+
+// Both corners are in diagram coordinates, even after zooming or panning.
+export function boxSelection(start: Point, end: Point, steps: Step[], previous: ReadonlySet<Item>) {
+    const left = Math.min(start.x, end.x), right = Math.max(start.x, end.x);
+    const top = Math.min(start.y, end.y), bottom = Math.max(start.y, end.y);
+    marquee.hidden = false;
+    Object.assign(marquee.style, {
+        left: left + "px", top: top + "px", width: right - left + "px", height: bottom - top + "px",
+        borderWidth: 1 / placement.zoom + "px"
+    });
+    const result = new Set(previous);
+    for (const step of steps) {
+        if (step.x <= right && step.x + width >= left && step.y <= bottom && step.y + height >= top)
+            result.add(step);
+    }
+    return result;
+}
+
+export function clearPreview() {
+    ghost.hidden = marquee.hidden = true;
+    document.body.classList.remove("placing");
+    canvas.classList.remove("dragging", "selecting");
+}
+
+export function previewLink(from: Step, fromPort: string | null, to: Point, toPort: string | null) {
+    preview.setAttribute("d", router.route(from, fromPort, to, toPort, true).path);
+}
+
+export function highlight(steps: Step[], arrows: Arrow[], selected: ReadonlySet<Item>) {
+    const outline = document.getElementById("outline")!;
+    steps.forEach((s, i) => {
+        for (const element of [nodes.children[i], outline.children[i]]) {
+            const active = selected.has(s);
+            if (element.getAttribute("aria-pressed") === String(active)) continue;
+            element.classList.toggle("selected", active);
+            element.setAttribute("aria-pressed", String(active));
+        }
+    });
+    arrows.forEach((a, i) => paths.children[i].classList.toggle("selected", selected.has(a)));
+}
+
+export function draw(steps: Step[], arrows: Arrow[], invalid: Set<Step>) {
     nodes.replaceChildren();
     paths.replaceChildren();
     steps.forEach((s, i) => {
         const node = document.createElement("div");
-        node.className = "node" + (s === selected ? " selected" : "") + (invalid.has(s) ? " invalid" : "");
+        node.className = "node card" + (invalid.has(s) ? " invalid" : "");
         node.dataset.step = String(i);
-        node.dataset.kind = s.kind!;
         node.tabIndex = 0;
         node.setAttribute("role", "button");
         node.setAttribute("aria-label", name(s));
         node.title = name(s);
-        node.innerHTML = badge(s) + '<div class="copy"><strong></strong><small></small></div>' +
-            ["n", "e", "s", "w"].map(p => `<i class="port ${p}" title="Drag or click to connect"></i>`).join("");
-        node.querySelector("strong")!.textContent = name(s);
-        node.querySelector("small")!.textContent = [s.kind, s.owner].filter(Boolean).join(" · ");
+        card(node, s.kind!, name(s), s.owner);
         nodes.append(node);
     });
     arrows.forEach((a, i) => {
         const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
         group.dataset.arrow = String(i);
-        group.classList.toggle("selected", a === selected);
         group.innerHTML = '<path class="route"/><path class="hit"/><text/>';
         group.querySelector("text")!.textContent = a.label;
         paths.append(group);
@@ -83,29 +143,19 @@ export function draw(steps: Step[], arrows: Arrow[], selected: Item | null, inva
 }
 
 // During a drag, only the view moves. Pointer release makes one VMF edit.
-export function layout(steps: Step[], arrows: Arrow[], moving?: Step, preview?: Point) {
-    const point = (s: Step) => s === moving && preview ? preview : s;
+export function layout(steps: Step[], arrows: Arrow[], preview?: ReadonlyMap<Step, Point>) {
+    const point = (s: Step) => preview?.get(s) ?? s;
     steps.forEach((s, i) => {
         const p = point(s);
         (nodes.children[i] as HTMLElement).style.transform = `translate(${p.x}px,${p.y}px)`;
     });
+    router = new Router(steps.map(point));
     arrows.forEach((a, i) => {
         const group = paths.children[i];
-        const from = point(a.from!), to = point(a.to!);
-        const dx = to.x - from.x, dy = to.y - from.y;
-        const horizontal = Math.abs(dx) >= width + 15 || Math.abs(dy) < height + 12;
-        const turn = horizontal && Math.abs(dy) > height + 40;
-        const x = from.x + width / 2 + (horizontal && !turn ? Math.sign(dx) * (width / 2 + 5) : 0);
-        const y = from.y + height / 2 + (horizontal && !turn ? 0 : Math.sign(dy) * (height / 2 + 5));
-        const u = to.x + width / 2 - (horizontal ? Math.sign(dx) * (width / 2 + 9) : 0);
-        const v = to.y + height / 2 - (horizontal ? 0 : Math.sign(dy) * (height / 2 + 9));
-        const midX = (x + u) / 2, midY = (y + v) / 2;
-        const curve = turn ? `V${v - Math.sign(dy)*24} Q${x} ${v} ${x + Math.sign(dx)*24} ${v} H${u}`
-            : horizontal ? `C${midX} ${y} ${midX} ${v} ${u} ${v}`
-                         : `C${x} ${midY} ${u} ${midY} ${u} ${v}`;
-        for (const path of group.querySelectorAll("path")) path.setAttribute("d", `M${x} ${y} ${curve}`);
+        const { path, label } = router.route(point(a.from!), a.fromPort, point(a.to!), a.toPort);
+        for (const line of group.querySelectorAll("path")) line.setAttribute("d", path);
         const text = group.querySelector("text")!;
-        text.setAttribute("x", String(midX));
-        text.setAttribute("y", String((turn ? v : midY) + 4));
+        text.setAttribute("x", String(label.x));
+        text.setAttribute("y", String(label.y));
     });
 }

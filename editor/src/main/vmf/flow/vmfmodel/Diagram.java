@@ -31,6 +31,9 @@ interface Step {
 interface Arrow {
     Step getFrom();
     Step getTo();
+    // Missing sides use automatic routing, including diagrams saved by the first editor.
+    String getFromPort();
+    String getToPort();
     @Annotation(key = "field", value = "Label")
     @Length(max = 24) String getLabel();
 }

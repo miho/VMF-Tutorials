@@ -6,6 +6,8 @@ const paths: Record<string, string> = {
     undo: "M9 5 4 10l5 5M4 10h10q6 0 6 6v2",
     redo: "M15 5l5 5-5 5m5-5H10q-6 0-6 6v2",
     pencil: "M4 20l4-1L20 7l-3-3L5 16ZM14 7l3 3",
+    moon: "M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z",
+    sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
     new: "M5 3h9l5 5v13H5ZM14 3v6h5M9 14h6m-3-3v6",
     open: "M3 19V5h7l2 3h8v3M3 19h16l3-8H6Z",
     save: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
