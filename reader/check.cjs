@@ -46,6 +46,11 @@ async function check(browser) {
             await page.locator(`main[data-page="${key}"] h1`).waitFor({state: "attached"});
             await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
             const lesson = await page.locator('aside a[aria-current="page"]').getAttribute("data-lesson");
+            if (key === "home" || lesson === "11") {
+                const replay = page.locator('article a[href="https://miho.github.io/VMF-Tutorials/replay/"]');
+                assert.ok(await replay.isVisible(), key);
+                assert.equal(await replay.getAttribute("target"), "_blank");
+            }
             if (key === "home" || lesson === "13" || lesson === "13b") {
                 const demo = page.locator('article a[href="https://miho.github.io/VMF-Tutorials/sync/"]');
                 assert.ok(await demo.isVisible(), key);

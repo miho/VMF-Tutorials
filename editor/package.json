@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node bundle.mjs",
-    "test": "node check.cjs && node sync-check.cjs"
+    "test": "node check.cjs && node sync-check.cjs && node replay-check.cjs"
   },
   "dependencies": {
     "@mihosoft/vmf-runtime": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-runtime-0.7.0-SNAPSHOT.tgz",

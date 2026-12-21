@@ -1,0 +1,28 @@
+<div id="timeline" role="region" aria-label="Recording timeline">
+  <div class="frame-info">
+    <strong id="record-state">Recording</strong>
+    <span id="action" class="ellipsis" aria-live="polite"></span>
+    <button id="live" hidden>Back to live</button>
+    <button id="journal" data-icon="code" title="Inspect the checkpoint or current journal frame">Journal</button>
+  </div>
+  <div class="transport">
+    <button id="previous" data-icon="previous" title="Previous frame" aria-label="Previous frame"></button>
+    <button id="play" title="Play recording" aria-label="Play recording"></button>
+    <button id="next" data-icon="next" title="Next frame" aria-label="Next frame"></button>
+    <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Replay position" autocomplete="off">
+    <output id="position" for="seek"></output>
+  </div>
+  <p class="hint" id="replay-hint"></p>
+</div>
+<dialog id="journal-dialog" aria-labelledby="journal-title">
+  <button type="button" id="close-journal" autofocus>Close ×</button>
+  <h2 id="journal-title">Recording</h2>
+  <p>Each edit becomes one frame. <code>UndoHistory</code> moves through the live edits. <code>ChangeRecorder</code> captures the resulting changes, including undo and redo. <code>Journal</code> replays them on a separate diagram.</p>
+  <h3 id="frame-title"></h3>
+  <pre id="frame-json" tabindex="0"></pre>
+  <p>A recording includes the starting diagram and every frame, even deleted content and edits you undid. Use <strong>Open</strong> in Replay to play it again.</p>
+  <div class="journal-actions">
+    <a href="https://miho.github.io/VMF-Tutorials/#ts-11" target="_blank" rel="noopener noreferrer">Read the lesson ↗</a>
+    <button id="export" data-icon="save">Save recording</button>
+  </div>
+</dialog>

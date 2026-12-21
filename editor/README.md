@@ -1,6 +1,6 @@
-# VMF Flow
+# VMF Flow, Sync and Replay
 
-[Open the diagram editor](https://miho.github.io/VMF-Tutorials/editor/) · [Open the Sync demo](https://miho.github.io/VMF-Tutorials/sync/) · [Undo and redo](../start/typescript/lessons/04.md) · [Batch edits](../start/typescript/edit.md)
+[Open Flow](https://miho.github.io/VMF-Tutorials/editor/) · [Open Sync](https://miho.github.io/VMF-Tutorials/sync/) · [Open Replay](https://miho.github.io/VMF-Tutorials/replay/) · [Undo and redo](../start/typescript/lessons/04.md) · [Batch edits](../start/typescript/edit.md)
 
 Delete **Review article**. The step and its three connections disappear. Press **Undo** once. The same step and its connections return in both views. Move the step, undo that move, rename the step and notice that **Redo** is disabled. Your new edit started a different branch.
 
@@ -14,6 +14,20 @@ The [Sync demo](https://miho.github.io/VMF-Tutorials/sync/) uses two generated m
 
 The diagram's undo history includes changes that arrive from the board. Checking off a card affects only the board and stays outside that history. Moving a step or editing a connection affects only the diagram. See the [Sync lesson](../start/typescript/sync.md) and [conflict lesson](../start/typescript/lessons/13b.md).
 
+## Replay a recording
+
+Press **Play** in [Replay](https://miho.github.io/VMF-Tutorials/replay/) to build the article review workflow from a checkpoint and five journal frames. Drag the slider or use the previous and next buttons to inspect a frame. The canvas shows a separate read-only diagram. **Back to live** restores the editable diagram and its undo position.
+
+Move **Review article** diagonally. **Journal** shows both coordinate writes in one frame. Press **Undo**. The step moves back, and the recording grows by one frame. Rename the step. The live redo branch disappears, but the timeline can still replay the move and its undo.
+
+The [recording code](recording.ts) uses three VMF APIs.
+
+- `UndoHistory` belongs to the live diagram and handles undo and redo as in Flow.
+- At each `afterEdit`, `ChangeRecorder.publishTransaction()` supplies the native changes, including changes made by undo and redo.
+- The [TypeScript journal](../start/typescript/lessons/11.md) applies those changes to a private copy with `recordFrameWithResult`. The editor checks the result against the live model. Playback calls `replay` on a separate copy. A step keeps its ID. A connection is identified by its ordered pair of endpoints, so rerouting it preserves its identity.
+
+**Journal → Save recording** exports the checkpoint and all frames, including deleted content. Reopen that file in Replay to continue recording with an empty undo history. Use **Save diagram** to export only the current state. Opening a diagram starts a new recording at frame zero.
+
 ## Draw your own workflow
 
 - Choose **New diagram** to start with a blank canvas. Drag a step from the palette and drop it where you want it, or click to add. On a phone, open **Steps**.
@@ -26,9 +40,9 @@ The diagram's undo history includes changes that arrive from the board. Checking
 
 ## Privacy and files
 
-Both editors keep edits and undo history in memory. They have no autosave, uploads, analytics or browser storage. Save before closing or reloading. **Save diagram** downloads a JSON file. In **Model JSON**, **Save board** exports cards including checkmarks. **Open** accepts only diagrams and builds a fresh board in the Sync demo. The importer accepts files up to 2 MB, 500 steps and 2,000 connections.
+All three editors keep edits, recordings and undo history in memory. They have no autosave, uploads, analytics or browser storage. Save before closing or reloading. In Sync, **Model JSON → Save board** exports cards including checkmarks. Opening a diagram creates a fresh board. The importer accepts files up to 2 MB, 500 steps and 2,000 connections.
 
-The **Privacy** notice explains browser caching and [GitHub Pages IP logging](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). You can also run either standalone HTML file offline.
+The **Privacy** notice explains browser caching and [GitHub Pages IP logging](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). You can also run the standalone HTML files offline.
 
 ## Follow one command
 
@@ -51,4 +65,4 @@ npm ci
 npm run build
 ```
 
-On Windows replace the Gradle command with `..\start\gradlew.bat vmfGenModelSources`. Open `editor/build/index.html` for Flow or `editor/build/sync/index.html` for Sync. Each file embeds the generated models it uses, the VMF runtime, styles and application. With Chrome installed, `npm test` exercises both pages offline at desktop and mobile widths.
+On Windows replace the Gradle command with `..\start\gradlew.bat vmfGenModelSources`. Open `editor/build/index.html` for Flow, `editor/build/sync/index.html` for Sync or `editor/build/replay/index.html` for Replay. Each file embeds the generated models it uses, the VMF runtime, styles and application. With Chrome installed, `npm test` exercises all three pages offline at desktop and mobile widths.

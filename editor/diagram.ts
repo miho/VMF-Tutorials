@@ -73,7 +73,10 @@ export class Session {
 
 // Read and check an independent graph before replacing the current session.
 export function read(text: string) {
-    const data = ModelSnapshot.read(text, Diagram);
+    return validateDiagram(ModelSnapshot.read(text, Diagram));
+}
+
+export function validateDiagram(data: Diagram) {
     if (data.title == null || data.steps.count > 500 || data.arrows.count > 2000)
         throw new Error("Expected a diagram with a title and at most 500 steps and 2,000 connections.");
     const steps = new Set(data.steps);

@@ -2,6 +2,8 @@ const paths: Record<string, string> = {
     board: "M4 4h16v16H4zM12 4v16M7 8h2M7 12h2M15 8h2",
     pause: "M9 5v14M15 5v14",
     resume: "M6 4l13 8L6 20z",
+    previous: "M5 5v14M19 5 9 12l10 7z",
+    next: "M19 5v14M5 5l10 7-10 7z",
     swap: "M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4",
     shield: "M12 3 4 6v5q0 7 8 10 8-3 8-10V6zM8.5 12l2.5 2.5 4.5-5",
     Start: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 8.5l5 3.5-5 3.5Z",

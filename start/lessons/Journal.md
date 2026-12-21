@@ -4,6 +4,8 @@
 
 **Preview** · Save the rename separately from the original track. `Id = "t2"` identifies the same track during replay.
 
+[Try the Replay editor](https://miho.github.io/VMF-Tutorials/replay/). Move **Review article** and press **Undo**. The recording gains two frames. Drag the timeline back one frame to see the move, then open **Journal** to inspect both coordinate changes. **Back to live** returns to the original diagram.
+
 ```csharp
 var original = new Track { Id = "t2", Title = "Dusk" };
 var working = ModelSnapshot.Reflection.DeepCopy(original);

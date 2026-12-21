@@ -5,9 +5,12 @@ import { icon } from "./icons.js";
 import { inspect, row } from "./inspector.js";
 import { WorkSync } from "./sync.js";
 import { showBoard } from "./board.js";
+import { Recording } from "./recording.js";
+import { Timeline } from "./timeline.js";
 
-// The build produces a standalone Flow editor and a separate Sync lesson.
+// Each standalone lesson uses the same canvas and diagram commands.
 declare const SYNC_DEMO: boolean;
+declare const REPLAY_DEMO: boolean;
 
 const el = (id: string) => document.getElementById(id)!;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -35,19 +38,38 @@ systemDark.onchange = applyTheme;
 applyTheme();
 
 const privacy = el("privacy") as HTMLDialogElement;
-button("about-data").onclick = () => privacy.showModal();
+button("about-data").onclick = () => { timeline?.pause(); privacy.showModal(); };
 button("close-privacy").onclick = () => privacy.close();
 
-let session = new Session(example(!SYNC_DEMO && innerWidth < 570 ? 285 : 162), diagramEdited);
+const spacing = !SYNC_DEMO && innerWidth < 570 ? 285 : 162;
+const initial = REPLAY_DEMO ? Recording.example(spacing) : undefined;
+let session = new Session(initial?.live ?? example(spacing), diagramEdited);
 let work = SYNC_DEMO ? new WorkSync(session) : null;
+let timeline = REPLAY_DEMO ? new Timeline(session.document, initial?.recording, showFrame) : null;
+let liveSelection: Set<Item> | undefined;
+let command = "";
 let selection = new Set<Item>([session.document.steps.at(1)]);
 let source: { step: Step, port: Port | null } | null = null;
 let mode = "select";
 let space = false;
 let timer: number;
 let saved = session.save();
-const steps = () => [...session.document.steps];
-const edges = () => [...session.document.arrows];
+const displayed = () => timeline?.preview?.model ?? session.document;
+const steps = () => [...displayed().steps];
+const edges = () => [...displayed().arrows];
+
+function showFrame() {
+    if (drag || source) cancel();
+    if (timeline?.preview) {
+        liveSelection ??= selection;
+        const item = timeline.focus;
+        selection = new Set(item ? [item] : []);
+    } else {
+        selection = liveSelection ?? selection;
+        liveSelection = undefined;
+    }
+    refresh();
+}
 
 function notify(message: string) {
     const toast = el("toast");
@@ -74,7 +96,8 @@ function showTool() {
         canvas.classList.toggle(id, current === id);
         el(id).setAttribute("aria-pressed", String(current === id));
     }
-    el("guide").textContent = space ? "Drag to pan. Release Space to return to the previous tool." :
+    el("guide").textContent = timeline?.preview ? "Select to inspect · Hold Space to pan · Back to live to edit" :
+        space ? "Drag to pan. Release Space to return to the previous tool." :
         current === "pan" ? "Drag to pan. Press V to select." :
         source ? "Choose a destination. Esc cancels." :
         current === "connect" ? "Choose a source and a destination. Esc cancels." :
@@ -96,8 +119,8 @@ function pick(item: Item, additive: boolean) {
 }
 
 function controls() {
-    button("undo").disabled = !session.history.canUndo;
-    button("redo").disabled = !session.history.canRedo;
+    button("undo").disabled = !!timeline?.preview || !session.history.canUndo;
+    button("redo").disabled = !!timeline?.preview || !session.history.canRedo;
 }
 
 function showSelection(items: Step[], arrows: Arrow[], selected: ReadonlySet<Item>) {
@@ -109,18 +132,19 @@ function showSelection(items: Step[], arrows: Arrow[], selected: ReadonlySet<Ite
 function diagramEdited() {
     if (work?.applying) return;
     work?.diagramEdited();
+    timeline?.capture(command);
     refresh();
 }
 
 function refresh() {
-    const model = session.document, items = steps(), arrows = edges();
+    const model = displayed(), items = steps(), arrows = edges();
     const present = new Set<Item>([...items, ...arrows]);
     for (const item of selection) if (!present.has(item)) selection.delete(item);
     const selected = selection.size === 1 ? [...selection][0] : null;
     if (source && !items.includes(source.step)) tool("select");
     title.value = model.title ?? "";
     title.size = Math.min(28, Math.max(6, Math.ceil(title.value.length * .8)));
-    button("delete").disabled = !selection.size;
+    button("delete").disabled = !selection.size || !!timeline?.preview;
     controls();
     el("count").textContent = String(items.length);
     el("outline").replaceChildren(...items.map(item => {
@@ -133,6 +157,15 @@ function refresh() {
         return entry;
     }));
     inspect(selection, arrows, session.edit, (item, e) => pick(item, modified(e)));
+    if (timeline) {
+        const preview = !!timeline.preview;
+        document.body.classList.toggle("replaying", preview);
+        title.readOnly = preview;
+        for (const control of document.querySelectorAll<HTMLButtonElement>("#palette button,#fields input,#fields select,#connect,#save"))
+            control.disabled = preview;
+        if (preview && mode === "connect") tool("select");
+        showTool();
+    }
     const health = el("health"), invalid = new Set<Step>();
     const issues = model.validate();
     health.classList.toggle("invalid", !!issues.length);
@@ -162,7 +195,7 @@ function refresh() {
 
 function rename(item: Step) {
     select(item, true);
-    (el("field-name") as HTMLInputElement).select();
+    if (!timeline?.preview) (el("field-name") as HTMLInputElement).select();
 }
 
 function clearLink() {
@@ -254,7 +287,7 @@ for (const kind of kinds) {
     addButton.innerHTML = badge(kind) + kind + icon("grip");
     addButton.title = "Drag " + kind + " to the canvas or click to add";
     addButton.onpointerdown = e => {
-        if (!e.button && e.isPrimary && !drag) begin(e, { type: "add", kind });
+        if (!timeline?.preview && !e.button && e.isPrimary && !drag) begin(e, { type: "add", kind });
     };
     addButton.onclick = e => { if (!e.detail) add(kind); };
     el("palette").append(addButton);
@@ -269,6 +302,8 @@ canvas.onpointerdown = e => {
     const arrow = target.closest<SVGGElement>("[data-arrow]");
     if (space || mode === "pan" || e.button === 1) {
         begin(e, { type: "pan" });
+    } else if (timeline?.preview) {
+        select(item ?? (arrow ? edges()[Number(arrow.dataset.arrow)] : null), !!item || !!arrow);
     } else if (item && (mode === "connect" || (!modified(e) && target.closest(".port")))) {
         const finishing = !!source;
         connect(item, portAt(target));
@@ -406,8 +441,14 @@ button("delete").onclick = () => {
     cancel();
     if (selection.size) session.remove(selection);
 };
-button("undo").onclick = () => { cancel(); session.history.undo(); controls(); };
-button("redo").onclick = () => { cancel(); session.history.redo(); controls(); };
+for (const action of ["undo", "redo"] as const) {
+    button(action).onclick = () => {
+        cancel();
+        command = action;
+        try { session.history[action](); }
+        finally { command = ""; controls(); }
+    };
+}
 button("save").onclick = () => {
     const json = session.save();
     const link = document.createElement("a");
@@ -418,15 +459,20 @@ button("save").onclick = () => {
     saved = json;
     notify("Diagram saved as JSON.");
 };
-function replaceDocument(model: Diagram) {
-    const changed = session.save() !== saved || work?.completed.size || work?.paused;
+function replaceDocument(model: Diagram, recording?: Recording) {
+    const changed = timeline ? timeline.unsaved : session.save() !== saved || work?.completed.size || work?.paused;
     if (changed && !confirm(work ? "Replace the diagram and rebuild the board? Unsaved edits and checkmarks will be lost."
+                                 : timeline ? "Replace the diagram and recording? Unsaved frames will be lost."
                                  : "Replace this diagram and discard unsaved changes?")) return false;
+    const nextTimeline = REPLAY_DEMO ? new Timeline(model, recording, showFrame) : null;
     const next = new Session(model, diagramEdited);
     const nextWork = SYNC_DEMO ? new WorkSync(next) : null;
     const json = next.save();
     cancel();
     work?.close();
+    timeline?.close();
+    timeline = nextTimeline;
+    liveSelection = undefined;
     session.close();
     session = next;
     work = nextWork;
@@ -443,15 +489,16 @@ button("new").onclick = () => {
         notify("Add a step to start your diagram.");
     }
 };
-button("open").onclick = () => file.click();
+button("open").onclick = () => { timeline?.pause(); file.click(); };
 file.onchange = async () => {
     const input = file.files?.[0];
     file.value = "";
     if (!input) return;
     try {
         if (input.size > 2_000_000) throw Error("The file is larger than 2 MB.");
-        const model = read(await input.text());
-        if (replaceDocument(model)) notify("Opened " + input.name);
+        const text = await input.text();
+        const { live, recording } = REPLAY_DEMO ? Recording.open(text) : { live: read(text), recording: undefined };
+        if (replaceDocument(live, recording)) notify("Opened " + input.name);
     } catch (error) {
         notify("Could not open diagram. " + (error as Error).message.slice(0, 100));
     }
@@ -470,6 +517,7 @@ window.addEventListener("keydown", e => {
         return;
     }
     if ((e.target as Element).matches("input,select")) return;
+    if (e.code === "Space" && (e.target as Element).closest("#timeline button")) return;
     if (key === "escape") { cancel(); return; }
     if (e.code === "Space" && !cmd && !e.altKey) {
         e.preventDefault();
@@ -501,4 +549,4 @@ window.addEventListener("keyup", e => {
 tool("select");
 refresh();
 fit(steps());
-new ResizeObserver(() => fit(steps())).observe(canvas);
+new ResizeObserver(() => timeline?.preview ? timeline.resize() : fit(steps())).observe(canvas);

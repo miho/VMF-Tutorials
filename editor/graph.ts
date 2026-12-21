@@ -40,7 +40,12 @@ export function zoom(factor: number, at = center()) {
     pan(at.x * (old - placement.zoom), at.y * (old - placement.zoom));
 }
 
-export function fit(steps: Step[]) {
+export function saveViewport() {
+    const saved = { ...placement };
+    return () => { Object.assign(placement, saved); pan(0, 0); };
+}
+
+export function fit(steps: Point[]) {
     const xs = steps.map(s => s.x), ys = steps.map(s => s.y);
     const left = steps.length ? Math.min(...xs) : 0, top = steps.length ? Math.min(...ys) : 0;
     const w = steps.length ? Math.max(...xs) + width - left : width;
