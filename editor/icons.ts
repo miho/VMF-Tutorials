@@ -1,4 +1,9 @@
 const paths: Record<string, string> = {
+    board: "M4 4h16v16H4zM12 4v16M7 8h2M7 12h2M15 8h2",
+    pause: "M9 5v14M15 5v14",
+    resume: "M6 4l13 8L6 20z",
+    swap: "M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4",
+    shield: "M12 3 4 6v5q0 7 8 10 8-3 8-10V6zM8.5 12l2.5 2.5 4.5-5",
     Start: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 8.5l5 3.5-5 3.5Z",
     Task: "M5 4h14q1 0 1 1v14q0 1-1 1H5q-1 0-1-1V5q0-1 1-1ZM8 12l3 3 5-6",
     Decision: "M12 2 22 12 12 22 2 12ZM9.8 9.5c.6-3 5.2-2.6 4.7.4-.2 1.5-2.5 1.4-2.5 3M12 16h.01",

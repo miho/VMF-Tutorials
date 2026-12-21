@@ -4,6 +4,8 @@
 
 **Preview** · A writer sees a heading called **Draft**. An outline editor sees a separate entry with the same label. If either editor renames it, how does the other find the right object?
 
+[Try VMF Sync in the editor](https://miho.github.io/VMF-Tutorials/sync/). Drag **Review article** from **Editor** to **Writer**. Watch `Card.assignee` update `Step.owner`, then press **Undo**. **Transformation** shows the matched objects and the [TypeScript mapping](../editor/mapping.ts). **Model JSON** compares both complete models.
+
 [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial21/vmfmodel/Document.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial21/Main.java) · [Gradle dependency](build.gradle)
 
 ## Match the objects

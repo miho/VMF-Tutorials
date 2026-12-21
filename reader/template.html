@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VMF Tutorials</title>
 <!-- VRL icon by Michael Hoffer, VRL-Studio/VRL at 493986dd, resources/images/vrl-icon-flat-128x128.png -->
@@ -119,6 +120,12 @@ dialog .snippet { margin:0 }
 dialog pre { max-height:72vh }
 dialog .bar { padding-right:90px }
 #close { position:absolute; top:8px; right:14px }
+#about-data { color:var(--soft); font-size:14px; padding:4px }
+#privacy { width:min(580px,94vw); color:var(--ink); background:var(--surface); padding:22px; font-size:15px }
+#privacy h2 { font-size:21px; margin:0 62px 16px 0 }
+#close-privacy { float:right; color:var(--link) }
+@media (max-width:470px) { .version { display:none } }
+@media (max-width:370px) { .brand img { display:none } header .brand { font-size:16px } }
 footer { margin-top:42px; border-top:1px solid var(--rule); display:flex; gap:20px; padding-top:22px; font-size:16px }
 footer a { text-decoration:none; font-weight:600 }
 footer a:last-child { margin-left:auto; text-align:right }
@@ -163,11 +170,12 @@ footer a:last-child { margin-left:auto; text-align:right }
     VMF Tutorials
   </a>
   <span class="version">v@VERSION@</span>
+  <button type="button" id="about-data">Privacy</button>
   <button type="button" id="menu" aria-expanded="false" aria-controls="contents">Lessons ☰</button>
   <a href="https://github.com/miho/VMF-Tutorials" target="_blank" rel="noopener">View on GitHub ↗</a>
 </header>
 <aside id="contents">
-  <input type="search" aria-label="Find a lesson or topic" placeholder="Find a lesson or topic">
+  <input type="search" aria-label="Find a lesson or topic" placeholder="Find a lesson or topic" autocomplete="off" spellcheck="false">
   <nav aria-label="Lessons">@NAV@</nav>
   <p id="empty" hidden>No matching lessons</p>
 </aside>
@@ -180,12 +188,15 @@ footer a:last-child { margin-left:auto; text-align:right }
   <button id="close" type="button">Close ×</button>
   <div id="source"></div>
 </dialog>
+@PRIVACY@
 @PAGES@
 <script>
 const $ = selector => document.querySelector(selector);
 const links = [...document.querySelectorAll("aside a")];
 const search = $("input");
 const dialog = $("dialog");
+$("#about-data").onclick = () => $("#privacy").showModal();
+$("#close-privacy").onclick = () => $("#privacy").close();
 const courses = [...document.querySelectorAll(".courses button")];
 const depth = $("aside details");
 // Preserve bookmarks from when these two lessons were outside the numbered courses.

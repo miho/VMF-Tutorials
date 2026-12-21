@@ -85,7 +85,7 @@ jobs:
           npm --prefix ../reader ci --ignore-scripts
           npm --prefix ../reader test
           install -Dm644 ../build/VMF-Tutorials.html ../build/pages/index.html
-      - name: Generate the diagram editor, test the offline app and publish it alongside the reader
+      - name: Generate and test both offline editors for the tutorial site
         working-directory: VMF-Tutorials/editor
         run: |
           sh ../start/gradlew vmfGenModelSources
@@ -93,6 +93,7 @@ jobs:
           npm run build
           npm test
           install -Dm644 build/index.html ../build/pages/editor/index.html
+          install -Dm644 build/sync/index.html ../build/pages/sync/index.html
       - name: Upload the reader for GitHub Pages
         if: github.repository == 'miho/VMF-Tutorials' && github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5

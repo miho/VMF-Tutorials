@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VMF Flow · Diagram editor</title>
 <style>/* styles */</style>
 </head>
-<body>
+<body spellcheck="false">
 <header>
   <div class="brand">
     <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
@@ -16,7 +19,7 @@
     </svg>
     <span>VMF Flow</span>
   </div>
-  <div class="title"><input id="title" aria-label="Diagram title" maxlength="60" size="16" spellcheck="false"><span data-icon="pencil"></span></div>
+  <div class="title"><input id="title" aria-label="Diagram title" maxlength="60" size="16" autocomplete="off"><span data-icon="pencil"></span></div>
   <button id="theme" aria-label="Switch to dark mode"></button>
   <div class="group">
     <button id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button>
@@ -79,12 +82,15 @@
     <section id="links"></section>
     <section id="health" aria-live="polite"></section>
   </aside>
+  <!-- sync -->
 </main>
 <footer>
   <span id="totals"></span>
   <span id="guide"></span>
+  <button id="about-data" data-icon="shield" title="Local editing and hosting privacy"><span>No uploads or autosave · </span>Privacy</button>
   <a href="https://github.com/miho/VMF-Tutorials/tree/master/editor" target="_blank" rel="noopener" data-icon="code">View source</a>
 </footer>
+<!-- privacy -->
 <div id="drag-layer" aria-hidden="true"><div id="ghost" class="card" hidden></div></div>
 <script>/* app */</script>
 </body>

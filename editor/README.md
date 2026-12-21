@@ -1,8 +1,18 @@
 # VMF Flow
 
-[Open the diagram editor](https://miho.github.io/VMF-Tutorials/editor/) · [Undo and redo](../start/typescript/lessons/04.md) · [Batch edits](../start/typescript/edit.md)
+[Open the diagram editor](https://miho.github.io/VMF-Tutorials/editor/) · [Open the Sync demo](https://miho.github.io/VMF-Tutorials/sync/) · [Undo and redo](../start/typescript/lessons/04.md) · [Batch edits](../start/typescript/edit.md)
 
 Delete **Review article**. The step and its three connections disappear. Press **Undo** once. The same step and its connections return in both views. Move the step, undo that move, rename the step and notice that **Redo** is disabled. Your new edit started a different branch.
+
+## Sync a diagram and a task board
+
+The [Sync demo](https://miho.github.io/VMF-Tutorials/sync/) uses two generated models. A [diagram](src/main/vmf/flow/vmfmodel/Diagram.java) owns steps and connections. A [board](src/main/vmf/planning/vmfmodel/Board.java) owns cards. The [TypeScript mapping](mapping.ts) matches `Step.id` with `Card.key`, builds the initial board with `transform` and opens a two-way session using the VMF Sync preview.
+
+1. Drag **Review article** from **Editor** to **Writer**, or use the arrows on the card. **Live mapping** shows `Card.assignee` updating `Step.owner`. **Undo** sends the original owner back to the board.
+2. Rename the step in **Properties**. Watch `Step.name` update `Card.title`. Open **Transformation** to inspect every matched pair and the running example's mapping code. **Model JSON** highlights the selected pair in both complete snapshots. Sync works directly on the objects.
+3. Click **Live sync** to pause. Rename a step on the diagram and reassign its card on the board. Click **Resume** to see both edits applied together. Repeat with two different names for the same step. The [session](sync.ts) reports a conflict and waits for your choice before applying changes.
+
+The diagram's undo history includes changes that arrive from the board. Checking off a card affects only the board and stays outside that history. Moving a step or editing a connection affects only the diagram. See the [Sync lesson](../start/typescript/sync.md) and [conflict lesson](../start/typescript/lessons/13b.md).
 
 ## Draw your own workflow
 
@@ -11,10 +21,14 @@ Delete **Review article**. The step and its three connections disappear. Press *
 - Drag a rectangle on empty canvas to select steps. Hold **Shift**, **Ctrl** or **⌘** to add another rectangle or toggle individual items on the canvas or in the outline. Drag any selected step to move the group. One undo restores a group move or deletion.
 - Drag from one round port to another. Drag between different ports on the same pair of steps to reroute the connection. For automatic routing, choose **Connect** and click two steps. Select a line to label or delete it.
 - Hold **Space** and drag to pan temporarily, or choose the hand tool. Use the wheel or zoom controls to change scale. Press **F** to fit, **V** to select, **H** to pan or **C** to connect. **Escape** cancels a drag.
-- The moon or sun in the toolbar switches between light and dark mode. The editor follows your system setting until you choose a theme.
+- The moon or sun in the toolbar switches between light and dark mode. Reloading restores your system setting.
 - Use Ctrl or ⌘ with **Z** to undo, **Shift Z** to redo and **S** to save. Save downloads a VMF JSON snapshot. Open checks the incoming document before replacing the current one. History belongs to the open document and starts empty after loading.
 
-The editor runs entirely in your browser. Save before closing the tab. For a small interactive example the importer accepts files up to 2 MB, 500 steps and 2,000 connections.
+## Privacy and files
+
+Both editors keep edits and undo history in memory. They have no autosave, uploads, analytics or browser storage. Save before closing or reloading. **Save diagram** downloads a JSON file. In **Model JSON**, **Save board** exports cards including checkmarks. **Open** accepts only diagrams and builds a fresh board in the Sync demo. The importer accepts files up to 2 MB, 500 steps and 2,000 connections.
+
+The **Privacy** notice explains browser caching and [GitHub Pages IP logging](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). You can also run either standalone HTML file offline.
 
 ## Follow one command
 
@@ -37,4 +51,4 @@ npm ci
 npm run build
 ```
 
-On Windows replace the Gradle command with `..\start\gradlew.bat vmfGenModelSources`. Open `editor/build/index.html` directly, or copy that one file to another computer. The build embeds the generated model, VMF runtime, styles and application. With Chrome installed, `npm test` exercises the offline page at desktop and mobile widths.
+On Windows replace the Gradle command with `..\start\gradlew.bat vmfGenModelSources`. Open `editor/build/index.html` for Flow or `editor/build/sync/index.html` for Sync. Each file embeds the generated models it uses, the VMF runtime, styles and application. With Chrome installed, `npm test` exercises both pages offline at desktop and mobile widths.

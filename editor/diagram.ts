@@ -29,7 +29,7 @@ export function example(spacing = 162) {
     return diagram;
 }
 
-// The document is the only persistent state. Both views listen at the same edit boundary.
+// The diagram owns the undo history. Its views refresh at the same edit boundary.
 export class Session {
     readonly history;
     private readonly unsubscribe;

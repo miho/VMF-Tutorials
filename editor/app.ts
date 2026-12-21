@@ -3,6 +3,11 @@ import { badge, boxSelection, canvas, center, clearPreview, draw, fit, height, h
          position, previewLink, previewStep, width, zoom } from "./graph.js";
 import { icon } from "./icons.js";
 import { inspect, row } from "./inspector.js";
+import { WorkSync } from "./sync.js";
+import { showBoard } from "./board.js";
+
+// The build produces a standalone Flow editor and a separate Sync lesson.
+declare const SYNC_DEMO: boolean;
 
 const el = (id: string) => document.getElementById(id)!;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -14,9 +19,7 @@ for (const node of document.querySelectorAll<HTMLElement>("[data-icon]"))
 
 const theme = button("theme");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const themeKey = "vmf-flow-theme";
 let preference: string | null = null;
-try { preference = localStorage.getItem(themeKey); } catch { /* Storage can be disabled for local files. */ }
 function applyTheme() {
     const dark = preference ? preference === "dark" : systemDark.matches;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -27,12 +30,16 @@ function applyTheme() {
 theme.onclick = () => {
     preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme();
-    try { localStorage.setItem(themeKey, preference); } catch { /* Keep this tab's choice. */ }
 };
 systemDark.onchange = applyTheme;
 applyTheme();
 
-let session = new Session(example(innerWidth < 570 ? 285 : 162), refresh);
+const privacy = el("privacy") as HTMLDialogElement;
+button("about-data").onclick = () => privacy.showModal();
+button("close-privacy").onclick = () => privacy.close();
+
+let session = new Session(example(!SYNC_DEMO && innerWidth < 570 ? 285 : 162), diagramEdited);
+let work = SYNC_DEMO ? new WorkSync(session) : null;
 let selection = new Set<Item>([session.document.steps.at(1)]);
 let source: { step: Step, port: Port | null } | null = null;
 let mode = "select";
@@ -71,7 +78,7 @@ function showTool() {
         current === "pan" ? "Drag to pan. Press V to select." :
         source ? "Choose a destination. Esc cancels." :
         current === "connect" ? "Choose a source and a destination. Esc cancels." :
-        "Drag a port to connect · Drag a box to select · Shift or Ctrl/⌘ to add · Hold Space to pan";
+        "Drag a port to connect · Drag a box to select · Hold Space to pan";
 }
 
 function select(item: Item | null, open = false) {
@@ -99,6 +106,12 @@ function showSelection(items: Step[], arrows: Arrow[], selected: ReadonlySet<Ite
         (selected.size > 1 ? `  ·  ${selected.size} selected` : "");
 }
 
+function diagramEdited() {
+    if (work?.applying) return;
+    work?.diagramEdited();
+    refresh();
+}
+
 function refresh() {
     const model = session.document, items = steps(), arrows = edges();
     const present = new Set<Item>([...items, ...arrows]);
@@ -107,7 +120,6 @@ function refresh() {
     if (source && !items.includes(source.step)) tool("select");
     title.value = model.title ?? "";
     title.size = Math.min(28, Math.max(6, Math.ceil(title.value.length * .8)));
-    document.title = (model.title || "Untitled") + " · VMF Flow";
     button("delete").disabled = !selection.size;
     controls();
     el("count").textContent = String(items.length);
@@ -142,6 +154,10 @@ function refresh() {
     }
     draw(items, arrows, invalid);
     showSelection(items, arrows, selection);
+    if (SYNC_DEMO && work) showBoard(work, selection, refresh, key => {
+        const step = items.find(s => s.id === key);
+        if (step) selection = new Set([step]);
+    });
 }
 
 function rename(item: Step) {
@@ -403,12 +419,17 @@ button("save").onclick = () => {
     notify("Diagram saved as JSON.");
 };
 function replaceDocument(model: Diagram) {
-    if (session.save() !== saved && !confirm("Replace this diagram and discard unsaved changes?")) return false;
-    const next = new Session(model, refresh);
+    const changed = session.save() !== saved || work?.completed.size || work?.paused;
+    if (changed && !confirm(work ? "Replace the diagram and rebuild the board? Unsaved edits and checkmarks will be lost."
+                                 : "Replace this diagram and discard unsaved changes?")) return false;
+    const next = new Session(model, diagramEdited);
+    const nextWork = SYNC_DEMO ? new WorkSync(next) : null;
     const json = next.save();
     cancel();
+    work?.close();
     session.close();
     session = next;
+    work = nextWork;
     saved = json;
     select(steps()[0] ?? null);
     fit(steps());
@@ -437,6 +458,7 @@ file.onchange = async () => {
 };
 
 window.addEventListener("keydown", e => {
+    if (document.querySelector("dialog[open]")) return;
     const cmd = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
     if (key === "escape" && drag) { cancel(); return; }

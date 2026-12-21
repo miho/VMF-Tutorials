@@ -150,6 +150,7 @@ def build():
         view = snippet(path.name, path.read_text(encoding="utf-8"), lexer)
         parts.append(f'<template id="{key}">{view}</template>')
     template = (ROOT / "reader/template.html").read_text(encoding="utf-8")
+    template = template.replace("@PRIVACY@", (ROOT / "config/privacy.html").read_text(encoding="utf-8"))
     icon = base64.b64encode((ROOT / "resources/img/vrl-icon.png").read_bytes()).decode()
     page = template.replace("@VERSION@", VERSION).replace("@NAV@", "\n".join(nav())).replace("@ICON@", icon)
     output = ROOT / "build/VMF-Tutorials.html"

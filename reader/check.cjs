@@ -46,6 +46,11 @@ async function check(browser) {
             await page.locator(`main[data-page="${key}"] h1`).waitFor({state: "attached"});
             await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
             const lesson = await page.locator('aside a[aria-current="page"]').getAttribute("data-lesson");
+            if (key === "home" || lesson === "13" || lesson === "13b") {
+                const demo = page.locator('article a[href="https://miho.github.io/VMF-Tutorials/sync/"]');
+                assert.ok(await demo.isVisible(), key);
+                assert.equal(await demo.getAttribute("target"), "_blank");
+            }
             if (lesson === "04b") {
                 const output = await page.locator("article").innerText();
                 assert.deepEqual(output.match(/^Refresh: .+$/gm), [
@@ -71,6 +76,9 @@ async function check(browser) {
         }
     }
 
+    await page.locator("#about-data").click();
+    assert.match(await page.locator("#privacy").innerText(), /GitHub Pages/);
+    await page.locator("#close-privacy").click();
     await page.locator("header .brand").click();
     await page.locator('main[data-page="home"]').waitFor();
     await page.locator('.paths a[href="#04b"]').click();

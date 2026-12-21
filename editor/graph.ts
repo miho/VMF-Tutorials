@@ -46,7 +46,8 @@ export function fit(steps: Step[]) {
     const w = steps.length ? Math.max(...xs) + width - left : width;
     const h = steps.length ? Math.max(...ys) + height - top : height;
     const { clientWidth: cw, clientHeight: ch } = canvas;
-    const z = placement.zoom = Math.max(.05, Math.min(1.16, (cw - (cw < 550 ? 32 : 74)) / w, (ch - 150) / h));
+    const controls = ch < 360 && innerWidth <= 650 ? 112 : 150;
+    const z = placement.zoom = Math.max(.05, Math.min(1.16, (cw - (cw < 550 ? 32 : 74)) / w, (ch - controls) / h));
     placement.x = (cw - w * z) / 2 - left * z;
     placement.y = (ch - h * z) / 2 - top * z;
     pan(0, 0);
@@ -63,7 +64,9 @@ function card(node: HTMLElement, kind: string, title: string, owner?: string | n
     node.innerHTML = badge(kind) + '<div class="copy"><strong></strong><small></small></div>' +
         ports.map(p => `<i class="port ${p}" data-port="${p}" title="Drag or click to connect"></i>`).join("");
     node.querySelector("strong")!.textContent = title;
-    node.querySelector("small")!.textContent = [kind, owner].filter(Boolean).join(" · ");
+    const detail = node.querySelector("small")!;
+    detail.textContent = [kind, owner].filter(Boolean).join(" · ");
+    detail.dataset.owner = owner || "Unassigned";
 }
 
 // The palette preview follows the pointer across the sidebar and the canvas.

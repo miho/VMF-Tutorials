@@ -1,0 +1,56 @@
+<div id="planning">
+  <div class="sync-header">
+    <div class="sync-title">
+      <h1>Task board</h1>
+      <button id="pause" title="Pause automatic sync"></button>
+    </div>
+    <p class="explain">Drag a card to another owner or edit its title.</p>
+  </div>
+  <div id="board-view">
+    <div id="lanes"></div>
+    <p class="explain lower">Checkmarks stay on the board. Positions and connections stay in the diagram.</p>
+  </div>
+  <div id="feedback" aria-live="polite">
+    <div class="activity"><span id="direction"></span><span id="writes"></span></div>
+    <p id="message"></p>
+    <div id="conflict" hidden>
+      <button id="keep-diagram">Keep diagram</button>
+      <button id="keep-board">Keep board</button>
+    </div>
+  </div>
+</div>
+<div id="mapping">
+  <div class="map-bar">
+    <strong>Live mapping</strong>
+    <span id="pair-count"></span>
+    <button id="view-mapping" data-icon="swap">Transformation</button>
+    <button id="tab-json" data-icon="code">Model JSON</button>
+  </div>
+  <div id="live-fields" aria-live="polite"></div>
+</div>
+<dialog id="comparison" aria-labelledby="comparison-title">
+  <button type="button" id="close-comparison" autofocus>Close ×</button>
+  <h2 id="comparison-title">Diagram and task board</h2>
+  <div class="tabs">
+    <button id="pairs-tab" data-icon="swap">Matched pairs</button>
+    <button id="rules-tab" data-icon="code">Mapping code</button>
+    <button id="json-tab" data-icon="board">Model JSON</button>
+  </div>
+  <div id="pairs-panel">
+    <p>VMF matches each <code>Step.id</code> to a <code>Card.key</code>. Choose a row to inspect that pair in the editor.</p>
+    <div id="pairs"></div>
+    <p class="explain">Adding or deleting a step creates or removes its card. The diagram keeps its layout and connections. The board keeps its checkmarks.</p>
+  </div>
+  <div id="rules-panel" hidden>
+    <p>This TypeScript function builds the board from the diagram once. Then <code>session.flush()</code> sends pending edits in either direction. A conflict stops the transfer until you resolve it.</p>
+    <pre id="mapping-code"><code><!-- rules --></code></pre>
+    <p><a href="https://miho.github.io/VMF-Tutorials/#ts-13" target="_blank" rel="noopener noreferrer">Read the Sync lesson ↗</a></p>
+  </div>
+  <div id="json-panel" hidden>
+    <p>Sync updates the model objects directly. These complete JSON snapshots highlight the selected step and its matching card.</p>
+    <div class="snapshots">
+      <div><h3>Diagram <button id="download-diagram" data-icon="save">Save diagram</button></h3><pre id="step-json" tabindex="0"></pre></div>
+      <div><h3>Task board <button id="download-board" data-icon="save">Save board</button></h3><pre id="card-json" tabindex="0"></pre></div>
+    </div>
+  </div>
+</dialog>

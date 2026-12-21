@@ -56,10 +56,15 @@ async function check(browser) {
     const closeTo = (actual, expected) => assert.ok(actual.every((n,i) => Math.abs(n-expected[i]) < 1));
 
     await click("#theme");
-    await page.reload();
     assert.equal(await $("html").getAttribute("data-theme"), "dark");
-    await click("#theme");
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    await page.reload();
     assert.equal(await $("html").getAttribute("data-theme"), "light");
+    await click("#about-data");
+    assert.match(await $("#privacy").innerText(), /No autosave/);
+    await page.keyboard.press("Delete");
+    await counts(5, 5);
+    await click("#close-privacy");
     await $(review).click({ modifiers: ["Control"] });
     await selected();
     await $(draft).click({ modifiers: ["Shift"] });
@@ -232,6 +237,7 @@ async function check(browser) {
     await click("#new");
     await counts(0,0);
     await field("#title", "My diagram");
+    assert.ok(!(await page.title()).includes("My diagram"));
     await click("#palette button:first-child");
     await counts(1,0);
     await click("#undo");

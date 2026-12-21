@@ -7,6 +7,8 @@ VMF turns annotated Java interfaces into native model APIs for Java, C#, TypeScr
 
 [**Try the diagram editor**](https://miho.github.io/VMF-Tutorials/editor/) in your browser. Move a step, edit its properties or delete it and undo. The canvas and outline share one generated model. [See how it works](https://github.com/miho/VMF-Tutorials/tree/master/editor).
 
+[**See VMF Sync in action**](https://miho.github.io/VMF-Tutorials/sync/). Drag **Review article** to **Writer** on the task board. Watch the diagram change, then undo. Open **Transformation** to see how VMF connects the two models.
+
 - [**Run your first project**](#choose-a-language)
   Save a [two-track playlist](start/README.md), reopen it and check that the player still selects the same track.
 - [**Explore by topic**](#topics)
@@ -146,7 +148,7 @@ Open the HTML file in a browser. Rebuild after editing the lessons. To run the o
 
 ## VMF versions
 
-The diagram editor, the playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md), [Batch edits](VMF-Tutorial-04b/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.7.0-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
+The diagram and Sync editors, the playlist project (`start`), [Undo and redo](VMF-Tutorial-04/README.md), [Batch edits](VMF-Tutorial-04b/README.md) and [Journals](VMF-Tutorial-17/README.md) use the new session APIs in **0.7.0-SNAPSHOT**. The other numbered projects still use [VMF 0.6.0](https://github.com/miho/VMF/releases/tag/v0.6.0). Both versions are in [common.properties](config/common.properties).
 
 From the root of VMF-Tutorials run this once with Python 3 (or use `python3`).
 

@@ -45,6 +45,7 @@ export function inspect(selection: ReadonlySet<Item>, edges: Arrow[], edit: (act
         const label = document.createElement("label");
         label.textContent = caption;
         const control = key === "kind" ? document.createElement("select") : document.createElement("input");
+        control.autocomplete = "off";
         control.id = "field-" + key;
         if (control instanceof HTMLSelectElement) {
             for (const kind of kinds) control.add(new Option(kind));

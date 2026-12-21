@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node bundle.mjs",
-    "test": "node check.cjs"
+    "test": "node check.cjs && node sync-check.cjs"
   },
   "dependencies": {
-    "@mihosoft/vmf-runtime": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-runtime-0.7.0-SNAPSHOT.tgz"
+    "@mihosoft/vmf-runtime": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-runtime-0.7.0-SNAPSHOT.tgz",
+    "@mihosoft/vmf-sync": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-sync-0.7.0-SNAPSHOT.tgz"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
