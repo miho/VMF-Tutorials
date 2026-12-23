@@ -24,6 +24,7 @@ public class Failure {
             } catch (IllegalStateException ex) {
                 if (ex != failure) throw ex;
                 System.out.printf("%s (children: %d)%n", root.getName(), root.getChildren().size());
+                System.out.println("Appendix found: " + root.findChildrenByName("Appendix").isPresent());
             }
             history.undo();
             System.out.printf("After undo: %s (children: %d)%n", root.getName(), root.getChildren().size());
@@ -33,6 +34,7 @@ public class Failure {
             } catch (IllegalStateException ex) {
                 if (ex != failure) throw ex;
                 System.out.printf("After rollback: %s (children: %d)%n", root.getName(), root.getChildren().size());
+                System.out.println("Appendix found: " + root.findChildrenByName("Appendix").isPresent());
                 System.out.printf("Pages: %d, tags: %d, still featured: %b%n",
                         root.getPages().size(), root.getTags().size(), appendix.getFeaturedIn() != null);
                 System.out.println("Can redo: " + history.canRedo());

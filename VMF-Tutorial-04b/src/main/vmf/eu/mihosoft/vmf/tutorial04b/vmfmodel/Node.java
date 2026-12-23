@@ -3,6 +3,7 @@ package eu.mihosoft.vmf.tutorial04b.vmfmodel;
 import eu.mihosoft.vcollections.VMap;
 import eu.mihosoft.vmf.core.Container;
 import eu.mihosoft.vmf.core.Contains;
+import eu.mihosoft.vmf.core.Keyed;
 import eu.mihosoft.vmf.core.Refers;
 
 import java.util.Set;
@@ -12,6 +13,7 @@ interface Node {
     String getName();
 
     @Contains(opposite = "parent")
+    @Keyed(by = "name")
     Node[] getChildren();
 
     @Container(opposite = "children")

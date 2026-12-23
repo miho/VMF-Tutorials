@@ -27,6 +27,7 @@ static partial class Lessons
         catch (InvalidOperationException ex) when (ex == failure)
         {
             Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
+            Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
         }
         history.Undo();
         Console.WriteLine($"After undo: {root.Name} (children: {root.Children.Count})");
@@ -38,6 +39,7 @@ static partial class Lessons
         catch (InvalidOperationException ex) when (ex == failure)
         {
             Console.WriteLine($"After rollback: {root.Name} (children: {root.Children.Count})");
+            Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
             Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
             Console.WriteLine($"Can redo: {history.CanRedo}");
         }

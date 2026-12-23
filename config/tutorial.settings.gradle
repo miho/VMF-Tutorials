@@ -22,7 +22,10 @@ def tutorialRepositories = {
         }
         maven {
             url = dist.toURI()
-            content { includeGroup 'eu.mihosoft.vmf' }
+            content {
+                includeGroup 'eu.mihosoft.vmf'
+                includeModule 'eu.mihosoft.vcollections', 'vcollections'
+            }
         }
     }
     mavenCentral()

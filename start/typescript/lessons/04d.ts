@@ -22,6 +22,7 @@ try {
     } catch (error) {
         if (error !== failure) throw error;
         console.log(`${root.name} (children: ${root.children.count})`);
+        console.log("Appendix found:", root.findChildrenByName("Appendix") !== null);
     }
     history.undo();
     console.log(`After undo: ${root.name} (children: ${root.children.count})`);
@@ -31,6 +32,7 @@ try {
     } catch (error) {
         if (error !== failure) throw error;
         console.log(`After rollback: ${root.name} (children: ${root.children.count})`);
+        console.log("Appendix found:", root.findChildrenByName("Appendix") !== null);
         console.log(`Pages: ${root.pages.count}, tags: ${root.tags.count}, still featured: ${appendix.featuredIn !== null}`);
         console.log("Can redo:", history.canRedo);
     }

@@ -30,6 +30,7 @@ try:
             if error is not failure:
                 raise
             print(f"{root.name} (children: {len(root.children)})")
+            print("Appendix found:", root.find_children_by_name("Appendix") is not None)
         history.undo()
         print(f"After undo: {root.name} (children: {len(root.children)})")
 
@@ -40,6 +41,7 @@ try:
             if error is not failure:
                 raise
             print(f"After rollback: {root.name} (children: {len(root.children)})")
+            print("Appendix found:", root.find_children_by_name("Appendix") is not None)
             print(f"Pages: {len(root.pages)}, tags: {len(root.tags)}, still featured: {appendix.featured_in is not None}")
             print("Can redo:", history.can_redo)
 finally:

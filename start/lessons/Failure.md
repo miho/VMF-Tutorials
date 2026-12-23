@@ -29,6 +29,7 @@ try
 catch (InvalidOperationException ex) when (ex == failure)
 {
     Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
+    Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
 }
 history.Undo();
 Console.WriteLine($"After undo: {root.Name} (children: {root.Children.Count})");
@@ -40,6 +41,7 @@ try
 catch (InvalidOperationException ex) when (ex == failure)
 {
     Console.WriteLine($"After rollback: {root.Name} (children: {root.Children.Count})");
+    Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
     Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
     Console.WriteLine($"Can redo: {history.CanRedo}");
 }
@@ -54,9 +56,11 @@ dotnet run --project lessons -- 04d
 ```text
 Failed: True
 Published (children: 1)
+Appendix found: True
 Failed: False
 After undo: Draft (children: 0)
 After rollback: Draft (children: 0)
+Appendix found: False
 Pages: 0, tags: 0, still featured: False
 Can redo: True
 ```
@@ -66,6 +70,8 @@ Can redo: True
 Run the same action with `root.AtomicEdit(Publish)`. Inside the body, `root.Featured = appendix` also sets `appendix.FeaturedIn`. When the exception escapes, VMF removes the page entry and tag, clears both ends of the featured link and restores the original tree. Listeners see none of those temporary changes. The failed attempt contributes no batch, undo step or journal operation. Redo still works.
 
 Both calls group a successful publish into one undo step with history open. Use the atomic form when a later check can reject the whole action. It already groups the changes. Keep the body synchronous. A listener error after commit leaves the changes in place.
+
+**Where did the appendix go?** The children carry `@Keyed(by = "name")`, so VMF generates `root.FindChildrenByName("Appendix")`. The lookup finds the child after the ordinary edit fails. After atomic rollback the lookup is empty. Renaming a child updates the lookup immediately. Both edit forms check each write and reject missing or duplicate names among siblings.
 
 **Why add the appendix first?** Both ends of a two-way reference must belong to the same atomic root when you connect them. That includes anyone who would lose an existing link. A link to another document is rejected before either end changes.
 
