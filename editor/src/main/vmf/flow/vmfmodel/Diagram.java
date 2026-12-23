@@ -3,9 +3,11 @@ package flow.vmfmodel;
 import eu.mihosoft.vmf.core.Annotation;
 import eu.mihosoft.vmf.core.Contains;
 import eu.mihosoft.vmf.core.Id;
+import eu.mihosoft.vmf.core.PortableJournal;
 import eu.mihosoft.vmf.core.Length;
 import eu.mihosoft.vmf.core.Pattern;
 
+@PortableJournal
 interface Diagram {
     @Id String getId();
     @Length(min = 1, max = 60) String getTitle();

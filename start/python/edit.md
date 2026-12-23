@@ -61,7 +61,7 @@ Refresh: Published (children: 1)
 
 The local listener sees only writes to the root. The batch also includes the appendix's `parent` change on Publish and Redo. By the time Python delivers the Undo notifications, the appendix has left the tree. Each action still refreshes the tree once.
 
-For rollback on failure use `atomic_edit(root)` inside the edit.
+An ordinary edit keeps applied writes if the body throws. A later undo is visible to listeners. [Try a failing publish and compare undo with rollback](lessons/04d.md).
 
 > **Try it**
 >

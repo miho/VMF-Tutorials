@@ -67,6 +67,8 @@ Refresh: Published (children: 1)
 
 The batch can also include changes to contained nodes. During Undo, Java reports the appendix's `parent` change to the document as it detaches. The local listener sees only `children` and `name`. Each action still refreshes the tree once.
 
+An ordinary edit keeps applied writes if the body throws. A later undo is visible to listeners. [Try a failing publish and compare undo with rollback](../start/java/lessons/04d.md).
+
 > **Try it**
 >
 > Remove the history and its Undo and Redo calls. Keep the edit and both listeners. How many times does Publish refresh the tree?

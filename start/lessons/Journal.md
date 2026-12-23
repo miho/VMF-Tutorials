@@ -6,6 +6,8 @@
 
 [Try the Replay editor](https://miho.github.io/VMF-Tutorials/replay/). Move **Review article** and press **Undo**. The recording gains two frames. Drag the timeline back one frame to see the move, then open **Journal** to inspect both coordinate changes. **Back to live** returns to the original diagram.
 
+The shared [model declaration](../src/main/vmf/radio/vmfmodel/Playlist.java) marks `Track` with `@PortableJournal`. VMF checks the shape of the recording root during generation on all four targets. Try moving the annotation to `Playlist`. Its tracks have string IDs, but the playlist itself needs one too. Restore the annotation on `Track` before running the example. The recorder still checks the actual ID values and references at runtime.
+
 ```csharp
 var original = new Track { Id = "t2", Title = "Dusk" };
 var working = ModelSnapshot.Reflection.DeepCopy(original);

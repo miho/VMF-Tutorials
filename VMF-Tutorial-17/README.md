@@ -10,6 +10,12 @@ To keep a document and its outline in sync, [connect the two models](../VMF-Tuto
 
 [Live undo](../VMF-Tutorial-04/README.md) operates on the working model. A portable journal stores the edits separately and replays them against a freshly loaded checkpoint. This example edits a document's title and tags. [Model definition](src/main/vmf/eu/mihosoft/vmf/tutorial17/vmfmodel/Document.java) · [Java example](src/main/java/eu/mihosoft/vmf/tutorial17/Main.java)
 
+## Check the model before recording
+
+Mark the root with `@PortableJournal` from `eu.mihosoft.vmf.core`. The generator checks the same declaration for Java, C#, TypeScript and Python. Remove `@Id` from `Document` and generation tells you which type needs a string ID. Ordered tags work. A map of tags would require the extended journal.
+
+Only opt in for roots you plan to exchange with the default binding. VMF still checks actual ID values, references and replay when you record. The annotation does not publish frames.
+
 ## Record transitions from a checkpoint
 
 In the model, mark `String getId()` with `@Id` and the `Document` interface with `@WireName("document")`. VMF can now identify `"doc-1"` after a reload and build the binding from the generated model.
