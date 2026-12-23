@@ -105,6 +105,15 @@ async function check(browser) {
     const recording = await download("#export");
     await click("#close-journal");
     assert.equal(recording.frames.length, 14);
+    for (const [i, { journal }] of recording.frames.entries()) {
+        assert.deepEqual(journal.base, { checkpoint: recording.checkpointId, sequence: i });
+        assert.equal(journal.transactions.length, 1);
+        assert.equal(journal.transactions[0].sequence, i + 1);
+    }
+    for (const i of [8, 10]) {
+        const restored = recording.frames[i].journal.transactions[0].operations.flatMap(op => op.created);
+        assert.equal(restored.length, 4, "Undo carries the deleted step and all three links");
+    }
     const final = await download("#save");
     await page.reload();
     await open(recording);

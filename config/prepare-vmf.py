@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = next(line.split("=", 1)[1] for line in
                (ROOT / "config/common.properties").read_text().splitlines()
                if line.startswith("vmf.sessions.version="))
-REVISION = "62fedcf3"
-SHA256 = "b691079430d80c6b40c7fb55e725fb1c8d4618a4f4ec13dcefc1efbd961f48cd"
+REVISION = "b35a254d"
+SHA256 = "f4cc5d62e8a6267d98a2650e5eda4d189963172837effb93a26c3d9b3e68feed"
 BUNDLE = f"vmf-{VERSION}-{REVISION}.zip"
 URL = f"https://github.com/miho/VMF/releases/download/v{VERSION}.{REVISION}/{BUNDLE}"
 
