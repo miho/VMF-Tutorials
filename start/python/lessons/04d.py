@@ -15,6 +15,9 @@ failure = RuntimeError("Missing approval")
 def publish():
     root.name = "Published"
     root.children.add(appendix)
+    root.pages.put("Appendix", 12)
+    root.tags.add("public")
+    root.featured = appendix
     raise failure
 
 
@@ -37,6 +40,7 @@ try:
             if error is not failure:
                 raise
             print(f"After rollback: {root.name} (children: {len(root.children)})")
+            print(f"Pages: {len(root.pages)}, tags: {len(root.tags)}, still featured: {appendix.featured_in is not None}")
             print("Can redo:", history.can_redo)
 finally:
     done()

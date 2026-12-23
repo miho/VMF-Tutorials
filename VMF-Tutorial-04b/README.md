@@ -67,7 +67,7 @@ Refresh: Published (children: 1)
 
 The batch can also include changes to contained nodes. During Undo, Java reports the appendix's `parent` change to the document as it detaches. The local listener sees only `children` and `name`. Each action still refreshes the tree once.
 
-An ordinary edit keeps applied writes if the body throws. A later undo is visible to listeners. Use `vmf` on this tree to roll back a failed action before any notification. [Try a failing publish and compare undo with rollback](../start/java/lessons/04d.md).
+An ordinary edit keeps applied writes if the body throws. A later undo is visible to listeners. Use `root.vmf().atomicEdit(publish)` when an approval check can reject the action. That restores the tree, page numbers, tags and both ends of the featured section link before any notification. [Try a failing publish and compare undo with rollback](../start/java/lessons/04d.md).
 
 > **Try it**
 >

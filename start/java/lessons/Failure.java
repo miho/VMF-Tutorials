@@ -11,6 +11,9 @@ public class Failure {
         Runnable publish = () -> {
             root.setName("Published");
             root.getChildren().add(appendix);
+            root.getPages().put("Appendix", 12);
+            root.getTags().add("public");
+            root.setFeatured(appendix);
             throw failure;
         };
         var done = root.vmf().changes().afterEdit(batch ->
@@ -30,6 +33,8 @@ public class Failure {
             } catch (IllegalStateException ex) {
                 if (ex != failure) throw ex;
                 System.out.printf("After rollback: %s (children: %d)%n", root.getName(), root.getChildren().size());
+                System.out.printf("Pages: %d, tags: %d, still featured: %b%n",
+                        root.getPages().size(), root.getTags().size(), appendix.getFeaturedIn() != null);
                 System.out.println("Can redo: " + history.canRedo());
             }
         } finally {

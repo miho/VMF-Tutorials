@@ -10,6 +10,9 @@ const failure = new Error("Missing approval");
 function publish() {
     root.name = "Published";
     root.children.add(appendix);
+    root.pages.put("Appendix", 12);
+    root.tags.add("public");
+    root.featured = appendix;
     throw failure;
 }
 
@@ -28,6 +31,7 @@ try {
     } catch (error) {
         if (error !== failure) throw error;
         console.log(`After rollback: ${root.name} (children: ${root.children.count})`);
+        console.log(`Pages: ${root.pages.count}, tags: ${root.tags.count}, still featured: ${appendix.featuredIn !== null}`);
         console.log("Can redo:", history.canRedo);
     }
 } finally {

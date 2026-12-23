@@ -3,5 +3,9 @@ model eu.mihosoft.vmf.tutorial04b
 
 field.Node 1 children list/msg:Node
 field.Node 2 name single/string
+field.Node 3 featured single/ref:Node
+field.Node 4 featuredIn single/ref:Node
+field.Node 5 pages map/string/int32
+field.Node 6 tags set/string
 
 type 1 Node direct

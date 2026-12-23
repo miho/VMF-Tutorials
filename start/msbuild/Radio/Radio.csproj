@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <VmfModelProject>../..</VmfModelProject>
     <VmfGeneratorVersion>0.7.0-SNAPSHOT</VmfGeneratorVersion>
-    <VmfGeneratorRevision>7aecfd53</VmfGeneratorRevision>
+    <VmfGeneratorRevision>e198133b</VmfGeneratorRevision>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mihosoft.Vmf.Generation" Version="[$(VmfGeneratorVersion)]" PrivateAssets="all" />
