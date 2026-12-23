@@ -118,7 +118,7 @@ PLAYER_OUTPUT = {
     "lessons.Equality": "Same object: false\nSame content: true",
     "lessons.Reflect": "Dusk",
     "lessons.Json": '{"title":"Dusk"}\nDusk',
-    "lessons.Journal": "Dusk -> Afterglow",
+    "lessons.Journal": "Dusk -> Afterglow at 3",
     "Protobuf": "Protobuf: Dusk",
 }
 

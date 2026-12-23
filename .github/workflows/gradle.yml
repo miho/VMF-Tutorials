@@ -92,6 +92,9 @@ jobs:
           npm ci
           npm run build
           npm test
+          node exchange-check.cjs
+          python ../replay/package.py
+          install -Dm644 ../build/VMF-Replay.zip ../build/pages/replay/VMF-Replay.zip
           install -Dm644 build/index.html ../build/pages/editor/index.html
           install -Dm644 build/sync/index.html ../build/pages/sync/index.html
           install -Dm644 build/replay/index.html ../build/pages/replay/index.html

@@ -11,6 +11,8 @@ VMF turns annotated Java interfaces into native model APIs for Java, C#, TypeScr
 
 [**Record and replay a diagram**](https://miho.github.io/VMF-Tutorials/replay/). Move **Review article** and undo. Press **Play** to watch the diagram take shape, including your move and its undo. **Journal** shows the recorded changes.
 
+[**Download the Replay project**](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) · [Source and instructions](https://github.com/miho/VMF-Tutorials/tree/master/replay). Continue a browser recording in Java, C#, TypeScript or Python, then open the result in the editor. The Python example runs offline from the ZIP.
+
 - [**Run your first project**](#choose-a-language)
   Save a [two-track playlist](start/README.md), reopen it and check that the player still selects the same track.
 - [**Explore by topic**](#topics)
@@ -158,9 +160,9 @@ From the root of VMF-Tutorials run this once with Python 3 (or use `python3`).
 python config/prepare-vmf.py
 ```
 
-The [setup script](config/prepare-vmf.py) downloads the [snapshot bundle](https://github.com/miho/VMF/releases/tag/v0.7.0-SNAPSHOT.ae7bf551), verifies its SHA-256 digest and unpacks it into `.vmf/`. It contains the Java generator, Gradle plugin, libraries, NuGet packages, npm tarballs and Python wheels. You need only this checkout, JDK 21 and the tools for your language. The cached archive also works offline.
+The [setup script](config/prepare-vmf.py) downloads the [snapshot bundle](https://github.com/miho/VMF/releases/tag/v0.7.0-SNAPSHOT.62fedcf3), verifies its SHA-256 digest and unpacks it into `.vmf/`. It contains the Java generator, Gradle plugin, libraries, NuGet packages, npm tarballs and Python wheels. You need only this checkout, JDK 21 and the tools for your language. The cached archive also works offline.
 
-Now follow the [guide for your language](start/README.md#choose-a-guide). When the snapshot changes, run the script again, regenerate the models and reinstall your language packages.
+Now follow the [guide for your language](start/README.md#choose-a-guide). When the snapshot changes, run the script again. From `start`, run `sh gradlew clean installDist` (Windows `.\gradlew.bat clean installDist`). Reinstall packages with `npm ci` or `python -m pip install --force-reinstall -r python/requirements.txt` in your Python environment. The snapshot version can stay the same while the package contents change.
 
 - Jackson 2 snapshots and [Draft-07 schemas](VMF-Tutorial-18/README.md#validate-a-json-import-and-generate-a-schema) are stable in Java. [Protobuf v1 snapshots](start/lessons/Protobuf.md) work across all four targets.
 - [Typed properties](start/lessons/Properties.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion](VMF-Tutorial-04b/README.md) and [Sync](#sync) are previews.

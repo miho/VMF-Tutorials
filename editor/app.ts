@@ -1,3 +1,4 @@
+import type { EditBatch } from "@mihosoft/vmf-runtime";
 import { type Arrow, Diagram, example, type Item, kinds, link, type Point, type Port, read, Session, Step, step } from "./diagram.js";
 import { badge, boxSelection, canvas, center, clearPreview, draw, fit, height, highlight, layout, name, pan,
          position, previewLink, previewStep, width, zoom } from "./graph.js";
@@ -129,10 +130,10 @@ function showSelection(items: Step[], arrows: Arrow[], selected: ReadonlySet<Ite
         (selected.size > 1 ? `  ·  ${selected.size} selected` : "");
 }
 
-function diagramEdited() {
+function diagramEdited(batch: EditBatch) {
     if (work?.applying) return;
     work?.diagramEdited();
-    timeline?.capture(command);
+    timeline?.capture(command, batch);
     refresh();
 }
 

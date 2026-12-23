@@ -1,3 +1,4 @@
+import type { EditBatch } from "@mihosoft/vmf-runtime";
 import type { Diagram } from "./diagram.js";
 import { ModelSnapshot } from "./build/generated-src/vmf-main-typescript/flow/model.g.js";
 import { Recording } from "./recording.js";
@@ -58,8 +59,8 @@ export class Timeline {
     get unsaved() { return this.savedFrames !== this.length; }
     get focus() { return this.preview && this.recording.focus(this.preview.model, this.position); }
 
-    capture(command: string) {
-        this.recording.capture(command, this.live);
+    capture(command: string, batch: EditBatch) {
+        this.recording.capture(command, this.live, batch.changes);
         this.update();
     }
 

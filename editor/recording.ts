@@ -1,4 +1,4 @@
-import { ChangeRecorder, deepCopy, Journal, type ModelChange } from "@mihosoft/vmf-runtime";
+import { JournalRecorder, Journal, type ModelChange } from "@mihosoft/vmf-runtime";
 import { Arrow, Diagram, example, type Point, read, Step, validateDiagram } from "./diagram.js";
 import { ModelSnapshot } from "./build/generated-src/vmf-main-typescript/flow/model.g.js";
 
@@ -8,32 +8,6 @@ function idOf(item: object) {
     if (item instanceof Step) return "step/" + item.id;
     if (item instanceof Arrow) return "arrow/" + JSON.stringify([item.from!.id, item.to!.id]);
     return "diagram";
-}
-
-function copyArrow(arrow: Arrow, diagram: Diagram) {
-    const find = (item: Step | null) => [...diagram.steps].find(s => s.id === item?.id)!;
-    return Object.assign(new Arrow(), {
-        from: find(arrow.from), to: find(arrow.to), label: arrow.label,
-        fromPort: arrow.fromPort, toPort: arrow.toPort
-    });
-}
-
-// A TypeScript journal edits a private working copy. Translate only the three
-// mutations the diagram editor makes. References always point into that copy.
-function apply(working: Diagram, change: ModelChange) {
-    const { source, property, kind, indices, values } = change;
-    if (kind === "set") {
-        const owner = source instanceof Diagram ? working :
-            [...working.steps, ...working.arrows].find(item => idOf(item) === idOf(source))!;
-        Reflect.set(owner, property, change.newValue);
-    } else if (kind === "remove") {
-        const list = property === "steps" ? working.steps : working.arrows;
-        list.removeAt(indices![0]);
-    } else if (kind === "add") {
-        const item = values![0];
-        if (item instanceof Step) working.steps.insert(indices![0], deepCopy(item, ModelSnapshot.registry));
-        else working.arrows.insert(indices![0], copyArrow(item as Arrow, working));
-    } else throw new Error("Unsupported diagram edit.");
 }
 
 function describe(changes: readonly ModelChange[], undo: boolean) {
@@ -65,18 +39,17 @@ export class Recording {
     readonly frames: Frame[] = [];
     readonly bounds: Point[] = [];
     readonly checkpoint;
-    private latest: Diagram;
-    private recorder?: ChangeRecorder;
+    private recorder?: JournalRecorder<Diagram>;
 
     constructor(base: Diagram, checkpointId: string = crypto.randomUUID()) {
         this.journal = new Journal<Diagram>(ModelSnapshot.registry, "flow", 1, checkpointId, { idOf });
-        this.checkpoint = this.latest = this.journal.copyCheckpoint(base, 0);
-        this.extendBounds();
+        this.checkpoint = this.journal.copyCheckpoint(base, 0);
+        this.extendBounds(base);
     }
 
     // Fit once across the whole recording, including steps deleted before saving.
-    private extendBounds() {
-        for (const { x, y } of this.latest.steps) {
+    private extendBounds(model: Diagram) {
+        for (const { x, y } of model.steps) {
             if (!this.bounds.length) this.bounds.push({ x, y }, { x, y });
             const [low, high] = this.bounds;
             low.x = Math.min(low.x, x);
@@ -86,24 +59,24 @@ export class Recording {
         }
     }
 
-    private append(label: string, edit: (copy: Diagram) => void) {
-        const frame = this.journal.recordFrameWithResult(this.latest, this.frames.length, edit);
-        if (frame.sequence === this.frames.length) return;
-        this.frames.push({ label, text: frame.text });
-        this.latest = frame.model;
-        this.extendBounds();
+    attach(live: Diagram) {
+        this.recorder = JournalRecorder.open(live, this.journal, this.frames.length);
     }
 
-    // Undo and redo move the live cursor, but both are new actions in the recording.
-    attach(live: Diagram) { this.recorder = ChangeRecorder.open(live); }
     close() { this.recorder?.close(); }
-    capture(command: string, live: Diagram) {
-        const changes = this.recorder!.publishTransaction().changes;
-        this.recorder!.clear();
-        if (!changes.length) return;
+
+    // Each slider step is a standalone segment. An undo can reintroduce a deleted
+    // object even when the previous model no longer contains it.
+    private append(label: string, live: Diagram) {
+        const text = this.recorder!.finish();
+        this.frames.push({ label, text });
+        this.extendBounds(live);
+        this.attach(live);
+    }
+
+    capture(command: string, live: Diagram, changes: readonly ModelChange[]) {
         const prefix = command === "undo" ? "Undo · " : command === "redo" ? "Redo · " : "";
-        this.append(prefix + describe(changes, command === "undo"), copy => changes.forEach(c => apply(copy, c)));
-        if (!this.journal.sameState(this.latest, live)) throw new Error("Recording differs from the live diagram.");
+        this.append(prefix + describe(changes, command === "undo"), live);
     }
 
     // Play forward from the last preview, or rewind to an independent checkpoint.
@@ -138,34 +111,37 @@ export class Recording {
         if (data.version !== 1 || typeof data.checkpointId !== "string" || !Array.isArray(data.frames))
             throw new Error("Expected a Flow recording with a checkpoint and frames.");
         const recording = new Recording(read(JSON.stringify(data.checkpoint)), data.checkpointId);
+        let latest = recording.checkpoint;
         for (const { label, journal } of data.frames) {
             if (typeof label !== "string" || journal?.transactions?.length !== 1)
                 throw new Error("Expected one transaction per frame.");
             const text = JSON.stringify(journal);
-            const { model } = recording.journal.replay(recording.latest, recording.frames.length, text);
+            const { model } = recording.journal.replay(latest, recording.frames.length, text);
             validateDiagram(model);
             recording.frames.push({ label, text });
-            recording.latest = model;
-            recording.extendBounds();
+            latest = model;
+            recording.extendBounds(model);
         }
-        return { live: recording.journal.copyCheckpoint(recording.latest, recording.frames.length), recording };
+        return { live: recording.journal.copyCheckpoint(latest, recording.frames.length), recording };
     }
 
     // Build the same Article review example as Flow, one real journal frame at a time.
     static example(spacing: number) {
         const live = example(spacing);
-        const base = Object.assign(new Diagram(), { title: live.title });
-        base.steps.add(deepCopy(live.steps.at(0), ModelSnapshot.registry));
-        const recording = new Recording(base);
-        const steps = live.steps.toArray();
-        for (const [i, arrow] of live.arrows.toArray().entries()) {
+        const steps = live.steps.toArray(), arrows = live.arrows.toArray();
+        live.arrows.clear();
+        live.steps.clear();
+        live.steps.add(steps[0]);
+        const recording = new Recording(live);
+        recording.attach(live);
+        for (const [i, arrow] of arrows.entries()) {
             const step = steps[i + 1];
+            if (step) live.steps.add(step);
+            live.arrows.add(arrow);
             const label = step ? "Added " + step.name : "Connected " + arrow.from!.name + " → " + arrow.to!.name;
-            recording.append(label, copy => {
-                if (step) copy.steps.add(deepCopy(step, ModelSnapshot.registry));
-                copy.arrows.add(copyArrow(arrow, copy));
-            });
+            recording.append(label, live);
         }
+        recording.close();
         return { live, recording };
     }
 }

@@ -1,4 +1,4 @@
-import { UndoHistory } from "@mihosoft/vmf-runtime";
+import { UndoHistory, type EditBatch } from "@mihosoft/vmf-runtime";
 import { Arrow, Diagram, ModelSnapshot, Step } from "./build/generated-src/vmf-main-typescript/flow/model.g.js";
 
 export { Arrow, Diagram, Step };
@@ -34,7 +34,7 @@ export class Session {
     readonly history;
     private readonly unsubscribe;
 
-    constructor(readonly document: Diagram, refresh: () => void) {
+    constructor(readonly document: Diagram, refresh: (batch: EditBatch) => void) {
         this.history = UndoHistory.open(document, 100);
         this.unsubscribe = document.vmfChanges.afterEdit(refresh);
     }

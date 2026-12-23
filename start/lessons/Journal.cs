@@ -8,13 +8,17 @@ static partial class Lessons
         var original = new Track { Id = "t2", Title = "Dusk" };
         var working = ModelSnapshot.Reflection.DeepCopy(original);
         var binding = ModelSnapshot.CreateJournalBinding("radio");
+        using var history = UndoHistory.Open(working);
         using var recorder = JournalRecorder<Track>.Open(
-            working, ModelSnapshot.Registry, binding, "start", 0);
+            working, ModelSnapshot.Registry, binding, "start");
         working.Title = "Afterglow";
         recorder.PublishFrame();
+        history.Undo();
+        recorder.PublishFrame();
+        history.Redo();
         var journal = recorder.Finish();
         var replay = JournalReplayer.Replay(original, binding, "start", 0,
             journal, ModelSnapshot.Registry);
-        Console.WriteLine($"{original.Title} -> {replay.Title}");
+        Console.WriteLine($"{original.Title} -> {replay.Title} at {journal.Transactions.Count}");
     }
 }

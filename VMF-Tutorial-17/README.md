@@ -26,7 +26,7 @@ Save the starting document as `checkpoint.json` and open one recorder while the 
 ```java
 mapper.writeValue(checkpointFile.toFile(), working);
 ChangeJournal journal;
-try (JournalRecorder recorder = JournalRecorder.open(working, BINDING, CHECKPOINT_ID, 0)) {
+try (JournalRecorder recorder = JournalRecorder.open(working, BINDING, CHECKPOINT_ID)) {
     working.setTitle("Ready to publish");
     working.getTags().add("reviewed");
     recorder.publishFrame();
@@ -48,7 +48,7 @@ If a transition throws, closing the recorder stops recording. It leaves any part
 
 Use `VMFDocumentFormat` with `VMFJournalCodec` to choose JSON, YAML or XML. Each file describes the same recorded changes. Load a fresh checkpoint for each replay.
 
-**Journals are a preview in VMF 0.6.0.** The portable profile supports JSON and typed Protobuf on all four targets. YAML and XML belong to the extended Java and C# profile. The [cross-language journal example](https://github.com/miho/VMF/tree/v0.6.0/examples/journal-interop) covers the portable profile.
+**This tutorial uses the journal preview in VMF 0.7.0-SNAPSHOT.** The portable profile supports JSON and typed Protobuf on all four targets. YAML and XML belong to the extended Java and C# profile. The [cross-language journal example](https://github.com/miho/VMF/tree/main/examples/journal-interop) covers the portable profile.
 
 ```java
 Files.writeString(journalFile, VMFJournalCodec.write(journal, format));
@@ -75,4 +75,40 @@ XML replay: Published [reviewed]
 >
 > Remove just the first `publishFrame()` call. Look for one frame with three operations and the same final title after replay.
 
-[Replay one rename from a checkpoint](../start/java/lessons/Journal.java) with `sh gradlew lesson11` from [`start`](../start/java/README.md#run-the-player).
+## Record the same live actions as the editor
+
+**Preview in 0.7.0-SNAPSHOT** · Rename a track, undo the rename, then redo it. The editor has one undo step. The journal keeps three frames because all three actions changed the model.
+
+Run [Journal.java](../start/java/lessons/Journal.java) with `sh gradlew lesson11` from [start](../start/java/README.md#run-the-player).
+
+```java
+var original = Track.newBuilder().withId("t2").withTitle("Dusk").build();
+Track working = original.vmf().content().deepCopy();
+var binding = JournalBinding.forModel("radio", 1, Track.class);
+try (var history = UndoHistory.open(working);
+     var recorder = JournalRecorder.open(working, binding, "start")) {
+    working.setTitle("Afterglow");
+    recorder.publishFrame();
+    history.undo();
+    recorder.publishFrame();
+    history.redo();
+    var journal = recorder.finish();
+    var replay = JournalReplayer.replay(original, binding, "start", 0, journal);
+    System.out.println(original.getTitle() + " -> " + replay.getTitle()
+            + " at " + journal.transactions().size());
+}
+```
+
+```text
+Dusk -> Afterglow at 3
+```
+
+The first frame changes **Dusk** to **Afterglow**. The second restores **Dusk**. Finishing the recorder publishes the pending redo as frame 3. Replay reads the original checkpoint at sequence 0 and returns a fresh track. The original still says **Dusk**.
+
+Try removing the two explicit publication calls. The three writes now share one frame. The live undo steps stay the same.
+
+## Continue a browser recording
+
+[Download the Replay project](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) · [Browse its source](https://github.com/miho/VMF-Tutorials/tree/master/replay)
+
+In Replay choose **Journal → Save recording**. Run the example in your language and open its output in Replay. Step back once to compare the original diagram with the move and rename made outside the browser.

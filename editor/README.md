@@ -20,13 +20,11 @@ Press **Play** in [Replay](https://miho.github.io/VMF-Tutorials/replay/) to buil
 
 Move **Review article** diagonally. **Journal** shows both coordinate writes in one frame. Press **Undo**. The step moves back, and the recording grows by one frame. Rename the step. The live redo branch disappears, but the timeline can still replay the move and its undo.
 
-The [recording code](recording.ts) uses three VMF APIs.
-
-- `UndoHistory` belongs to the live diagram and handles undo and redo as in Flow.
-- At each `afterEdit`, `ChangeRecorder.publishTransaction()` supplies the native changes, including changes made by undo and redo.
-- The [TypeScript journal](../start/typescript/lessons/11.md) applies those changes to a private copy with `recordFrameWithResult`. The editor checks the result against the live model. Playback calls `replay` on a separate copy. A step keeps its ID. A connection is identified by its ordered pair of endpoints, so rerouting it preserves its identity.
+The [recording code](recording.ts) uses the same `UndoHistory` as Flow. Plain edits, undo and redo all write to the live diagram. `JournalRecorder.open` captures the writes as they happen. At each `afterEdit` the editor finishes one verified segment and starts the next at the current sequence. The completion batch supplies the label. Playback calls `replay` on a separate copy. A step keeps its ID. A connection is identified by its ordered pair of endpoints, so rerouting it preserves its identity.
 
 **Journal → Save recording** exports the checkpoint and all frames, including deleted content. Reopen that file in Replay to continue recording with an empty undo history. Use **Save diagram** to export only the current state. Opening a diagram starts a new recording at frame zero.
+
+[Download the Replay project](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) or [read its guide](../replay/README.md) to continue the recording in Java, C#, TypeScript or Python. With all four SDKs installed, run `node exchange-check.cjs` after the editor build to check the full round trip.
 
 ## Draw your own workflow
 

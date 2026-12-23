@@ -2,7 +2,7 @@
 def versions = new Properties()
 file('../config/common.properties').withInputStream { versions.load(it) }
 // The session lessons use the development runtime until its first published release.
-def sessions = settingsDir.name in ['start', 'editor', 'VMF-Tutorial-04', 'VMF-Tutorial-04b', 'VMF-Tutorial-17']
+def sessions = settingsDir.name in ['start', 'editor', 'replay', 'VMF-Tutorial-04', 'VMF-Tutorial-04b', 'VMF-Tutorial-17']
 def vmfVersion = versions.getProperty(sessions ? 'vmf.sessions.version' : 'vmf.version')
 def useLocal = providers.gradleProperty('vmfLocal').isPresent()
 

@@ -1,0 +1,13 @@
+{
+  "name": "vmf-replay",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "tsc -p typescript" },
+  "dependencies": {
+    "@mihosoft/vmf-runtime": "file:../.vmf/0.7.0-SNAPSHOT/npm/mihosoft-vmf-runtime-0.7.0-SNAPSHOT.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

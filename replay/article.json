@@ -1,0 +1,637 @@
+{
+  "format": "vmf-flow-recording",
+  "version": 1,
+  "checkpointId": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+  "checkpoint": {
+    "arrows": [],
+    "steps": [
+      {
+        "id": "8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7",
+        "kind": "Start",
+        "name": "Draft ready",
+        "owner": "Writer",
+        "x": 280,
+        "y": 0
+      }
+    ],
+    "title": "Article review"
+  },
+  "frames": [
+    {
+      "label": "Added Review article",
+      "journal": {
+        "format": "vmf-journal",
+        "version": 1,
+        "model": {
+          "id": "flow",
+          "version": 1
+        },
+        "root": "diagram",
+        "base": {
+          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "sequence": 0
+        },
+        "transactions": [
+          {
+            "sequence": 1,
+            "operations": [
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "steps",
+                "indices": [
+                  1
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da",
+                    "type": "flow.Step",
+                    "properties": {
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                        }
+                      ],
+                      "kind": [
+                        {
+                          "kind": "STRING",
+                          "text": "Task"
+                        }
+                      ],
+                      "name": [
+                        {
+                          "kind": "STRING",
+                          "text": "Review article"
+                        }
+                      ],
+                      "owner": [
+                        {
+                          "kind": "STRING",
+                          "text": "Editor"
+                        }
+                      ],
+                      "x": [
+                        {
+                          "kind": "INT",
+                          "text": "280"
+                        }
+                      ],
+                      "y": [
+                        {
+                          "kind": "INT",
+                          "text": "162"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "arrows",
+                "indices": [
+                  0
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "arrow/[\"8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "arrow/[\"8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]",
+                    "type": "flow.Arrow",
+                    "properties": {
+                      "from": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7"
+                        }
+                      ],
+                      "fromPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ],
+                      "label": [
+                        {
+                          "kind": "STRING",
+                          "text": ""
+                        }
+                      ],
+                      "to": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                        }
+                      ],
+                      "toPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Added Approved?",
+      "journal": {
+        "format": "vmf-journal",
+        "version": 1,
+        "model": {
+          "id": "flow",
+          "version": 1
+        },
+        "root": "diagram",
+        "base": {
+          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "sequence": 1
+        },
+        "transactions": [
+          {
+            "sequence": 2,
+            "operations": [
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "steps",
+                "indices": [
+                  2
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154",
+                    "type": "flow.Step",
+                    "properties": {
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                        }
+                      ],
+                      "kind": [
+                        {
+                          "kind": "STRING",
+                          "text": "Decision"
+                        }
+                      ],
+                      "name": [
+                        {
+                          "kind": "STRING",
+                          "text": "Approved?"
+                        }
+                      ],
+                      "owner": [
+                        {
+                          "kind": "STRING",
+                          "text": "Editor"
+                        }
+                      ],
+                      "x": [
+                        {
+                          "kind": "INT",
+                          "text": "280"
+                        }
+                      ],
+                      "y": [
+                        {
+                          "kind": "INT",
+                          "text": "324"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "arrows",
+                "indices": [
+                  1
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "arrow/[\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\",\"5de23b9b-658f-45e8-8473-8fc0ac60f154\"]"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "arrow/[\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\",\"5de23b9b-658f-45e8-8473-8fc0ac60f154\"]",
+                    "type": "flow.Arrow",
+                    "properties": {
+                      "from": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                        }
+                      ],
+                      "fromPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ],
+                      "label": [
+                        {
+                          "kind": "STRING",
+                          "text": ""
+                        }
+                      ],
+                      "to": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                        }
+                      ],
+                      "toPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Added Revise draft",
+      "journal": {
+        "format": "vmf-journal",
+        "version": 1,
+        "model": {
+          "id": "flow",
+          "version": 1
+        },
+        "root": "diagram",
+        "base": {
+          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "sequence": 2
+        },
+        "transactions": [
+          {
+            "sequence": 3,
+            "operations": [
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "steps",
+                "indices": [
+                  3
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4",
+                    "type": "flow.Step",
+                    "properties": {
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                        }
+                      ],
+                      "kind": [
+                        {
+                          "kind": "STRING",
+                          "text": "Task"
+                        }
+                      ],
+                      "name": [
+                        {
+                          "kind": "STRING",
+                          "text": "Revise draft"
+                        }
+                      ],
+                      "owner": [
+                        {
+                          "kind": "STRING",
+                          "text": "Writer"
+                        }
+                      ],
+                      "x": [
+                        {
+                          "kind": "INT",
+                          "text": "0"
+                        }
+                      ],
+                      "y": [
+                        {
+                          "kind": "INT",
+                          "text": "324"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "arrows",
+                "indices": [
+                  2
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\"]"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\"]",
+                    "type": "flow.Arrow",
+                    "properties": {
+                      "from": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                        }
+                      ],
+                      "fromPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ],
+                      "label": [
+                        {
+                          "kind": "STRING",
+                          "text": "No"
+                        }
+                      ],
+                      "to": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                        }
+                      ],
+                      "toPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Added Published",
+      "journal": {
+        "format": "vmf-journal",
+        "version": 1,
+        "model": {
+          "id": "flow",
+          "version": 1
+        },
+        "root": "diagram",
+        "base": {
+          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "sequence": 3
+        },
+        "transactions": [
+          {
+            "sequence": 4,
+            "operations": [
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "steps",
+                "indices": [
+                  4
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d",
+                    "type": "flow.Step",
+                    "properties": {
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                        }
+                      ],
+                      "kind": [
+                        {
+                          "kind": "STRING",
+                          "text": "End"
+                        }
+                      ],
+                      "name": [
+                        {
+                          "kind": "STRING",
+                          "text": "Published"
+                        }
+                      ],
+                      "owner": [
+                        {
+                          "kind": "STRING",
+                          "text": "Publisher"
+                        }
+                      ],
+                      "x": [
+                        {
+                          "kind": "INT",
+                          "text": "560"
+                        }
+                      ],
+                      "y": [
+                        {
+                          "kind": "INT",
+                          "text": "324"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "arrows",
+                "indices": [
+                  3
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"2c58d3de-0306-4c9e-a398-85c6b9cb7f9d\"]"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"2c58d3de-0306-4c9e-a398-85c6b9cb7f9d\"]",
+                    "type": "flow.Arrow",
+                    "properties": {
+                      "from": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                        }
+                      ],
+                      "fromPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ],
+                      "label": [
+                        {
+                          "kind": "STRING",
+                          "text": "Yes"
+                        }
+                      ],
+                      "to": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                        }
+                      ],
+                      "toPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "Connected Revise draft \u2192 Review article",
+      "journal": {
+        "format": "vmf-journal",
+        "version": 1,
+        "model": {
+          "id": "flow",
+          "version": 1
+        },
+        "root": "diagram",
+        "base": {
+          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "sequence": 4
+        },
+        "transactions": [
+          {
+            "sequence": 5,
+            "operations": [
+              {
+                "kind": "LIST_ADD",
+                "target": "diagram",
+                "property": "arrows",
+                "indices": [
+                  4
+                ],
+                "before": [],
+                "after": [
+                  {
+                    "kind": "REFERENCE",
+                    "text": "arrow/[\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]"
+                  }
+                ],
+                "created": [
+                  {
+                    "id": "arrow/[\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]",
+                    "type": "flow.Arrow",
+                    "properties": {
+                      "from": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                        }
+                      ],
+                      "fromPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ],
+                      "label": [
+                        {
+                          "kind": "STRING",
+                          "text": ""
+                        }
+                      ],
+                      "to": [
+                        {
+                          "kind": "REFERENCE",
+                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                        }
+                      ],
+                      "toPort": [
+                        {
+                          "kind": "NULL",
+                          "text": null
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
