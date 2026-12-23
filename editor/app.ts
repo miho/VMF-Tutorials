@@ -1,5 +1,5 @@
 import type { EditBatch } from "@mihosoft/vmf-runtime";
-import { type Arrow, Diagram, example, type Item, kinds, link, type Point, type Port, read, Session, Step, step } from "./diagram.js";
+import { type Arrow, diagram, type Diagram, example, type Item, kinds, link, type Point, type Port, read, Session, Step, step } from "./diagram.js";
 import { badge, boxSelection, canvas, center, clearPreview, draw, fit, height, highlight, layout, name, pan,
          position, previewLink, previewStep, width, zoom } from "./graph.js";
 import { icon } from "./icons.js";
@@ -484,8 +484,7 @@ function replaceDocument(model: Diagram, recording?: Recording) {
 }
 
 button("new").onclick = () => {
-    const model = Object.assign(new Diagram(), { title: "Untitled diagram" });
-    if (replaceDocument(model)) {
+    if (replaceDocument(diagram("Untitled diagram"))) {
         title.select();
         notify("Add a step to start your diagram.");
     }

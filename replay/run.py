@@ -45,7 +45,9 @@ def recording(path):
     if path.stat().st_size > 2_000_000:
         raise ValueError("The editor accepts files up to 2 MB.")
     data = json.loads(path.read_text(encoding="utf-8"))
-    if (data.get("format") != "vmf-flow-recording" or data.get("version") != 1
+    if data.get("format") == "vmf-flow-recording" and data.get("version") != 2:
+        raise ValueError("Unsupported recording version. Save a version 2 recording in Replay.")
+    if (data.get("format") != "vmf-flow-recording"
             or not isinstance(data.get("frames"), list) or not isinstance(data.get("checkpointId"), str)
             or not isinstance(data.get("checkpoint"), dict)):
         raise ValueError("Use Journal → Save recording in Replay to create the input file.")

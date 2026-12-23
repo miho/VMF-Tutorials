@@ -104,8 +104,14 @@ async function check(browser) {
     await click("#journal");
     const recording = await download("#export");
     await click("#close-journal");
+    assert.equal(recording.version, 2);
+    assert.equal(recording.checkpoint.id, live.id);
+    assert.equal(moved.transactions[0].operations[0].target, live.steps[1].id);
     assert.equal(recording.frames.length, 14);
     for (const [i, { journal }] of recording.frames.entries()) {
+        assert.equal(journal.version, 1);
+        assert.deepEqual(journal.model, { id: "flow", version: 2 });
+        assert.equal(journal.root, live.id);
         assert.deepEqual(journal.base, { checkpoint: recording.checkpointId, sequence: i });
         assert.equal(journal.transactions.length, 1);
         assert.equal(journal.transactions[0].sequence, i + 1);
@@ -115,6 +121,10 @@ async function check(browser) {
         assert.equal(restored.length, 4, "Undo carries the deleted step and all three links");
     }
     const final = await download("#save");
+    const ids = [final.id, ...final.steps.map(s => s.id), ...final.arrows.map(a => a.id)];
+    assert.ok(ids.every(id => typeof id === "string" && id.length));
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(recording.frames[13].journal.transactions[0].operations[0].target, final.arrows[5].id);
     await page.reload();
     await open(recording);
     await page.waitForFunction(() => document.getElementById("seek").max === "14");
@@ -129,6 +139,10 @@ async function check(browser) {
     recording.frames[6].journal.base.sequence = 4;
     await open(recording);
     await page.waitForFunction(() => document.getElementById("toast").textContent.includes("Could not open"));
+    assert.deepEqual(await download("#save"), final);
+    await open({ ...recording, version: 1 });
+    await page.waitForFunction(() => document.getElementById("toast").textContent.includes("Unsupported recording version"));
+    await frame("14 / 14", 5, 6);
     assert.deepEqual(await download("#save"), final);
     await open(live);
     await page.waitForFunction(() => document.getElementById("seek").max === "0");

@@ -7,6 +7,7 @@ import eu.mihosoft.vmf.core.Length;
 import eu.mihosoft.vmf.core.Pattern;
 
 interface Diagram {
+    @Id String getId();
     @Length(min = 1, max = 60) String getTitle();
     @Contains Step[] getSteps();
     @Contains Arrow[] getArrows();
@@ -29,6 +30,7 @@ interface Step {
 }
 
 interface Arrow {
+    @Id String getId();
     Step getFrom();
     Step getTo();
     // Missing sides use automatic routing, including diagrams saved by the first editor.

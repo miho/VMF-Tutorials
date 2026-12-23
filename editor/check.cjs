@@ -218,8 +218,9 @@ async function check(browser) {
     assert.match(await $("#paths").textContent(), /Later/);
     assert.equal(await $(review + " strong").innerText(), "Edit <notes>");
     assert.ok(await $("#undo").isDisabled(), "the loaded document starts a new history");
-    // Older snapshots omitted both optional port names.
-    for (const edge of snapshot.arrows) { delete edge.fromPort; delete edge.toPort; }
+    // Older diagrams only gave steps IDs and omitted both optional port names.
+    delete snapshot.id;
+    for (const edge of snapshot.arrows) { delete edge.id; delete edge.fromPort; delete edge.toPort; }
     await $("#file").setInputFiles({ name:"legacy.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(snapshot)) });
     await page.waitForFunction(() => document.getElementById("toast").textContent.includes("Opened legacy.json"));
     await counts(6,7);

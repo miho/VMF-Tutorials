@@ -22,9 +22,11 @@ Move **Review article** diagonally. **Journal** shows both coordinate writes in 
 
 The [recording code](recording.ts) uses the same `UndoHistory` as Flow. Plain edits, undo and redo all write to the live diagram. A single `JournalRecorder` stays open across moves, renames and additions. Each `afterEdit` calls `publishFrame()` and supplies the label. Playback calls `replay` on a separate copy.
 
-Each slider step can be replayed independently from the previous diagram. After a removal the editor opens a fresh recorder at the same sequence so undo includes the deleted object's definition. A connection's ID comes from its endpoints. This custom ID function requires full verification, even when the recorder can reuse its private model.
+The [model](src/main/vmf/flow/vmfmodel/Diagram.java) declares a string `@Id` for the diagram, each step and each connection. Rerouting a connection keeps its ID. Moving a step or editing a label reuses the verified IDs and relationships. VMF still checks the live and replayed values independently. Structural edits trigger full verification.
 
-**Journal → Save recording** exports the checkpoint and all frames, including deleted content. Reopen that file in Replay to continue recording with an empty undo history. Use **Save diagram** to export only the current state. Opening a diagram starts a new recording at frame zero.
+Each slider step can be replayed independently from the previous diagram. After a removal the editor opens a fresh recorder at the same sequence so undo includes the deleted object's definition.
+
+**Journal → Save recording** exports the checkpoint and all frames, including deleted content. Replay accepts version 2 recordings. Reopen one to continue recording with an empty undo history. **Save diagram** exports the current state alone. Opening a diagram starts at frame zero and assigns missing IDs to older diagrams and connections.
 
 [Download the Replay project](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) or [read its guide](../replay/README.md) to continue the recording in Java, C#, TypeScript or Python. With all four SDKs installed, run `node exchange-check.cjs` after the editor build to check the full round trip.
 

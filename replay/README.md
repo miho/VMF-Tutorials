@@ -42,8 +42,10 @@ Open the returned file in Replay or pass it to another language. For example, ru
 
 The editor and the project share [Diagram.java](https://github.com/miho/VMF-Tutorials/blob/master/editor/src/main/vmf/flow/vmfmodel/Diagram.java). The ZIP includes the model, generated C#, TypeScript and Python sources, the pinned VMF 0.7.0-SNAPSHOT bundle and the Gradle wrapper. Java generates its classes at build time. To regenerate all four targets, run `sh ../start/gradlew vmfGenModelSources` from `replay` after running the example. On Windows use `..\start\gradlew.bat vmfGenModelSources`.
 
-Each example checks the checkpoint ID and sequence during replay. It opens a `JournalRecorder` on the resulting live model at the last sequence. Finishing the recorder publishes the pending edit. Change the move in your language's source file and run the same command again.
+The diagram, steps and connections each declare an `@Id`. All four languages use those IDs directly. Move a step in the editor and open **Journal**. Both coordinate writes target the same step ID.
 
-The small `vmf-flow-recording` file format belongs to this example. It wraps a VMF snapshot and a list of labels and independent V1 JSON journals. Each journal starts from the previous result. This lets a later frame restore a deleted object even when the previous diagram has lost its reference. The wrapper preserves the earlier frames and their labels.
+Each example checks the checkpoint ID and sequence during replay. It opens a `JournalRecorder` on the resulting live model at the last sequence. Finishing the recorder publishes the pending edit and verifies the whole graph. The browser keeps the recorder open across edits so it can reuse the verified IDs and relationships for moves and renames.
+
+Use a version 2 `vmf-flow-recording` file from the current editor. Earlier recordings are unsupported. The example uses version 2 of the Flow model and the same VMF V1 JSON journal format. The file wraps a snapshot and a list of labeled journals. Each journal starts from the previous result. A frame that undoes a deletion includes the restored objects' definitions.
 
 For the API details see [recording a live model](https://github.com/miho/VMF/blob/main/docs/change-journal.md#record-a-live-model).

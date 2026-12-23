@@ -2,14 +2,6 @@ import { JournalRecorder, Journal, type ModelChange } from "@mihosoft/vmf-runtim
 import { Arrow, Diagram, example, type Point, read, Step, validateDiagram } from "./diagram.js";
 import { ModelSnapshot } from "./build/generated-src/vmf-main-typescript/flow/model.g.js";
 
-// Flow has one diagram and at most one connection per directed pair of steps.
-// Ports and labels can change without changing the identity of a connection.
-function idOf(item: object) {
-    if (item instanceof Step) return "step/" + item.id;
-    if (item instanceof Arrow) return "arrow/" + JSON.stringify([item.from!.id, item.to!.id]);
-    return "diagram";
-}
-
 function describe(changes: readonly ModelChange[], undo: boolean) {
     const [first] = changes;
     const steps = changes.filter(c => c.property === "steps");
@@ -42,7 +34,7 @@ export class Recording {
     private recorder?: JournalRecorder<Diagram>;
 
     constructor(base: Diagram, checkpointId: string = crypto.randomUUID()) {
-        this.journal = new Journal<Diagram>(ModelSnapshot.registry, "flow", 1, checkpointId, { idOf });
+        this.journal = new Journal<Diagram>(ModelSnapshot.registry, "flow", 2, checkpointId);
         this.checkpoint = this.journal.copyCheckpoint(base, 0);
         this.extendBounds(base);
     }
@@ -104,7 +96,7 @@ export class Recording {
 
     save() {
         return JSON.stringify({
-            format: "vmf-flow-recording", version: 1, checkpointId: this.journal.checkpoint,
+            format: "vmf-flow-recording", version: 2, checkpointId: this.journal.checkpoint,
             checkpoint: JSON.parse(ModelSnapshot.write(this.checkpoint)),
             frames: this.frames.map(f => ({ label: f.label, journal: JSON.parse(f.text) }))
         });
@@ -115,15 +107,17 @@ export class Recording {
         if (!position) return model.steps.toArray()[0];
         const [op] = JSON.parse(this.frames[position - 1].text).transactions[0].operations;
         const id = op.kind === "LIST_ADD" ? op.after[0].text : op.target;
-        return [...model.steps, ...model.arrows].find(item => idOf(item) === id);
+        return [...model.steps, ...model.arrows].find(item => item.id === id);
     }
 
     static open(text: string) {
         const data = JSON.parse(text);
         if (data?.format !== "vmf-flow-recording") return { live: read(text) };
-        if (data.version !== 1 || typeof data.checkpointId !== "string" || !Array.isArray(data.frames))
+        if (data.version !== 2) throw new Error("Unsupported recording version. Open a diagram or a version 2 recording.");
+        if (typeof data.checkpointId !== "string" || !Array.isArray(data.frames))
             throw new Error("Expected a Flow recording with a checkpoint and frames.");
-        const recording = new Recording(read(JSON.stringify(data.checkpoint)), data.checkpointId);
+        const checkpoint = ModelSnapshot.read(JSON.stringify(data.checkpoint), Diagram);
+        const recording = new Recording(validateDiagram(checkpoint), data.checkpointId);
         let latest = recording.checkpoint;
         for (const { label, journal } of data.frames) {
             if (typeof label !== "string" || journal?.transactions?.length !== 1)

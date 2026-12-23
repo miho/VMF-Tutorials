@@ -1,5 +1,3 @@
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Flow;
 using Mihosoft.Vmf.Runtime;
@@ -7,7 +5,7 @@ using Mihosoft.Vmf.Runtime;
 var file = JsonNode.Parse(File.ReadAllText(args[0]))!;
 var frames = file["frames"]!.AsArray();
 var id = file["checkpointId"]!.GetValue<string>();
-var binding = new JournalBinding("flow", 1, Id);
+var binding = ModelSnapshot.CreateJournalBinding("flow", 2);
 var live = ModelSnapshot.Read<Diagram>(file["checkpoint"]!.ToJsonString());
 int sequence = 0;
 foreach (var entry in frames)
@@ -29,12 +27,3 @@ frames.Add(new JsonObject {
     ["journal"] = JsonNode.Parse(JournalJson.Write(recorder.Finish()))
 });
 File.WriteAllText(args[1], file.ToJsonString());
-
-static string Id(object item) => item switch
-{
-    Step s => "step/" + s.Id,
-    Arrow a => "arrow/" + JsonSerializer.Serialize(new[] { a.From!.Id, a.To!.Id },
-        new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }),
-    Diagram => "diagram",
-    _ => throw new ArgumentException("Expected a Flow object")
-};

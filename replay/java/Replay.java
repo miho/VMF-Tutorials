@@ -2,6 +2,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import eu.mihosoft.vmf.jackson.VMFJacksonModule;
 import eu.mihosoft.vmf.runtime.core.journal.ChangeJournal;
+import eu.mihosoft.vmf.runtime.core.journal.JournalBinding;
 import eu.mihosoft.vmf.runtime.core.journal.JournalRecorder;
 import eu.mihosoft.vmf.runtime.core.journal.JournalReplayer;
 import flow.Diagram;
@@ -12,7 +13,7 @@ public class Replay {
         var json = new ObjectMapper().registerModule(VMFJacksonModule.newInstance().withReferences(true));
         var file = (ObjectNode) json.readTree(Path.of(args[0]).toFile());
         var frames = file.required("frames").requireNonNull();
-        var binding = new FlowIds();
+        var binding = JournalBinding.forModel("flow", 2, Diagram.class);
         String id = file.required("checkpointId").textValue();
         Diagram live = json.treeToValue(file.required("checkpoint"), Diagram.class);
         int sequence = 0;

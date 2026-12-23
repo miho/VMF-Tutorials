@@ -1,12 +1,13 @@
 {
   "format": "vmf-flow-recording",
-  "version": 1,
-  "checkpointId": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+  "version": 2,
+  "checkpointId": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
   "checkpoint": {
     "arrows": [],
+    "id": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
     "steps": [
       {
-        "id": "8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7",
+        "id": "0259217e-8409-40d7-8123-bbda18c9c13e",
         "kind": "Start",
         "name": "Draft ready",
         "owner": "Writer",
@@ -24,11 +25,11 @@
         "version": 1,
         "model": {
           "id": "flow",
-          "version": 1
+          "version": 2
         },
-        "root": "diagram",
+        "root": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
         "base": {
-          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "checkpoint": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
           "sequence": 0
         },
         "transactions": [
@@ -37,7 +38,7 @@
             "operations": [
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "steps",
                 "indices": [
                   1
@@ -46,18 +47,18 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                    "text": "856d0d88-fabc-4b44-8347-c673d0c8cb3f"
                   }
                 ],
                 "created": [
                   {
-                    "id": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da",
+                    "id": "856d0d88-fabc-4b44-8347-c673d0c8cb3f",
                     "type": "flow.Step",
                     "properties": {
                       "id": [
                         {
                           "kind": "STRING",
-                          "text": "b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                          "text": "856d0d88-fabc-4b44-8347-c673d0c8cb3f"
                         }
                       ],
                       "kind": [
@@ -96,7 +97,7 @@
               },
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "arrows",
                 "indices": [
                   0
@@ -105,24 +106,30 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "arrow/[\"8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]"
+                    "text": "14d2d8d7-a74e-4220-9a68-9635dff2b763"
                   }
                 ],
                 "created": [
                   {
-                    "id": "arrow/[\"8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]",
+                    "id": "14d2d8d7-a74e-4220-9a68-9635dff2b763",
                     "type": "flow.Arrow",
                     "properties": {
                       "from": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/8b04d8c2-c55d-4178-a76d-8aa6b94c1ff7"
+                          "text": "0259217e-8409-40d7-8123-bbda18c9c13e"
                         }
                       ],
                       "fromPort": [
                         {
                           "kind": "NULL",
                           "text": null
+                        }
+                      ],
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "14d2d8d7-a74e-4220-9a68-9635dff2b763"
                         }
                       ],
                       "label": [
@@ -134,7 +141,7 @@
                       "to": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                          "text": "856d0d88-fabc-4b44-8347-c673d0c8cb3f"
                         }
                       ],
                       "toPort": [
@@ -159,11 +166,11 @@
         "version": 1,
         "model": {
           "id": "flow",
-          "version": 1
+          "version": 2
         },
-        "root": "diagram",
+        "root": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
         "base": {
-          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "checkpoint": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
           "sequence": 1
         },
         "transactions": [
@@ -172,7 +179,7 @@
             "operations": [
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "steps",
                 "indices": [
                   2
@@ -181,18 +188,18 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                    "text": "3953b65a-e424-4382-b43a-300473022239"
                   }
                 ],
                 "created": [
                   {
-                    "id": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154",
+                    "id": "3953b65a-e424-4382-b43a-300473022239",
                     "type": "flow.Step",
                     "properties": {
                       "id": [
                         {
                           "kind": "STRING",
-                          "text": "5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                          "text": "3953b65a-e424-4382-b43a-300473022239"
                         }
                       ],
                       "kind": [
@@ -231,7 +238,7 @@
               },
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "arrows",
                 "indices": [
                   1
@@ -240,24 +247,30 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "arrow/[\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\",\"5de23b9b-658f-45e8-8473-8fc0ac60f154\"]"
+                    "text": "70d7fc0f-775f-4693-86df-90b6053a7542"
                   }
                 ],
                 "created": [
                   {
-                    "id": "arrow/[\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\",\"5de23b9b-658f-45e8-8473-8fc0ac60f154\"]",
+                    "id": "70d7fc0f-775f-4693-86df-90b6053a7542",
                     "type": "flow.Arrow",
                     "properties": {
                       "from": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                          "text": "856d0d88-fabc-4b44-8347-c673d0c8cb3f"
                         }
                       ],
                       "fromPort": [
                         {
                           "kind": "NULL",
                           "text": null
+                        }
+                      ],
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "70d7fc0f-775f-4693-86df-90b6053a7542"
                         }
                       ],
                       "label": [
@@ -269,7 +282,7 @@
                       "to": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                          "text": "3953b65a-e424-4382-b43a-300473022239"
                         }
                       ],
                       "toPort": [
@@ -294,11 +307,11 @@
         "version": 1,
         "model": {
           "id": "flow",
-          "version": 1
+          "version": 2
         },
-        "root": "diagram",
+        "root": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
         "base": {
-          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "checkpoint": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
           "sequence": 2
         },
         "transactions": [
@@ -307,7 +320,7 @@
             "operations": [
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "steps",
                 "indices": [
                   3
@@ -316,18 +329,18 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                    "text": "3208ccac-37e8-42b4-b0f0-e6e15f2e0767"
                   }
                 ],
                 "created": [
                   {
-                    "id": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4",
+                    "id": "3208ccac-37e8-42b4-b0f0-e6e15f2e0767",
                     "type": "flow.Step",
                     "properties": {
                       "id": [
                         {
                           "kind": "STRING",
-                          "text": "30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                          "text": "3208ccac-37e8-42b4-b0f0-e6e15f2e0767"
                         }
                       ],
                       "kind": [
@@ -366,7 +379,7 @@
               },
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "arrows",
                 "indices": [
                   2
@@ -375,24 +388,30 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\"]"
+                    "text": "f6525769-46f7-4429-a428-db94bb032186"
                   }
                 ],
                 "created": [
                   {
-                    "id": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\"]",
+                    "id": "f6525769-46f7-4429-a428-db94bb032186",
                     "type": "flow.Arrow",
                     "properties": {
                       "from": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                          "text": "3953b65a-e424-4382-b43a-300473022239"
                         }
                       ],
                       "fromPort": [
                         {
                           "kind": "NULL",
                           "text": null
+                        }
+                      ],
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "f6525769-46f7-4429-a428-db94bb032186"
                         }
                       ],
                       "label": [
@@ -404,7 +423,7 @@
                       "to": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                          "text": "3208ccac-37e8-42b4-b0f0-e6e15f2e0767"
                         }
                       ],
                       "toPort": [
@@ -429,11 +448,11 @@
         "version": 1,
         "model": {
           "id": "flow",
-          "version": 1
+          "version": 2
         },
-        "root": "diagram",
+        "root": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
         "base": {
-          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "checkpoint": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
           "sequence": 3
         },
         "transactions": [
@@ -442,7 +461,7 @@
             "operations": [
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "steps",
                 "indices": [
                   4
@@ -451,18 +470,18 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                    "text": "04cd9d06-8cd2-4afb-9844-520aecd6e269"
                   }
                 ],
                 "created": [
                   {
-                    "id": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d",
+                    "id": "04cd9d06-8cd2-4afb-9844-520aecd6e269",
                     "type": "flow.Step",
                     "properties": {
                       "id": [
                         {
                           "kind": "STRING",
-                          "text": "2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                          "text": "04cd9d06-8cd2-4afb-9844-520aecd6e269"
                         }
                       ],
                       "kind": [
@@ -501,7 +520,7 @@
               },
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "arrows",
                 "indices": [
                   3
@@ -510,24 +529,30 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"2c58d3de-0306-4c9e-a398-85c6b9cb7f9d\"]"
+                    "text": "233dab77-b431-4d27-ad38-dd1811adc25a"
                   }
                 ],
                 "created": [
                   {
-                    "id": "arrow/[\"5de23b9b-658f-45e8-8473-8fc0ac60f154\",\"2c58d3de-0306-4c9e-a398-85c6b9cb7f9d\"]",
+                    "id": "233dab77-b431-4d27-ad38-dd1811adc25a",
                     "type": "flow.Arrow",
                     "properties": {
                       "from": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/5de23b9b-658f-45e8-8473-8fc0ac60f154"
+                          "text": "3953b65a-e424-4382-b43a-300473022239"
                         }
                       ],
                       "fromPort": [
                         {
                           "kind": "NULL",
                           "text": null
+                        }
+                      ],
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "233dab77-b431-4d27-ad38-dd1811adc25a"
                         }
                       ],
                       "label": [
@@ -539,7 +564,7 @@
                       "to": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/2c58d3de-0306-4c9e-a398-85c6b9cb7f9d"
+                          "text": "04cd9d06-8cd2-4afb-9844-520aecd6e269"
                         }
                       ],
                       "toPort": [
@@ -558,17 +583,17 @@
       }
     },
     {
-      "label": "Connected Revise draft \u2192 Review article",
+      "label": "Connected Revise draft → Review article",
       "journal": {
         "format": "vmf-journal",
         "version": 1,
         "model": {
           "id": "flow",
-          "version": 1
+          "version": 2
         },
-        "root": "diagram",
+        "root": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
         "base": {
-          "checkpoint": "e543888d-fd8e-4f10-86b9-f7b2ac050013",
+          "checkpoint": "0ec7cefa-e651-47d7-8642-72dea1737e6b",
           "sequence": 4
         },
         "transactions": [
@@ -577,7 +602,7 @@
             "operations": [
               {
                 "kind": "LIST_ADD",
-                "target": "diagram",
+                "target": "5d6a58d0-48ca-4c79-b43c-8198b2555e78",
                 "property": "arrows",
                 "indices": [
                   4
@@ -586,24 +611,30 @@
                 "after": [
                   {
                     "kind": "REFERENCE",
-                    "text": "arrow/[\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]"
+                    "text": "822e62df-517b-42b6-b5fc-0a86420a75c4"
                   }
                 ],
                 "created": [
                   {
-                    "id": "arrow/[\"30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4\",\"b1fc7d8e-ee03-40e4-9d5f-1ae7000839da\"]",
+                    "id": "822e62df-517b-42b6-b5fc-0a86420a75c4",
                     "type": "flow.Arrow",
                     "properties": {
                       "from": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/30bb39e9-9ad6-4df8-8f34-6e8f355b3fc4"
+                          "text": "3208ccac-37e8-42b4-b0f0-e6e15f2e0767"
                         }
                       ],
                       "fromPort": [
                         {
                           "kind": "NULL",
                           "text": null
+                        }
+                      ],
+                      "id": [
+                        {
+                          "kind": "STRING",
+                          "text": "822e62df-517b-42b6-b5fc-0a86420a75c4"
                         }
                       ],
                       "label": [
@@ -615,7 +646,7 @@
                       "to": [
                         {
                           "kind": "REFERENCE",
-                          "text": "step/b1fc7d8e-ee03-40e4-9d5f-1ae7000839da"
+                          "text": "856d0d88-fabc-4b44-8347-c673d0c8cb3f"
                         }
                       ],
                       "toPort": [

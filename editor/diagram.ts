@@ -8,25 +8,29 @@ export type Port = typeof ports[number];
 export type Item = Step | Arrow;
 export type Point = { x: number, y: number };
 
+export function diagram(title: string) {
+    return Object.assign(new Diagram(), { id: crypto.randomUUID(), title });
+}
+
 export function step(kind: string, name: string, x: number, y: number, owner = "") {
     return Object.assign(new Step(), { id: crypto.randomUUID(), kind, name, x, y, owner });
 }
 
 export function link(from: Step, to: Step, label = "", fromPort: Port | null = null, toPort: Port | null = null) {
-    return Object.assign(new Arrow(), { from, to, label, fromPort, toPort });
+    return Object.assign(new Arrow(), { id: crypto.randomUUID(), from, to, label, fromPort, toPort });
 }
 
 export function example(spacing = 162) {
-    const diagram = Object.assign(new Diagram(), { title: "Article review" });
+    const model = diagram("Article review");
     const draft = step("Start", "Draft ready", 280, 0, "Writer");
     const review = step("Task", "Review article", 280, spacing, "Editor");
     const decision = step("Decision", "Approved?", 280, 2 * spacing, "Editor");
     const revise = step("Task", "Revise draft", 0, 2 * spacing, "Writer");
     const done = step("End", "Published", 560, 2 * spacing, "Publisher");
-    for (const item of [draft, review, decision, revise, done]) diagram.steps.add(item);
+    for (const item of [draft, review, decision, revise, done]) model.steps.add(item);
     for (const arrow of [link(draft, review), link(review, decision), link(decision, revise, "No"),
-            link(decision, done, "Yes"), link(revise, review)]) diagram.arrows.add(arrow);
-    return diagram;
+            link(decision, done, "Yes"), link(revise, review)]) model.arrows.add(arrow);
+    return model;
 }
 
 // The diagram owns the undo history. Its views refresh at the same edit boundary.
@@ -73,18 +77,26 @@ export class Session {
 
 // Read and check an independent graph before replacing the current session.
 export function read(text: string) {
-    return validateDiagram(ModelSnapshot.read(text, Diagram));
+    const model = ModelSnapshot.read(text, Diagram);
+    // Older diagram exports only assigned IDs to steps.
+    if (model.id == null) {
+        model.id = crypto.randomUUID();
+        for (const arrow of model.arrows) arrow.id ??= crypto.randomUUID();
+    }
+    return validateDiagram(model);
 }
 
 export function validateDiagram(data: Diagram) {
+    if (!data.id?.trim()) throw new Error("Missing diagram ID.");
     if (data.title == null || data.steps.count > 500 || data.arrows.count > 2000)
         throw new Error("Expected a diagram with a title and at most 500 steps and 2,000 connections.");
     const steps = new Set(data.steps);
     for (const item of steps) {
-        if (!item.id || !kinds.includes(item.kind ?? "") || item.name == null)
+        if (!item.id?.trim() || !kinds.includes(item.kind ?? "") || item.name == null)
             throw new Error("A step is missing its ID, name or type.");
     }
     for (const arrow of data.arrows) {
+        if (!arrow.id?.trim()) throw new Error("Missing connection ID.");
         if (!arrow.from || !arrow.to || !steps.has(arrow.from) || !steps.has(arrow.to))
             throw new Error("A connection points outside this diagram.");
         for (const side of [arrow.fromPort, arrow.toPort]) {

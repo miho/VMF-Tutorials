@@ -3,22 +3,12 @@ import json
 import sys
 from pathlib import Path
 
-from flow.model import Arrow, Diagram, ModelSnapshot, Step
+from flow.model import Diagram, ModelSnapshot
 from vmf_runtime import Journal, JournalRecorder
-
-
-def object_id(item):
-    if isinstance(item, Step):
-        return "step/" + item.id
-    if isinstance(item, Arrow):
-        ends = [item.from_.id, item.to.id]
-        return "arrow/" + json.dumps(ends, ensure_ascii=False, separators=(",", ":"))
-    return "diagram"
-
 
 source, destination, name = sys.argv[1:]
 file = json.loads(Path(source).read_text(encoding="utf-8"))
-journal = Journal[Diagram](ModelSnapshot.registry, "flow", 1, file["checkpointId"], id_of=object_id)
+journal = Journal[Diagram](ModelSnapshot.registry, "flow", 2, file["checkpointId"])
 live = ModelSnapshot.read(json.dumps(file["checkpoint"]), Diagram)
 for sequence, entry in enumerate(file["frames"]):
     live, _ = journal.replay(live, sequence, json.dumps(entry["journal"]))

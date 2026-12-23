@@ -19,7 +19,7 @@ with ZipFile(output, "w", compression=ZIP_DEFLATED) as package:
                  ROOT / "editor/src/main/vmf/flow/vmfmodel/Diagram.java"]:
         package.write(path, path.relative_to(ROOT))
     for name in ("run.py", "article.json", "build.gradle", "settings.gradle", "package.json", "package-lock.json",
-                 "java/Replay.java", "java/FlowIds.java", "csharp/Program.cs", "csharp/Replay.csproj",
+                 "java/Replay.java", "csharp/Program.cs", "csharp/Replay.csproj",
                  "python/replay.py", "typescript/replay.ts", "typescript/tsconfig.json",
                  "build/generated-src/vmf-main-python/flow/model.py",
                  "build/generated-src/vmf-main-csharp/Flow/Model.g.cs",
