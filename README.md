@@ -160,7 +160,7 @@ From the root of VMF-Tutorials run this once with Python 3 (or use `python3`).
 python config/prepare-vmf.py
 ```
 
-The [setup script](config/prepare-vmf.py) downloads the [snapshot bundle](https://github.com/miho/VMF/releases/tag/v0.7.0-SNAPSHOT.c9b2549c), verifies its SHA-256 digest and unpacks it into `.vmf/`. It contains the Java generator, Gradle plugin, libraries, NuGet packages, npm tarballs and Python wheels. You need only this checkout, JDK 21 and the tools for your language. The cached archive also works offline.
+The [setup script](config/prepare-vmf.py) downloads the [snapshot bundle](https://github.com/miho/VMF/releases/tag/v0.7.0-SNAPSHOT.7aecfd53), verifies its SHA-256 digest and unpacks it into `.vmf/`. It contains the Java generator, Gradle plugin, libraries, NuGet packages, npm tarballs and Python wheels. You need only this checkout, JDK 21 and the tools for your language. The cached archive also works offline.
 
 Now follow the [guide for your language](start/README.md#choose-a-guide). When the snapshot changes, run the script again. From `start`, run `sh gradlew clean installDist` (Windows `.\gradlew.bat clean installDist`). Reinstall packages with `npm ci` or `python -m pip install --force-reinstall -r python/requirements.txt` in your Python environment. The snapshot version can stay the same while the package contents change.
 

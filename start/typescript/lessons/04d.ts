@@ -1,5 +1,5 @@
 import { Node } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
-import { atomicEdit, UndoHistory } from "@mihosoft/vmf-runtime";
+import { UndoHistory } from "@mihosoft/vmf-runtime";
 
 const root = Object.assign(new Node(), { name: "Draft" });
 const appendix = Object.assign(new Node(), { name: "Appendix" });
@@ -24,7 +24,7 @@ try {
     console.log(`After undo: ${root.name} (children: ${root.children.count})`);
 
     try {
-        changes.edit(() => atomicEdit(root, publish));
+        changes.atomicEdit(publish);
     } catch (error) {
         if (error !== failure) throw error;
         console.log(`After rollback: ${root.name} (children: ${root.children.count})`);

@@ -7,23 +7,35 @@ static partial class Lessons
     {
         var root = new Node { Name = "Draft" };
         var appendix = new Node { Name = "Appendix" };
+        var failure = new InvalidOperationException("Missing approval");
+        void Publish()
+        {
+            root.Name = "Published";
+            root.Children.Add(appendix);
+            throw failure;
+        }
         using var done = root.VmfChanges.AfterEdit(batch =>
             Console.WriteLine($"Failed: {batch.Failure != null}"));
         using var history = UndoHistory.Open(root);
         try
         {
-            root.Edit(() =>
-            {
-                root.Name = "Published";
-                root.Children.Add(appendix);
-                throw new InvalidOperationException("Missing approval");
-            });
+            root.Edit(Publish);
         }
-        catch (InvalidOperationException ex) when (ex.Message == "Missing approval")
+        catch (InvalidOperationException ex) when (ex == failure)
         {
             Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
         }
         history.Undo();
         Console.WriteLine($"After undo: {root.Name} (children: {root.Children.Count})");
+
+        try
+        {
+            root.AtomicEdit(Publish);
+        }
+        catch (InvalidOperationException ex) when (ex == failure)
+        {
+            Console.WriteLine($"After rollback: {root.Name} (children: {root.Children.Count})");
+            Console.WriteLine($"Can redo: {history.CanRedo}");
+        }
     }
 }

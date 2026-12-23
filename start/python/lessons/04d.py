@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build/generated-src/vmf-main-python"))
 from eu.mihosoft.vmf.tutorial04b.model import Node
-from vmf_runtime import atomic_edit, UndoHistory
+from vmf_runtime import UndoHistory
 
 root = Node(name="Draft")
 appendix = Node(name="Appendix")
@@ -31,7 +31,7 @@ try:
         print(f"After undo: {root.name} (children: {len(root.children)})")
 
         try:
-            with changes.edit(), atomic_edit(root):
+            with changes.atomic_edit():
                 publish()
         except RuntimeError as error:
             if error is not failure:
