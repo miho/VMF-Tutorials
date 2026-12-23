@@ -1,4 +1,6 @@
 """Run the shared topics and cross-language checks from start/."""
+import base64
+import hashlib
 import json
 import re
 import subprocess
@@ -27,6 +29,17 @@ def check_versions():
         require(project, pins.get("Mihosoft.Vmf.Runtime"), f"[{version}]")
         if project.startswith("lessons"):
             require(project, pins.get("Mihosoft.Vmf.Sync"), f"[{version}]")
+    # Different snapshots share their npm version and path. A warm cache can
+    # satisfy an old integrity value even when the pinned bundle has changed.
+    for folder in ("start", "editor", "replay"):
+        lockfile = Path("..") / folder / "package-lock.json"
+        packages = json.loads(lockfile.read_text())["packages"]
+        for name, package in packages.items():
+            if name.startswith("node_modules/@mihosoft/vmf-"):
+                archive = lockfile.parent / package["resolved"].removeprefix("file:")
+                digest = base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode()
+                require(f"{lockfile} {name}", package["integrity"], f"sha512-{digest}")
+
     npm = json.loads(Path("package.json").read_text())["dependencies"]
     python = Path("python/requirements.txt").read_text().splitlines()
     for package in ("runtime", "sync"):
