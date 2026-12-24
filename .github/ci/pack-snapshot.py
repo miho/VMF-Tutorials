@@ -2,9 +2,25 @@
 
 import argparse
 import hashlib
+from io import BytesIO
 from pathlib import Path
 import subprocess
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+
+def check_revision(name, data, revision):
+    # A cached pack can have the correct snapshot version but an older commit.
+    with ZipFile(BytesIO(data)) as package:
+        if name.endswith(".nupkg"):
+            spec, = (p for p in package.namelist() if p.endswith(".nuspec"))
+            repository = ET.fromstring(package.read(spec)).find(".//{*}repository")
+            actual = repository.get("commit") if repository is not None else None
+        else:
+            lines = package.read("META-INF/MANIFEST.MF").decode().splitlines()
+            actual = next((s.split(": ", 1)[1] for s in lines if s.startswith("Build-Revision: ")), None)
+    if actual != revision:
+        raise SystemExit(f"{name} reports {actual}, expected {revision}. Rebuild from clean outputs.")
 
 
 def main():
@@ -29,6 +45,9 @@ def main():
         for suffix in extensions:
             path = f"eu/mihosoft/{group}/{name}/{release}/{name}-{release}{suffix}"
             data = (args.maven / path).read_bytes()
+            # Gradle-built VMF JARs carry Build-Revision. The Maven plugin does not.
+            if group == "vmf" and suffix == ".jar" and name != "vmf-maven-plugin":
+                check_revision(path, data, revision)
             files["maven/" + path] = data
             files["maven/" + path + ".sha1"] = hashlib.sha1(data).hexdigest().encode()
 
@@ -41,7 +60,9 @@ def main():
     build = args.source / "core/build"
     for folder, library in (("target-runtimes", "Runtime"), ("sync-packages", "Sync"), ("generation-tools", "Generation")):
         nuget = f"Mihosoft.Vmf.{library}.{version}.nupkg"
-        files["nuget/" + nuget] = (build / folder / nuget).read_bytes()
+        data = (build / folder / nuget).read_bytes()
+        check_revision(nuget, data, revision)
+        files["nuget/" + nuget] = data
         if library != "Generation":
             npm = f"mihosoft-vmf-{library.lower()}-{version}.tgz"
             wheel = f"mihosoft_vmf_{library.lower()}-{version.replace('-SNAPSHOT', '.dev0')}-py3-none-any.whl"
