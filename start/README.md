@@ -17,6 +17,15 @@ Each guide starts in the `start` directory of this repository. First [prepare th
 | [TypeScript](typescript/README.md) | [main.ts](typescript/main.ts) | `build/typescript.json` |
 | [Python](python/README.md) | [main.py](python/main.py) | `build/python.json` |
 
+## Compare a failed edit
+
+Lesson 04d uses a document whose approval expires when its title changes.
+Each program runs the same command twice. A live edit leaves a published document
+that you can undo. An atomic edit restores the draft and keeps the redo branch.
+Watch when the approval rule runs and when the query reads the new value.
+
+[Java](java/lessons/04d.md) · [C#](lessons/Failure.md) · [TypeScript](typescript/lessons/04d.md) · [Python](python/lessons/04d.md)
+
 ## Read the model
 
 ![Playlist owns Daybreak and Dusk. The currentTrack reference points to Dusk in that same list.](../resources/img/playlist.svg)

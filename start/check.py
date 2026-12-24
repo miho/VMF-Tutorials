@@ -145,6 +145,13 @@ def check_lessons():
     seen = set()
     for i, lesson in enumerate(LESSONS):
         number, guides = lesson.number, lesson.guides
+        # Each program is checked against its own guide below. Also require the
+        # four failed-publish traces to agree, allowing native boolean spelling.
+        if number == "04d":
+            traces = {re.sub(r"\b(True|False)\b", lambda m: m[0].lower(), documented_output(path))
+                      for path in guides.values()}
+            if len(traces) != 1:
+                raise ValueError("The four failed-publish examples disagree about undo or rollback")
         java_class = tasks[number]
         standalone = guides["java"].parent.name.startswith("VMF-Tutorial-")
         sources = {lang: check_snippet(path, lang) for lang, path in guides.items()

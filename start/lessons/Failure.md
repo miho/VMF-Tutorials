@@ -74,6 +74,10 @@ The model declares `@DelegateTo(..., query = true)` on `hasApproval`. Its implem
 
 The model declares `@Length(min = 1)` on `approvedBy`. Both edit forms let you work on a draft. The explicit `root.RequireValid()` at the end of Publish checks the resulting tree. An error throws with diagnostics in `ex.Report.Issues`. Warnings alone pass.
 
+A validation-only list minimum works the same way. Imagine an ordinary list with `@Multiplicity(lower = 1)`. You can clear it and refill it inside one atomic edit. Check after the refill. If the list is still empty and the validation error escapes, VMF restores the original items in order. Without a check, an incomplete draft can commit.
+
+A maintenance rule has a different failure boundary. If the rule itself throws during an atomic edit, even catching its error inside the body cannot make that edit commit. A listener throwing **after** commit leaves the committed state in place.
+
 **Why are there only two `Failed` lines?** `root.Edit(Publish)` groups the entire publish action. Listeners see the title and approver together before Publish continues. The approval check fails, so the first batch reports failure. Undo restores the draft and sends the second batch. The history now offers redo.
 
 Run the same action with `root.AtomicEdit(Publish)`. Inside the body, `root.Featured = appendix` also sets `appendix.FeaturedIn`. When the exception escapes, VMF removes the page entry and tag, clears both ends of the featured link and restores the original tree. Listeners see none of those temporary changes. The failed attempt contributes no batch, undo step or journal operation. Redo still works.

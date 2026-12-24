@@ -67,6 +67,8 @@ Refresh: Published (children: 1)
 
 The batch can also include changes to contained nodes. During Undo, Java reports the appendix's `parent` change to the document as it detaches. The local listener sees only `children` and `name`. Each action still refreshes the tree once.
 
+The next example adds an approval rule to this model. A rule registered with `root.vmf().changes().maintain("name", rule)` writes the dependent value before listeners run. The delegated query `root.hasApproval()` can read that value inside the edit. The command chooses when to check the result with `root.vmf().content().requireValid()`.
+
 An ordinary edit keeps applied writes if the body throws. A later undo is visible to listeners. Use `root.vmf().atomicEdit(publish)` when an approval check can reject the action. That restores the tree, page numbers, tags and both ends of the featured section link before any notification. [Try a failing publish and compare undo with rollback](../start/java/lessons/04d.md).
 
 > **Try it**
