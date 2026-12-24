@@ -49,7 +49,7 @@ var method = object.vmf().reflect().methodByName("computeSum").orElseThrow();
 var result = method.invoke(); // 5
 ```
 
-The program checks that the direct and reflective calls agree. For overloaded methods, [look up the exact signature](https://github.com/miho/VMF/blob/2031e015/docs/reflective-methods.md#java).
+The program checks that the direct and reflective calls agree. For overloaded methods, [look up the exact signature](https://github.com/miho/VMF/blob/0bffe7c4/docs/reflective-methods.md#java).
 
 ## Run the lesson
 

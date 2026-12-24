@@ -157,7 +157,7 @@ All 29 numbered projects, the playlist course and the Flow, Sync and Replay edit
 This checkout uses an unpublished candidate. With the archive supplied for this build, run the following command at the root of VMF-Tutorials.
 
 ```sh
-python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-2031e015.zip
+python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-9b272ee8.zip
 ```
 
 The [setup script](config/prepare-vmf.py) verifies the archive's SHA-256 digest and unpacks it into `.vmf/`. If you have the prepared checkout, run `python config/prepare-vmf.py` to reuse its cache. Regenerate your models when the candidate changes. Run `npm ci` in each Node project and reinstall the pinned wheels using `python -m pip install --force-reinstall -r python/requirements.txt` from `start`.
@@ -166,9 +166,30 @@ The [setup script](config/prepare-vmf.py) verifies the archive's SHA-256 digest 
 - [Validate before committing an edit](start/java/lessons/04d.md) and [publish verified segments](VMF-Tutorial-17/README.md) with the pinned snapshot.
 - [Typed properties](start/lessons/Properties.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion](VMF-Tutorial-04b/README.md) and [Sync](#sync) are previews.
 
-Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/2031e015/examples/sync). The exercises use the core runtime and optional Sync packages.
+Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/0bffe7c4/examples/sync). The exercises use the core runtime and optional Sync packages.
 
 For local development, all Gradle projects accept `-PvmfLocal` to check Maven Local first for VMF and VCollections.
+
+## Upgrading from VMF 0.6
+
+Start with the matching generator and runtime from the [same bundle](#vmf-versions).
+Regenerate the models in every language you use. Keep the build plugin and any
+Sync packages on that version too.
+
+Try publishing a draft without approval. The command adds an appendix before
+validation fails. Pick the outcome your application needs.
+
+| Run the example | Keep the appendix for the user to undo | Roll back before listeners see the change |
+|---|---|---|
+| [Java](start/java/lessons/04d.md) | `root.vmf().edit(publish)` | `root.vmf().atomicEdit(publish)` |
+| [C#](start/lessons/Failure.md) | `root.Edit(Publish)` | `root.AtomicEdit(Publish)` |
+| [TypeScript](start/typescript/lessons/04d.md) | `root.vmfChanges.edit(publish)` | `root.vmfChanges.atomicEdit(publish)` |
+| [Python](start/python/lessons/04d.md) | `root.vmf_changes.edit(publish)` | `root.vmf_changes.atomic_edit(publish)` |
+
+The Python and TypeScript helper `edit(root, publish)` in 0.6 rolled back on failure.
+Remove its import and use the last column to retain rollback on supported trees.
+Java and C# keep their existing grouping behavior. Open [one history](VMF-Tutorial-04/README.md)
+per document. Both calls group a successful publish into one undo step.
 
 ## Run every tutorial
 

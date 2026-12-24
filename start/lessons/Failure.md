@@ -76,7 +76,9 @@ Both calls group a successful publish into one undo step with history open. Use 
 
 **Why add the appendix first?** Both ends of a two-way reference must belong to the same atomic root when you connect them. That includes anyone who would lose an existing link. A link to another document is rejected before either end changes.
 
-This snapshot also supports ordered sets and sets of model objects, including contained objects. VMF tracks model writes without cloning the tree. Keep files and messages outside the edit. [See the supported model types and guarantees](https://github.com/miho/VMF/blob/main/docs/observing-models.md#edit-and-rollback).
+This snapshot also supports ordered sets and sets of model objects, including contained objects. VMF tracks model writes without cloning the tree. Keep files and messages outside the edit. [See the supported model types and guarantees](https://github.com/miho/VMF/blob/0bffe7c4/docs/observing-models.md#edit-and-rollback).
+
+**Upgrading from 0.6** · Regenerate your models. Keep `root.Edit(Publish)` for live grouping. Use `root.AtomicEdit(Publish)` when a failed approval check must remove the appendix silently.
 
 > **Try it**
 >

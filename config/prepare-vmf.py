@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = next(line.split("=", 1)[1] for line in
                (ROOT / "config/common.properties").read_text().splitlines()
                if line.startswith("vmf.version="))
-REVISION = "2031e015"
-SHA256 = "dad37b3d0dae360f255e1faf655ff4bd314191f04d32d3f70321c4824a9c7a77"
+REVISION = "9b272ee8"
+SHA256 = "4144d9d1fed4952bad918e155ce8eb0208d059fc02ce2944d1cf3acba435f377"
 BUNDLE = f"vmf-{VERSION}-{REVISION}.zip"
 
 
