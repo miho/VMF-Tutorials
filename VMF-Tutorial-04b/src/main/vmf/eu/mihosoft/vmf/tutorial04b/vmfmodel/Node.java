@@ -4,6 +4,7 @@ import eu.mihosoft.vcollections.VMap;
 import eu.mihosoft.vmf.core.Container;
 import eu.mihosoft.vmf.core.Contains;
 import eu.mihosoft.vmf.core.Keyed;
+import eu.mihosoft.vmf.core.Length;
 import eu.mihosoft.vmf.core.Refers;
 
 import java.util.Set;
@@ -11,6 +12,8 @@ import java.util.Set;
 interface Node {
 
     String getName();
+
+    @Length(min = 1) String getApprovedBy();
 
     @Contains(opposite = "parent")
     @Keyed(by = "name")

@@ -204,6 +204,18 @@ function clearLink() {
     canvas.querySelector(".port.target")?.classList.remove("target");
 }
 
+function insert(item: Item) {
+    const previous = selection;
+    selection = new Set([item]);
+    try {
+        session.add(item);
+    } catch (error) {
+        selection = previous;
+        refresh();
+        notify(error instanceof Error ? error.message : "Could not add this item.");
+    }
+}
+
 function connect(target: Step, port: Port | null = null) {
     if (!source) {
         tool("connect");
@@ -220,7 +232,7 @@ function connect(target: Step, port: Port | null = null) {
         // Dragging a different pair of ports reroutes the same link, preserving its label.
         if ((fromPort && fromPort !== existing.fromPort) || (port && port !== existing.toPort)) {
             selection = new Set([existing]);
-            session.edit(() => {
+            session.document.vmfChanges.atomicEdit(() => {
                 if (fromPort) existing.fromPort = fromPort;
                 if (port) existing.toPort = port;
             });
@@ -231,8 +243,7 @@ function connect(target: Step, port: Port | null = null) {
         return;
     }
     const arrow = link(start, target, "", fromPort, port);
-    selection = new Set([arrow]);
-    session.edit(() => session.document.arrows.add(arrow));
+    insert(arrow);
 }
 
 const newName = (kind: string) => "New " + kind.toLowerCase();
@@ -254,8 +265,7 @@ function add(kind: string, point?: Point) {
     tool("select");
     showPanel();
     const item = step(kind, newName(kind), x, y);
-    selection = new Set([item]);
-    session.edit(() => session.document.steps.add(item));
+    insert(item);
     if (!point) fit(steps());
 }
 

@@ -46,6 +46,16 @@ export class Session {
     // A standalone write is undoable, but only an explicit edit requests a completion batch.
     edit = (action: () => void) => this.document.vmfChanges.edit(action);
 
+    // Check the new item without blocking unrelated work on an unfinished draft.
+    add(item: Item) {
+        this.document.vmfChanges.atomicEdit(() => {
+            if (item instanceof Step) this.document.steps.add(item);
+            else this.document.arrows.add(item);
+            item.requireValid();
+            validateDiagram(this.document);
+        });
+    }
+
     move(positions: ReadonlyMap<Step, Point>) {
         this.edit(() => {
             for (const [step, point] of positions) {
@@ -57,13 +67,14 @@ export class Session {
 
     remove(selection: ReadonlySet<Item>) {
         const { arrows, steps } = this.document;
-        this.edit(() => {
+        this.document.vmfChanges.atomicEdit(() => {
             // Visit each link once, even when both ends and the link are selected.
             for (const edge of [...arrows]) {
                 if (selection.has(edge) || selection.has(edge.from!) || selection.has(edge.to!))
                     arrows.remove(edge);
             }
             for (const item of selection) if (item instanceof Step) steps.remove(item);
+            validateDiagram(this.document);
         });
     }
 

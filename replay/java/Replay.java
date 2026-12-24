@@ -25,13 +25,14 @@ public class Replay {
         // Publish the move and rename as one frame on the same live model.
         try (var recorder = JournalRecorder.open(live, binding, id, sequence)) {
             var step = live.getSteps().get(0);
-            live.vmf().changes().edit(() -> {
+            live.vmf().atomicEdit(() -> {
                 step.setName(args[2]);
                 step.setX(step.getX() + 80);
                 step.setY(step.getY() + 40);
+                step.vmf().content().requireValid();
             });
             file.withArray("frames").addObject().put("label", "Java · " + args[2])
-                    .set("journal", json.valueToTree(recorder.finish()));
+                    .set("journal", json.valueToTree(recorder.publishSegment().orElseThrow()));
         }
         json.writeValue(Path.of(args[1]).toFile(), file);
     }

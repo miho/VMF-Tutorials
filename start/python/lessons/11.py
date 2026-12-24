@@ -13,9 +13,10 @@ with UndoHistory.open(working) as history, JournalRecorder.open(working, journal
     working.title = "Afterglow"
     recorder.publish_frame()
     history.undo()
-    recorder.publish_frame()
+    first = recorder.publish_segment()
     history.redo()
-    text = recorder.finish()
+    last = recorder.finish()
 
-model, sequence = journal.replay(original, 0, text)
+restored, position = journal.replay(original, 0, first)
+model, sequence = journal.replay(restored, position, last)
 print(original.title, "->", model.title, "at", sequence)

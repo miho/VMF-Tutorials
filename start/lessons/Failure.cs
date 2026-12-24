@@ -5,9 +5,8 @@ static partial class Lessons
 {
     public static void Failure()
     {
-        var root = new Node { Name = "Draft" };
+        var root = new Node { Name = "Draft", ApprovedBy = "" };
         var appendix = new Node { Name = "Appendix" };
-        var failure = new InvalidOperationException("Missing approval");
         void Publish()
         {
             root.Name = "Published";
@@ -15,7 +14,7 @@ static partial class Lessons
             root.Pages.Put("Appendix", 12);
             root.Tags.Add("public");
             root.Featured = appendix;
-            throw failure;
+            root.RequireValid();
         }
         using var done = root.VmfChanges.AfterEdit(batch =>
             Console.WriteLine($"Failed: {batch.Failure != null}"));
@@ -24,7 +23,7 @@ static partial class Lessons
         {
             root.Edit(Publish);
         }
-        catch (InvalidOperationException ex) when (ex == failure)
+        catch (ModelValidationException ex) when (!ex.Report.IsValid)
         {
             Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
             Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
@@ -36,7 +35,7 @@ static partial class Lessons
         {
             root.AtomicEdit(Publish);
         }
-        catch (InvalidOperationException ex) when (ex == failure)
+        catch (ModelValidationException ex) when (!ex.Report.IsValid)
         {
             Console.WriteLine($"After rollback: {root.Name} (children: {root.Children.Count})");
             Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));

@@ -44,7 +44,7 @@ The editor and the project share [Diagram.java](https://github.com/miho/VMF-Tuto
 
 The diagram, steps and connections each declare an `@Id`. All four languages use those IDs directly. Move a step in the editor and open **Journal**. Both coordinate writes target the same step ID.
 
-Each example checks the checkpoint ID and sequence during replay. It opens a `JournalRecorder` on the resulting live model at the last sequence. Finishing the recorder publishes the pending edit and verifies the whole graph. The browser keeps the recorder open across edits so it can reuse the verified IDs and relationships for moves and renames.
+Each example checks the checkpoint ID and sequence during replay. It opens a `JournalRecorder` on the resulting live model at the last sequence. The move and rename run in one `atomicEdit`. The example calls `requireValid` on the edited step before commit. It then calls `publishSegment` to get a verified journal starting at that sequence. The browser keeps the recorder open across edits so it can reuse the verified IDs and relationships for moves and renames.
 
 Use a version 2 `vmf-flow-recording` file from the current editor. Earlier recordings are unsupported. The example uses version 2 of the Flow model and the same VMF V1 JSON journal format. The file wraps a snapshot and a list of labeled journals. Each journal starts from the previous result. A frame that undoes a deletion includes the restored objects' definitions.
 

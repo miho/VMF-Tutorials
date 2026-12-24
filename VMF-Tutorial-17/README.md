@@ -12,7 +12,7 @@ To keep a document and its outline in sync, [connect the two models](../VMF-Tuto
 
 ## Check the model before recording
 
-Mark the root with `@PortableJournal` from `eu.mihosoft.vmf.core`. The generator checks the same declaration for Java, C#, TypeScript and Python. Remove `@Id` from `Document` and generation tells you which type needs a string ID. Ordered tags work. A map of tags would require the extended journal.
+Mark the root with `@PortableJournal` from `eu.mihosoft.vmf.core`. The generator checks the same declaration for Java, C#, TypeScript and Python. Remove `@Id` from `Document` and generation tells you which type needs a string ID. You can record ordered tags, a set of unique tags or a managed map with string keys.
 
 Only opt in for roots you plan to exchange with the default binding. VMF still checks actual ID values, references and replay when you record. The annotation does not publish frames.
 
@@ -96,12 +96,13 @@ try (var history = UndoHistory.open(working);
     working.setTitle("Afterglow");
     recorder.publishFrame();
     history.undo();
-    recorder.publishFrame();
+    var first = recorder.publishSegment().orElseThrow();
     history.redo();
-    var journal = recorder.finish();
-    var replay = JournalReplayer.replay(original, binding, "start", 0, journal);
+    var last = recorder.finish();
+    var restored = JournalReplayer.replay(original, binding, "start", 0, first);
+    var replay = JournalReplayer.replay(restored, binding, "start", 2, last);
     System.out.println(original.getTitle() + " -> " + replay.getTitle()
-            + " at " + journal.transactions().size());
+            + " at " + last.transactions().get(0).sequence());
 }
 ```
 
@@ -109,13 +110,15 @@ try (var history = UndoHistory.open(working);
 Dusk -> Afterglow at 3
 ```
 
-The first frame changes **Dusk** to **Afterglow**. The second restores **Dusk**. Finishing the recorder publishes the pending redo as frame 3. Replay reads the original checkpoint at sequence 0 and returns a fresh track. The original still says **Dusk**.
+A **frame** groups writes. A **segment** is a journal you can send to another reader while the recorder stays open. `publishFrame()` marks the rename as frame 1. `publishSegment()` includes that frame and publishes the undo as frame 2. `finish()` returns just the redo at sequence 3 and closes the recorder.
+
+The first replay starts at sequence 0. The second needs the resulting model **at sequence 2**, even though the title says **Dusk** again. The checkpoint ID stays the same. Publishing with no new frames returns an empty result and leaves the position alone.
 
 Keep one recorder open across the three actions. VMF checks each frame on the same private copy. In Replay, the diagram, steps and connections each declare an `@Id`. When you move a step, VMF reuses the verified IDs and relationships. Adding or removing a step triggers full verification.
 
-After a deletion, Replay starts a fresh recorder. If you press **Undo**, the new frame includes the deleted step and its connections. A reader can restore them without looking up earlier frames.
+**Try a structural edit in Replay.** Delete **Review article**, press **Undo**, save the recording and reopen it. Step back once. The deletion and the restoration each occupy one slider position. The restoration segment carries the step and its connections, so a reader can start from the diagram just after deletion.
 
-Try removing the two explicit publication calls. The three writes now share one frame. The live undo steps stay the same.
+All four targets can exchange maps, unordered sets and two-way references through JSON and Protobuf. Use non-floating keys and unordered set members for portable membership. [See the portable journal rules](https://github.com/miho/VMF/blob/main/docs/change-journal.md#portable-journal-formats).
 
 ## Continue a browser recording
 

@@ -56,6 +56,10 @@ async function check(browser) {
                 assert.ok(await demo.isVisible(), key);
                 assert.equal(await demo.getAttribute("target"), "_blank");
             }
+            if (lesson === "04d" || lesson === "11") {
+                const text = await page.locator("article").innerText();
+                assert.match(text, lesson === "04d" ? /require_?valid\(/i : /publish_?segment\(/i, key);
+            }
             if (lesson === "04b") {
                 const output = await page.locator("article").innerText();
                 assert.deepEqual(output.match(/^Refresh: .+$/gm), [

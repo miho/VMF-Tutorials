@@ -20,11 +20,11 @@ Press **Play** in [Replay](https://miho.github.io/VMF-Tutorials/replay/) to buil
 
 Move **Review article** diagonally. **Journal** shows both coordinate writes in one frame. Press **Undo**. The step moves back, and the recording grows by one frame. Rename the step. The live redo branch disappears, but the timeline can still replay the move and its undo.
 
-The [recording code](recording.ts) uses the same `UndoHistory` as Flow. Plain edits, undo and redo all write to the live diagram. A single `JournalRecorder` stays open across moves, renames and additions. Each `afterEdit` calls `publishFrame()` and supplies the label. Playback calls `replay` on a separate copy.
+The [recording code](recording.ts) uses the same `UndoHistory` as Flow. Plain edits, undo and redo all write to the live diagram. A single `JournalRecorder` stays open across moves, renames and additions. Each `afterEdit` calls `publishSegment()` and supplies the label. Playback calls `replay` on a separate copy.
 
 The [model](src/main/vmf/flow/vmfmodel/Diagram.java) declares a string `@Id` for the diagram, each step and each connection. Rerouting a connection keeps its ID. Moving a step or editing a label reuses the verified IDs and relationships. VMF still checks the live and replayed values independently. Structural edits trigger full verification.
 
-Each slider step can be replayed independently from the previous diagram. After a removal the editor opens a fresh recorder at the same sequence so undo includes the deleted object's definition.
+Each slider step can be replayed independently from the previous diagram. The same recorder stays open. Each call to `publishSegment()` verifies the pending group and hands Replay a journal based at the previous sequence. Undo after deletion includes the restored object definitions.
 
 **Journal → Save recording** exports the checkpoint and all frames, including deleted content. Replay accepts version 2 recordings. Reopen one to continue recording with an empty undo history. **Save diagram** exports the current state alone. Opening a diagram starts at frame zero and assigns missing IDs to older diagrams and connections.
 
@@ -50,7 +50,7 @@ The **Privacy** notice explains browser caching and [GitHub Pages IP logging](ht
 
 The [model](src/main/vmf/flow/vmfmodel/Diagram.java) declares containment, references, IDs, field labels and validation constraints. The TypeScript generator supplies the classes used by the [editing code](diagram.ts).
 
-1. [Pointer handling](app.ts) previews the positions while you drag. On release, `Session.move` changes both coordinates of every selected step in one `edit`. Deletion groups the steps and their incident connections the same way. Selection, panning and theme changes leave history alone.
+1. [Pointer handling](app.ts) previews the positions while you drag. On release, `Session.move` changes both coordinates of every selected step in one `edit`. `Session.remove` uses `atomicEdit` for steps and their connections. `Session.add` checks a new item with `requireValid()` inside the atomic body. Other fields can stay in draft form. Selection, panning and theme changes leave history alone.
 2. One `UndoHistory` tracks up to 100 actions. The app opens it once per document. Undo and redo call that history directly.
 3. The root's `afterEdit` callback redraws the [canvas](graph.ts), outline and [inspector](inspector.ts). The inspector reads `vmfType.properties` and the model's `field` annotations. `validate()` supplies the issues. Even single-field commands use `edit` to request a completion callback.
 4. `ModelSnapshot` writes and reads the graph. Connections point to step objects, so loading resolves both ends back to the same objects the outline displays. The model remembers any ports you picked. The [drawing code](routing.ts) computes the bends, including for older files without port choices.

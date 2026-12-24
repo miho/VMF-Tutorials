@@ -57,26 +57,12 @@ export class Recording {
 
     close() { this.recorder?.close(); }
 
-    // Keep the live verifier between edits. Each slider position still needs a
-    // standalone V1 document so the other three runtimes can replay it directly.
+    // VMF verifies each action and carries the correct definitions into the next segment.
     private append(label: string, live: Diagram) {
-        const frame = this.recorder!.publishFrame();
-        if (!frame) return;
-        const text = JSON.stringify({
-            format: "vmf-journal", version: 1,
-            model: { id: this.journal.model, version: this.journal.version },
-            root: this.journal.rootId(live),
-            base: { checkpoint: this.journal.checkpoint, sequence: frame.sequence - 1 },
-            transactions: [frame]
-        });
+        const text = this.recorder!.publishSegment();
+        if (!text) return;
         this.frames.push({ label, text });
         this.extendBounds(live);
-        // A recorder remembers detached objects. Rotate after removal so an
-        // undo or reconnect includes the full definition in its own segment.
-        if (frame.operations.some(op => op.kind === "LIST_REMOVE" || op.kind === "LIST_SET")) {
-            this.close();
-            this.attach(live);
-        }
     }
 
     capture(command: string, live: Diagram, changes: readonly ModelChange[]) {
@@ -143,8 +129,11 @@ export class Recording {
         recording.attach(live);
         for (const [i, arrow] of arrows.entries()) {
             const step = steps[i + 1];
-            if (step) live.steps.add(step);
-            live.arrows.add(arrow);
+            live.vmfChanges.atomicEdit(() => {
+                if (step) live.steps.add(step);
+                live.arrows.add(arrow);
+                live.requireValid();
+            });
             const label = step ? "Added " + step.name : "Connected " + arrow.from!.name + " → " + arrow.to!.name;
             recording.append(label, live);
         }

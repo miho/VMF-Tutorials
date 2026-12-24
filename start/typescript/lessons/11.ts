@@ -10,10 +10,11 @@ try {
     working.title = "Afterglow";
     recorder.publishFrame();
     history.undo();
-    recorder.publishFrame();
+    const first = recorder.publishSegment()!;
     history.redo();
-    const text = recorder.finish();
-    const { model, sequence } = journal.replay(original, 0, text);
+    const last = recorder.finish();
+    const restored = journal.replay(original, 0, first);
+    const { model, sequence } = journal.replay(restored.model, restored.sequence, last);
     console.log(original.title + " -> " + model.title, "at", sequence);
 } finally {
     recorder.close();

@@ -17,8 +17,9 @@
 <dialog id="journal-dialog" aria-labelledby="journal-title">
   <button type="button" id="close-journal" autofocus>Close ×</button>
   <h2 id="journal-title">Recording</h2>
-  <p>Each edit becomes one frame. <code>UndoHistory</code> moves through the live edits. <code>ChangeRecorder</code> captures the resulting changes, including undo and redo. <code>Journal</code> replays them on a separate diagram.</p>
+  <p><code>UndoHistory</code> moves through live edits. <code>JournalRecorder</code> records each action, including undo and redo. Replay calls <code>publishSegment()</code> after each action and plays the result on a separate diagram.</p>
   <h3 id="frame-title"></h3>
+  <p class="hint" id="segment-summary"></p>
   <pre id="frame-json" tabindex="0"></pre>
   <p>A recording includes the starting diagram and every frame, even deleted content and edits you undid. Use <strong>Open</strong> in Replay to play it again.</p>
   <div class="journal-actions">

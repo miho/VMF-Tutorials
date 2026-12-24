@@ -86,7 +86,8 @@ export class WorkSync {
     }
 
     editCard(card: Card, action: () => void) {
-        this.board.vmfChanges.edit(action);
+        // Commit locally before asking Sync to propagate the change to the diagram.
+        this.board.vmfChanges.atomicEdit(action);
         if (card.done) this.completed.add(card.key!);
         else this.completed.delete(card.key!);
         this.pending.add("board");

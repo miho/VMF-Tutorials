@@ -16,12 +16,13 @@ public class Journal {
             working.setTitle("Afterglow");
             recorder.publishFrame();
             history.undo();
-            recorder.publishFrame();
+            var first = recorder.publishSegment().orElseThrow();
             history.redo();
-            var journal = recorder.finish();
-            var replay = JournalReplayer.replay(original, binding, "start", 0, journal);
+            var last = recorder.finish();
+            var restored = JournalReplayer.replay(original, binding, "start", 0, first);
+            var replay = JournalReplayer.replay(restored, binding, "start", 2, last);
             System.out.println(original.getTitle() + " -> " + replay.getTitle()
-                    + " at " + journal.transactions().size());
+                    + " at " + last.transactions().get(0).sequence());
         }
     }
 }

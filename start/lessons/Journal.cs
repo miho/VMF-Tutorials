@@ -14,11 +14,11 @@ static partial class Lessons
         working.Title = "Afterglow";
         recorder.PublishFrame();
         history.Undo();
-        recorder.PublishFrame();
+        var first = recorder.PublishSegment() ?? throw new InvalidOperationException();
         history.Redo();
-        var journal = recorder.Finish();
-        var replay = JournalReplayer.Replay(original, binding, "start", 0,
-            journal, ModelSnapshot.Registry);
-        Console.WriteLine($"{original.Title} -> {replay.Title} at {journal.Transactions.Count}");
+        var last = recorder.Finish();
+        var restored = JournalReplayer.Replay(original, binding, "start", 0, first, ModelSnapshot.Registry);
+        var replay = JournalReplayer.Replay(restored, binding, "start", 2, last, ModelSnapshot.Registry);
+        Console.WriteLine($"{original.Title} -> {replay.Title} at {last.Transactions[0].Sequence}");
     }
 }

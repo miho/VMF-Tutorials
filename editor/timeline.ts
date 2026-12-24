@@ -37,7 +37,13 @@ export class Timeline {
             this.pause();
             const frame = this.recording.frames[this.position - 1];
             el("frame-title").textContent = frame ? "Frame " + this.position + " · " + frame.label : "Starting checkpoint";
-            el("frame-json").textContent = JSON.stringify(JSON.parse(frame?.text ?? ModelSnapshot.write(this.recording.checkpoint)), null, 2);
+            const data = JSON.parse(frame?.text ?? ModelSnapshot.write(this.recording.checkpoint));
+            const transaction = data.transactions?.[0];
+            el("segment-summary").textContent = frame
+                ? `Sequence ${data.base.sequence} → ${transaction.sequence} · ${transaction.operations.length} ` +
+                    (transaction.operations.length === 1 ? "operation" : "operations")
+                : "Sequence 0 · The diagram before the first edit";
+            el("frame-json").textContent = JSON.stringify(data, null, 2);
             dialog.showModal();
             el("frame-json").scrollTop = 0;
         };

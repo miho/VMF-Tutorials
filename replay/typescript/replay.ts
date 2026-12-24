@@ -13,12 +13,13 @@ for (const [sequence, entry] of file.frames.entries()) {
 const recorder = JournalRecorder.open(live, journal, file.frames.length);
 try {
     const step = live.steps.at(0)!;
-    live.vmfChanges.edit(() => {
+    live.vmfChanges.atomicEdit(() => {
         step.name = name;
         step.x += 80;
         step.y += 40;
+        step.requireValid();
     });
-    file.frames.push({ label: "TypeScript · " + name, journal: JSON.parse(recorder.finish()) });
+    file.frames.push({ label: "TypeScript · " + name, journal: JSON.parse(recorder.publishSegment()!) });
 } finally {
     recorder.close();
 }

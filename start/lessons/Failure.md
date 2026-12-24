@@ -2,14 +2,13 @@
 
 [All topics](../../README.md#topics) · [Previous](Nested.md) · [Next](Traverse.md)
 
-**Preview** · Publish adds an appendix on page 12, tags the draft as public and features the appendix. Approval then fails. What will a listener see?
+**Preview** · Publish adds an appendix on page 12, tags the draft as public and features the appendix. The approver field is still empty. What will a listener see?
 
 [Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Failure.cs](Failure.cs)
 
 ```csharp
-var root = new Node { Name = "Draft" };
+var root = new Node { Name = "Draft", ApprovedBy = "" };
 var appendix = new Node { Name = "Appendix" };
-var failure = new InvalidOperationException("Missing approval");
 void Publish()
 {
     root.Name = "Published";
@@ -17,7 +16,7 @@ void Publish()
     root.Pages.Put("Appendix", 12);
     root.Tags.Add("public");
     root.Featured = appendix;
-    throw failure;
+    root.RequireValid();
 }
 using var done = root.VmfChanges.AfterEdit(batch =>
     Console.WriteLine($"Failed: {batch.Failure != null}"));
@@ -26,7 +25,7 @@ try
 {
     root.Edit(Publish);
 }
-catch (InvalidOperationException ex) when (ex == failure)
+catch (ModelValidationException ex) when (!ex.Report.IsValid)
 {
     Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
     Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
@@ -38,7 +37,7 @@ try
 {
     root.AtomicEdit(Publish);
 }
-catch (InvalidOperationException ex) when (ex == failure)
+catch (ModelValidationException ex) when (!ex.Report.IsValid)
 {
     Console.WriteLine($"After rollback: {root.Name} (children: {root.Children.Count})");
     Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
@@ -64,6 +63,8 @@ Appendix found: False
 Pages: 0, tags: 0, still featured: False
 Can redo: True
 ```
+
+The draft starts with a blank approver. The model declares `@Length(min = 1)` on `approvedBy`. Both edit forms let you work on a draft. The explicit `root.RequireValid()` at the end of Publish checks the resulting tree. An error throws with diagnostics in `ex.Report.Issues`. Warnings alone pass.
 
 **Why are there only two `Failed` lines?** `root.Edit(Publish)` groups the entire publish action. Listeners see each write immediately. The approval check fails, so the first batch reports failure. Undo restores the draft and sends the second batch. The history now offers redo.
 

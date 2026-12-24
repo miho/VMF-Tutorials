@@ -1,28 +1,28 @@
 package lessons;
 
+import eu.mihosoft.vmf.runtime.core.ModelValidationException;
 import eu.mihosoft.vmf.runtime.core.UndoHistory;
 import eu.mihosoft.vmf.tutorial04b.Node;
 
 public class Failure {
     public static void main(String[] args) {
-        var root = Node.newBuilder().withName("Draft").build();
+        var root = Node.newBuilder().withName("Draft").withApprovedBy("").build();
         var appendix = Node.newBuilder().withName("Appendix").build();
-        var failure = new IllegalStateException("Missing approval");
         Runnable publish = () -> {
             root.setName("Published");
             root.getChildren().add(appendix);
             root.getPages().put("Appendix", 12);
             root.getTags().add("public");
             root.setFeatured(appendix);
-            throw failure;
+            root.vmf().content().requireValid();
         };
         var done = root.vmf().changes().afterEdit(batch ->
                 System.out.println("Failed: " + batch.failure().isPresent()));
         try (var history = UndoHistory.open(root)) {
             try {
                 root.vmf().edit(publish);
-            } catch (IllegalStateException ex) {
-                if (ex != failure) throw ex;
+            } catch (ModelValidationException ex) {
+                if (ex.getReport().isValid()) throw ex;
                 System.out.printf("%s (children: %d)%n", root.getName(), root.getChildren().size());
                 System.out.println("Appendix found: " + root.findChildrenByName("Appendix").isPresent());
             }
@@ -31,8 +31,8 @@ public class Failure {
 
             try {
                 root.vmf().atomicEdit(publish);
-            } catch (IllegalStateException ex) {
-                if (ex != failure) throw ex;
+            } catch (ModelValidationException ex) {
+                if (ex.getReport().isValid()) throw ex;
                 System.out.printf("After rollback: %s (children: %d)%n", root.getName(), root.getChildren().size());
                 System.out.println("Appendix found: " + root.findChildrenByName("Appendix").isPresent());
                 System.out.printf("Pages: %d, tags: %d, still featured: %b%n",

@@ -16,14 +16,15 @@ foreach (var entry in frames)
 
 using var recorder = JournalRecorder<Diagram>.Open(live, ModelSnapshot.Registry, binding, id, sequence);
 var step = live.Steps[0]!;
-live.Edit(() =>
+live.AtomicEdit(() =>
 {
     step.Name = args[2];
     step.X += 80;
     step.Y += 40;
+    step.RequireValid();
 });
 frames.Add(new JsonObject {
     ["label"] = "C# · " + args[2],
-    ["journal"] = JsonNode.Parse(JournalJson.Write(recorder.Finish()))
+    ["journal"] = JsonNode.Parse(JournalJson.Write(recorder.PublishSegment() ?? throw new InvalidOperationException()))
 });
 File.WriteAllText(args[1], file.ToJsonString());

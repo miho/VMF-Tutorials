@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Arrow, Session, Step, step } from "./diagram.js";
+import { Arrow, Session, Step, link, step } from "./diagram.js";
 import { Recording } from "./recording.js";
 
 const sample = Recording.open(readFileSync("../replay/article.json", "utf8"));
@@ -37,18 +37,39 @@ try {
     assert.ok(indexed.has(Arrow) && !indexed.has(Step));
 
     indexed.clear();
-    session.edit(() => live.steps.add(step("Task", "Proofread", 30, 40)));
+    session.add(step("Task", "Proofread", 30, 40));
     assert.ok(indexed.has(Arrow), "Adding a step must check the full graph");
     indexed.clear();
     session.edit(() => review.name = "Review again");
     assert.ok(!indexed.has(Arrow), "Scalar verification resumes after the structural edit");
+
+    const start = recording.frames.length;
+    const beforeDelete = session.save();
+    const outside = step("Task", "Outside", 0, 0);
+    assert.throws(() => session.add(step("Task", "", 0, 0)), { name: "ModelValidationError" });
+    assert.throws(() => session.add(link(review, outside)), /outside this diagram/);
+    assert.equal(recording.frames.length, start);
+    assert.equal(session.save(), beforeDelete);
+    session.remove(new Set([review, arrow]));
+    assert.equal(recording.frames.length, start + 1);
+    const removed = session.save();
+    assert.equal(session.history.undo(), "applied");
+    assert.equal(session.save(), beforeDelete);
+    assert.equal(session.history.redo(), "applied");
+    assert.equal(session.save(), removed);
+    const reopened = Recording.open(recording.save());
+    assert.equal(reopened.recording.frames.length, start + 3);
+    const restored = reopened.recording.seek(start + 2).model;
+    assert.equal(restored.steps.at(1).id, review.id);
+    assert.ok([...restored.arrows].some(edge => edge.to === restored.steps.at(1)));
+    assert.equal(session.history.undo(), "applied");
 
     // Bypass notifications on an unrelated object. Verification must still reject the frame.
     const before = recording.frames.length;
     Object.defineProperty(live.arrows.at(0), "label", { value: "Missed edit" });
     assert.throws(() => session.edit(() => review.x++), /Uncaptured journal edit/);
     assert.equal(recording.frames.length, before);
-    console.log("Verified scalar edits, full structural verification and rejection of a missed edit.");
+    console.log("Verified draft edits, rejected insertions, delete, undo, redo, reopening and missed writes.");
 } finally {
     registry.typeForClass = lookup;
     session.close();

@@ -18,12 +18,12 @@ using var recorder = JournalRecorder<Track>.Open(
 working.Title = "Afterglow";
 recorder.PublishFrame();
 history.Undo();
-recorder.PublishFrame();
+var first = recorder.PublishSegment() ?? throw new InvalidOperationException();
 history.Redo();
-var journal = recorder.Finish();
-var replay = JournalReplayer.Replay(original, binding, "start", 0,
-    journal, ModelSnapshot.Registry);
-Console.WriteLine($"{original.Title} -> {replay.Title} at {journal.Transactions.Count}");
+var last = recorder.Finish();
+var restored = JournalReplayer.Replay(original, binding, "start", 0, first, ModelSnapshot.Registry);
+var replay = JournalReplayer.Replay(restored, binding, "start", 2, last, ModelSnapshot.Registry);
+Console.WriteLine($"{original.Title} -> {replay.Title} at {last.Transactions[0].Sequence}");
 ```
 
 After [C# setup](../csharp/README.md#run-the-player), run [Journal.cs](Journal.cs) from `start`.
@@ -36,13 +36,15 @@ dotnet run --project lessons -- 11
 Dusk -> Afterglow at 3
 ```
 
-The first frame changes **Dusk** to **Afterglow**. The second restores **Dusk**. Finishing the recorder publishes the pending redo as frame 3. Replay reads the original checkpoint at sequence 0 and returns a fresh track. The original still says **Dusk**.
+A **frame** groups writes. A **segment** is a journal you can send to another reader while the recorder stays open. `PublishFrame()` marks the rename as frame 1. `PublishSegment()` includes that frame and publishes the undo as frame 2. `Finish()` returns just the redo at sequence 3 and closes the recorder.
+
+The first replay starts at sequence 0. The second needs the resulting model **at sequence 2**, even though the title says **Dusk** again. The checkpoint ID stays the same. Publishing with no new frames returns an empty result and leaves the position alone.
 
 Keep one recorder open across the three actions. VMF checks each frame on the same private copy. In Replay, the diagram, steps and connections each declare an `@Id`. When you move a step, VMF reuses the verified IDs and relationships. Adding or removing a step triggers full verification.
 
-After a deletion, Replay starts a fresh recorder. If you press **Undo**, the new frame includes the deleted step and its connections. A reader can restore them without looking up earlier frames.
+**Try a structural edit in Replay.** Delete **Review article**, press **Undo**, save the recording and reopen it. Step back once. The deletion and the restoration each occupy one slider position. The restoration segment carries the step and its connections, so a reader can start from the diagram just after deletion.
 
-Try removing the two explicit publication calls. The three writes now share one frame. The live undo steps stay the same.
+All four targets can exchange maps, unordered sets and two-way references through JSON and Protobuf. Use non-floating keys and unordered set members for portable membership. [See the portable journal rules](https://github.com/miho/VMF/blob/main/docs/change-journal.md#portable-journal-formats).
 
 ## Continue a browser recording
 

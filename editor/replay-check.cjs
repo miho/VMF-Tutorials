@@ -29,6 +29,13 @@ async function check(browser) {
     const inspect = async () => {
         await click("#journal");
         const json = JSON.parse(await $("#frame-json").textContent());
+        const summary = await $("#segment-summary").textContent();
+        if (json.transactions) {
+            const [frame] = json.transactions;
+            assert.equal(json.transactions.length, 1);
+            assert.equal(frame.sequence, json.base.sequence + 1);
+            assert.ok(summary.startsWith(`Sequence ${json.base.sequence} → ${frame.sequence} · ${frame.operations.length} `));
+        } else assert.match(summary, /Sequence 0/);
         await click("#close-journal");
         return json;
     };
@@ -74,6 +81,9 @@ async function check(browser) {
     await click("#undo");
     await frame("9 / 9", 5, 5);
     assert.match(await $("#action").textContent(), /Undo/);
+    const restored = await inspect();
+    assert.equal(restored.base.sequence, 8);
+    assert.equal(restored.transactions[0].operations.flatMap(op => op.created).length, 4);
     const live = await download("#save");
     const liveScale = await $("#scale").innerText();
     await click("#previous");

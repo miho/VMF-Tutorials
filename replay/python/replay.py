@@ -15,10 +15,11 @@ for sequence, entry in enumerate(file["frames"]):
 
 with JournalRecorder.open(live, journal, len(file["frames"])) as recorder:
     step = live.steps[0]
-    with live.vmf_changes.edit():
+    with live.vmf_changes.atomic_edit():
         step.name = name
         step.x += 80
         step.y += 40
-    file["frames"].append({"label": "Python · " + name, "journal": json.loads(recorder.finish())})
+        step.require_valid()
+    file["frames"].append({"label": "Python · " + name, "journal": json.loads(recorder.publish_segment())})
 
 Path(destination).write_text(json.dumps(file, ensure_ascii=False), encoding="utf-8")
