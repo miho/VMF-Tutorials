@@ -16,7 +16,7 @@ def tutorialRepositories = {
     if (vmfVersion.endsWith('-SNAPSHOT')) {
         def dist = new File(settingsDir, "../.vmf/$vmfVersion/maven")
         if (!useLocal && !dist.isDirectory()) {
-            throw new GradleException("From VMF-Tutorials, run python config/prepare-vmf.py once before building.")
+            throw new GradleException("From VMF-Tutorials, see README.md (VMF versions) and run python config/prepare-vmf.py --bundle PATH_TO_ARCHIVE.")
         }
         maven {
             url = dist.toURI()

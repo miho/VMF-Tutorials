@@ -84,12 +84,21 @@ jobs:
           name: tutorial-inputs
           path: VMF-Tutorials
       - uses: actions/setup-java@v6
+        if: runner.os != 'macOS'
         with:
           distribution: temurin
           java-version: '21'
+      - name: Select the installed JDK 21 on macOS
+        if: runner.os == 'macOS'
+        run: |
+          jdk=$(/usr/libexec/java_home -F -v 21)
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+          echo "$jdk/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Check archive installation and repair
+        run: python VMF-Tutorials/config/test_prepare_vmf.py
       - name: Install the pinned VMF snapshot
         run: python VMF-Tutorials/config/prepare-vmf.py java
       - name: Build and run tutorials
