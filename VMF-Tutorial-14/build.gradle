@@ -3,17 +3,14 @@ plugins {
     id 'eu.mihosoft.vmf'
 }
 
-repositories {
-    clear()
-    mavenCentral()
-}
+repositories.clear() // Use the repositories from settings.
 
 application {
     mainClass = 'eu.mihosoft.vmf.tutorial14.Main'
 }
 
 tasks.named('javadoc', Javadoc) {
-    // VMF 0.6.0 emits broken @see tags in the generated interfaces.
+    // The generator emits broken @see tags in the generated interfaces.
     options.addBooleanOption('Xdoclint:none', true)
 }
 

@@ -30,7 +30,7 @@ Light switch: Off -> On (Press switch)
 
 Open `build/docs/javadoc/index.html` and choose `FSM` or `FSM.Builder` to see the generated documentation. You can also inspect the generated Java sources under `build/generated-src/vmf-main`.
 
-VMF 0.6.0 still generates some invalid `@see` links, including links to setters for collection properties. The [build](build.gradle) disables doclint for this lesson so Javadoc can produce the HTML. You may see warnings about those links.
+VMF still generates some invalid `@see` links, including links to setters for collection properties. The [build](build.gradle) disables doclint for this lesson so Javadoc can produce the HTML. You may see warnings about those links.
 
 > **Try it**
 >

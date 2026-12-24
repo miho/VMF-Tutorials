@@ -6,11 +6,11 @@ Register `VMFJacksonModule` once on a Jackson `ObjectMapper`. You can then pass 
 
 ## Add the Jackson module
 
-Use the same version of `vmf-jackson` as your VMF plugin. For VMF 0.6.0, add this dependency to `build.gradle`.
+Use the same version of `vmf-jackson` as your VMF plugin. The shared Gradle settings provide this dependency in `build.gradle`.
 
 ```groovy
 dependencies {
-    implementation 'eu.mihosoft.vmf:vmf-jackson:0.6.0'
+    implementation libs.vmf.jackson
 }
 ```
 
@@ -35,7 +35,7 @@ import eu.mihosoft.vmf.jackson.VMFJacksonModule;
 import java.io.IOException;
 ```
 
-VMF 0.6.0 provides a stable Jackson 2 snapshot API. Use the no-argument factory. The example runs this code in `main` and declares `throws IOException`.
+VMF provides a stable Jackson 2 snapshot API. Use the no-argument factory. The example runs this code in `main` and declares `throws IOException`.
 
 ```java
 var mapper = new ObjectMapper().registerModule(VMFJacksonModule.newInstance());

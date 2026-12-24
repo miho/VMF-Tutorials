@@ -3,10 +3,7 @@ plugins {
     id 'eu.mihosoft.vmf'
 }
 
-repositories {
-    clear()
-    mavenCentral()
-}
+repositories.clear() // Use the repositories from settings.
 
 dependencies {
     implementation 'eu.mihosoft.vvecmath:vvecmath:0.4.0'

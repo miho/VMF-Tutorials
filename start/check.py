@@ -20,7 +20,6 @@ def check_versions():
             raise ValueError(f"{source} has {value}, expected {expected}")
 
     require("Maven", ET.parse("../VMF-Tutorial-16/pom.xml").findtext(".//{*}vmf.version"), version)
-    version = next(line.split("=", 1)[1] for line in properties if line.startswith("vmf.sessions.version="))
     require("MSBuild", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorVersion"), version)
     revision = (Path("../.vmf") / version / "REVISION").read_text().strip()[:8]
     require("MSBuild snapshot", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorRevision"), revision)

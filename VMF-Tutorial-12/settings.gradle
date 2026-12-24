@@ -1,12 +1,2 @@
-pluginManagement {
-    repositories {
-        mavenCentral()
-    }
-    def versions = new Properties()
-    file('../config/common.properties').withInputStream { versions.load(it) }
-    plugins {
-        id 'eu.mihosoft.vmf' version versions.getProperty('vmf.version')
-    }
-}
-
+apply from: '../config/tutorial.settings.gradle'
 rootProject.name = 'VMF-Tutorial-12'

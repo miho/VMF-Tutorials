@@ -117,4 +117,4 @@ python3 -m venv .venv
 
 On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) verifies package versions, all four courses, edit batches, Sync conflicts and all 16 writer/reader pairs for both JSON and Protobuf.
 
-For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/v0.6.0/examples/csharp-workshop).
+For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/2031e015/examples/csharp-workshop).

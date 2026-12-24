@@ -2,7 +2,7 @@
 
 [More in Java](../README.md#more-in-java) · [Previous](README.md) · [All topics](../README.md#topics)
 
-This optional companion uses the model from Tutorial 20. The snippets and the rejected declarations were checked with the 0.6.0 generator.
+This optional companion uses the model from Tutorial 20. The generator verifies type bounds before writing model code.
 
 A type parameter on a model interface can describe either a value or a model reference. The supplier’s shelf holds products with SKUs. If the stockroom also recorded a delivery count, that property could use a numeric value. The model snippets below use Tutorial 20’s `eu.mihosoft.vmf.tutorial20.vmfmodel` package. [Catalog.java](src/main/vmf/eu/mihosoft/vmf/tutorial20/vmfmodel/Catalog.java)
 
@@ -81,4 +81,4 @@ A `Shipment` now inherits the ordered product collection from `Shelf`. Its featu
 | `@InterfaceOnly interface Rank<T extends Comparable<T>> { T getRank(); }` | VMF rejects parameterized bounds. For numeric ranks use `T extends Number`. |
 | `interface Pick extends Slot<Instrument> {}` with `@InterfaceOnly interface Slot<T> { T getFeatured(); }` | A mutable model binding needs a named model upper bound. Declare `Slot<T extends Product>` so VMF can project the result to `ReadOnlyInstrument`. |
 
-[Generator validation rules](https://github.com/miho/VMF/blob/v0.6.0/core/src/main/java/eu/mihosoft/vmf/core/GenericModelTypes.java) · [Validation tests](https://github.com/miho/VMF/blob/v0.6.0/core/src/test/java/eu/mihosoft/vmf/generics/vmfmodel/GenericModelValidationTest.java) · [Run Tutorial 20](README.md#run-the-lesson)
+[Generator validation rules](https://github.com/miho/VMF/blob/2031e015/core/src/main/java/eu/mihosoft/vmf/core/GenericModelTypes.java) · [Validation tests](https://github.com/miho/VMF/blob/2031e015/core/src/test/java/eu/mihosoft/vmf/generics/vmfmodel/GenericModelValidationTest.java) · [Run Tutorial 20](README.md#run-the-lesson)

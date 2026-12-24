@@ -1,9 +1,7 @@
-// Use the same release for generation, the runtime and Jackson.
+// All lessons use the same generator, runtime and optional libraries.
 def versions = new Properties()
 file('../config/common.properties').withInputStream { versions.load(it) }
-// The session lessons use the development runtime until its first published release.
-def sessions = settingsDir.name in ['start', 'editor', 'replay', 'VMF-Tutorial-04', 'VMF-Tutorial-04b', 'VMF-Tutorial-17']
-def vmfVersion = versions.getProperty(sessions ? 'vmf.sessions.version' : 'vmf.version')
+def vmfVersion = versions.getProperty('vmf.version')
 def useLocal = providers.gradleProperty('vmfLocal').isPresent()
 
 def tutorialRepositories = {
@@ -15,7 +13,7 @@ def tutorialRepositories = {
             }
         }
     }
-    if (sessions && vmfVersion.endsWith('-SNAPSHOT')) {
+    if (vmfVersion.endsWith('-SNAPSHOT')) {
         def dist = new File(settingsDir, "../.vmf/$vmfVersion/maven")
         if (!useLocal && !dist.isDirectory()) {
             throw new GradleException("From VMF-Tutorials, run python config/prepare-vmf.py once before building.")

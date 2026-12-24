@@ -16,7 +16,7 @@ from pygments.util import ClassNotFound
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "start"))
 from course import INDEX, LANGUAGES, LESSONS, ROOT
 
-VERSION = re.search(r"^vmf\.sessions\.version=(.+)$", (ROOT / "config/common.properties").read_text(), re.M)[1]
+VERSION = re.search(r"^vmf\.version=(.+)$", (ROOT / "config/common.properties").read_text(), re.M)[1]
 PREFIXES = {"java": "java", "csharp": "cs", "typescript": "ts", "python": "py"}
 EXTRAS = re.findall(r"^\| \[([0-9]+[a-z]?) · ([^\]]+)\]\((VMF-Tutorial-[^)]+\.md)\)", INDEX, re.M)
 PAGES = {ROOT / "README.md": "home", ROOT / "start/README.md": "playlist"}

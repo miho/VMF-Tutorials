@@ -2,7 +2,7 @@
 
 [More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-18/README.md)
 
-This tutorial uses `eu.mihosoft.vmf:vmf-maven-plugin:0.6.0` and `vmf-runtime` from Maven Central. [POM](pom.xml)
+The [prepared bundle](../README.md#vmf-versions) contains `vmf-maven-plugin` and `vmf-runtime` from the same 0.7.0-SNAPSHOT build. [POM](pom.xml)
 
 ## How the build works
 

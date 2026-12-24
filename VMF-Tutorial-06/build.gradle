@@ -3,10 +3,7 @@ plugins {
     id 'eu.mihosoft.vmf'
 }
 
-repositories {
-    clear()
-    mavenCentral()
-}
+repositories.clear() // Use the repositories from settings.
 
 application {
     mainClass = 'eu.mihosoft.vmf.tutorial06.Main'

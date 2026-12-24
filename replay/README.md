@@ -14,7 +14,7 @@ python replay/run.py python
 
 Open `Replay.html`, click **Open** and choose `from-python.json`. Frame 6 shows **Edited in Python**. Step back to frame 5 to see **Draft ready**. **Back to live** lets you continue editing. Undo starts empty when you open a recording.
 
-On macOS or Linux use `python3` if needed. From a repository checkout run these commands from the VMF-Tutorials root with JDK 21 available. The first run downloads the pinned snapshot and generates the models.
+On macOS or Linux use `python3` if needed. From a repository checkout run these commands from the VMF-Tutorials root with JDK 21 available. Prepare the VMF bundle as described in the repository README. The first run generates the models.
 
 ## Use your own diagram
 
