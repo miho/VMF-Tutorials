@@ -3,6 +3,7 @@ package eu.mihosoft.vmf.tutorial04b.vmfmodel;
 import eu.mihosoft.vcollections.VMap;
 import eu.mihosoft.vmf.core.Container;
 import eu.mihosoft.vmf.core.Contains;
+import eu.mihosoft.vmf.core.DelegateTo;
 import eu.mihosoft.vmf.core.Keyed;
 import eu.mihosoft.vmf.core.Length;
 import eu.mihosoft.vmf.core.Refers;
@@ -14,6 +15,9 @@ interface Node {
     String getName();
 
     @Length(min = 1) String getApprovedBy();
+
+    @DelegateTo(className = "eu.mihosoft.vmf.tutorial04b.Approval", query = true)
+    boolean hasApproval();
 
     @Contains(opposite = "parent")
     @Keyed(by = "name")

@@ -157,13 +157,15 @@ All 29 numbered projects, the playlist course and the Flow, Sync and Replay edit
 This checkout uses an unpublished candidate. With the archive supplied for this build, run the following command at the root of VMF-Tutorials.
 
 ```sh
-python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-9b272ee8.zip
+python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-830ea32d.zip
 ```
+
+CI builds [the pinned VMF commit](https://github.com/miho/VMF/commit/830ea32d84b9caaa1dc08d167bbbc0dff460745b) once and passes its archive and digest to clean tutorial jobs. The jobs check the same source revision and npm locks as this checkout. Build timestamps can change the archive digest, so use the matching `config/vmf.sha256` for each build.
 
 The [setup script](config/prepare-vmf.py) verifies the archive's SHA-256 digest and unpacks it into `.vmf/`. If you have the prepared checkout, run `python config/prepare-vmf.py` to reuse its cache. Regenerate your models when the candidate changes. Run `npm ci` in each Node project and reinstall the pinned wheels using `python -m pip install --force-reinstall -r python/requirements.txt` from `start`.
 
 - Jackson 2 snapshots and [Draft-07 schemas](VMF-Tutorial-18/README.md#validate-a-json-import-and-generate-a-schema) are stable in Java. [Protobuf v1 snapshots](start/lessons/Protobuf.md) work across all four targets.
-- [Validate before committing an edit](start/java/lessons/04d.md) and [publish verified segments](VMF-Tutorial-17/README.md) with the pinned snapshot.
+- [Maintain dependent properties, read delegated queries and validate before commit](start/java/lessons/04d.md) and [publish verified segments](VMF-Tutorial-17/README.md) with the pinned snapshot.
 - [Typed properties](start/lessons/Properties.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion](VMF-Tutorial-04b/README.md) and [Sync](#sync) are previews.
 
 Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/0bffe7c4/examples/sync). The exercises use the core runtime and optional Sync packages.
@@ -176,8 +178,10 @@ Start with the matching generator and runtime from the [same bundle](#vmf-versio
 Regenerate the models in every language you use. Keep the build plugin and any
 Sync packages on that version too.
 
-Try publishing a draft without approval. The command adds an appendix before
-validation fails. Pick the outcome your application needs.
+Ada approved the original title. In lesson 04d a local `maintain` rule clears
+that approval when Publish renames the draft. A delegated query reads the
+updated approval. The command adds an appendix before validation fails.
+Pick the outcome your application needs.
 
 | Run the example | Keep the appendix for the user to undo | Roll back before listeners see the change |
 |---|---|---|

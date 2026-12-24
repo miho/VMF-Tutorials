@@ -4,6 +4,12 @@
 
 Declare custom methods in the model and implement them in an ordinary Java delegate. Declare properties as getters and give custom methods names distinct from the generated accessors. [Model](src/main/vmf/eu/mihosoft/vmf/tutorial08/vmfmodel/CustomBehavior.java) · [Java delegate](src/main/java/eu/mihosoft/vmf/tutorial08/CustomBehavior.java)
 
+For a read-only method on an atomically editable model, use a method-level
+`@DelegateTo(className = "...", query = true)` and keep initialization and the
+method free of side effects. [Lesson 04d](../start/java/lessons/04d.md) uses
+this form to check approval. The type-level hook below executes during
+construction and keeps this example outside the atomic profile.
+
 ## Declare a delegated method
 
 ```java

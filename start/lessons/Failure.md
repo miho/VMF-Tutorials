@@ -2,16 +2,18 @@
 
 [All topics](../../README.md#topics) · [Previous](Nested.md) · [Next](Traverse.md)
 
-**Preview** · Publish adds an appendix on page 12, tags the draft as public and features the appendix. The approver field is still empty. What will a listener see?
+**Preview** · Ada approved the draft. Publishing changes its title and adds an appendix. A new title needs fresh approval. What happens when the check fails?
 
 [Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Failure.cs](Failure.cs)
 
 ```csharp
-var root = new Node { Name = "Draft", ApprovedBy = "" };
+var root = new Node { Name = "Draft", ApprovedBy = "Ada" };
 var appendix = new Node { Name = "Appendix" };
+using var approval = root.VmfChanges.Maintain("name", _ => root.ApprovedBy = "");
 void Publish()
 {
     root.Name = "Published";
+    if (root.HasApproval()) throw new InvalidOperationException("Stale approval");
     root.Children.Add(appendix);
     root.Pages.Put("Appendix", 12);
     root.Tags.Add("public");
@@ -43,6 +45,7 @@ catch (ModelValidationException ex) when (!ex.Report.IsValid)
     Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
     Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
     Console.WriteLine($"Can redo: {history.CanRedo}");
+    Console.WriteLine($"Approval restored: {root.HasApproval()}");
 }
 ```
 
@@ -62,11 +65,16 @@ After rollback: Draft (children: 0)
 Appendix found: False
 Pages: 0, tags: 0, still featured: False
 Can redo: True
+Approval restored: True
 ```
 
-The draft starts with a blank approver. The model declares `@Length(min = 1)` on `approvedBy`. Both edit forms let you work on a draft. The explicit `root.RequireValid()` at the end of Publish checks the resulting tree. An error throws with diagnostics in `ex.Report.Issues`. Warnings alone pass.
+The local `Maintain` rule clears the approver as soon as the title changes. Even a direct assignment triggers it. Both writes belong to the same action. Undo and redo replay the recorded values once. A public listener runs too late to make a dependent write during atomic delivery.
 
-**Why are there only two `Failed` lines?** `root.Edit(Publish)` groups the entire publish action. Listeners see each write immediately. The approval check fails, so the first batch reports failure. Undo restores the draft and sends the second batch. The history now offers redo.
+The model declares `@DelegateTo(..., query = true)` on `hasApproval`. Its implementation only reads the current approver. `root.HasApproval()` sees the cleared value inside Publish and Ada’s approval after rollback. Keep the delegate and its initialization free of side effects. Install maintenance on each live instance that needs it, including after loading a snapshot.
+
+The model declares `@Length(min = 1)` on `approvedBy`. Both edit forms let you work on a draft. The explicit `root.RequireValid()` at the end of Publish checks the resulting tree. An error throws with diagnostics in `ex.Report.Issues`. Warnings alone pass.
+
+**Why are there only two `Failed` lines?** `root.Edit(Publish)` groups the entire publish action. Listeners see the title and approver together before Publish continues. The approval check fails, so the first batch reports failure. Undo restores the draft and sends the second batch. The history now offers redo.
 
 Run the same action with `root.AtomicEdit(Publish)`. Inside the body, `root.Featured = appendix` also sets `appendix.FeaturedIn`. When the exception escapes, VMF removes the page entry and tag, clears both ends of the featured link and restores the original tree. Listeners see none of those temporary changes. The failed attempt contributes no batch, undo step or journal operation. Redo still works.
 
@@ -76,7 +84,7 @@ Both calls group a successful publish into one undo step with history open. Use 
 
 **Why add the appendix first?** Both ends of a two-way reference must belong to the same atomic root when you connect them. That includes anyone who would lose an existing link. A link to another document is rejected before either end changes.
 
-This snapshot also supports ordered sets and sets of model objects, including contained objects. VMF tracks model writes without cloning the tree. Keep files and messages outside the edit. [See the supported model types and guarantees](https://github.com/miho/VMF/blob/0bffe7c4/docs/observing-models.md#edit-and-rollback).
+This snapshot also supports ordered sets and sets of model objects, including contained objects. VMF tracks model writes without cloning the tree. Keep files and messages outside the edit. [See the supported model types and guarantees](https://github.com/miho/VMF/blob/stabilize-0.7/docs/observing-models.md#edit-and-rollback).
 
 **Upgrading from 0.6** · Regenerate your models. Keep `root.Edit(Publish)` for live grouping. Use `root.AtomicEdit(Publish)` when a failed approval check must remove the appendix silently.
 

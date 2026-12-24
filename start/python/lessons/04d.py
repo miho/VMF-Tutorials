@@ -2,17 +2,30 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build/generated-src/vmf-main-python"))
-from eu.mihosoft.vmf.tutorial04b.model import Node
+from types import SimpleNamespace
+from eu.mihosoft.vmf.tutorial04b.model import Node, install_model_bindings
 from vmf_runtime import ModelValidationError, UndoHistory
 
-root = Node(name="Draft", approved_by="")
+install_model_bindings({
+    "behaviors": {"Node": lambda: SimpleNamespace(has_approval=lambda node: bool(node.approved_by))}
+})
+root = Node(name="Draft", approved_by="Ada")
 appendix = Node(name="Appendix")
 changes = root.vmf_changes
+
+
+def clear_approval(change):
+    root.approved_by = ""
+
+
+approval = changes.maintain("name", clear_approval)
 done = changes.after_edit(lambda batch: print("Failed:", batch.failed))
 
 
 def publish():
     root.name = "Published"
+    if root.has_approval():
+        raise RuntimeError("Stale approval")
     root.children.add(appendix)
     root.pages.put("Appendix", 12)
     root.tags.add("public")
@@ -41,5 +54,7 @@ try:
             print("Appendix found:", root.find_children_by_name("Appendix") is not None)
             print(f"Pages: {len(root.pages)}, tags: {len(root.tags)}, still featured: {appendix.featured_in is not None}")
             print("Can redo:", history.can_redo)
+            print("Approval restored:", root.has_approval())
 finally:
     done()
+    approval()

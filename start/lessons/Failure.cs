@@ -5,11 +5,13 @@ static partial class Lessons
 {
     public static void Failure()
     {
-        var root = new Node { Name = "Draft", ApprovedBy = "" };
+        var root = new Node { Name = "Draft", ApprovedBy = "Ada" };
         var appendix = new Node { Name = "Appendix" };
+        using var approval = root.VmfChanges.Maintain("name", _ => root.ApprovedBy = "");
         void Publish()
         {
             root.Name = "Published";
+            if (root.HasApproval()) throw new InvalidOperationException("Stale approval");
             root.Children.Add(appendix);
             root.Pages.Put("Appendix", 12);
             root.Tags.Add("public");
@@ -41,6 +43,20 @@ static partial class Lessons
             Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
             Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
             Console.WriteLine($"Can redo: {history.CanRedo}");
+            Console.WriteLine($"Approval restored: {root.HasApproval()}");
+        }
+    }
+}
+
+namespace Eu.Mihosoft.Vmf.Tutorial04b
+{
+    public sealed partial class Node
+    {
+        private static partial Behavior CreateDefaultBehavior() => new Approval();
+
+        private sealed class Approval : Behavior
+        {
+            public bool HasApproval(Node caller) => !string.IsNullOrEmpty(caller.ApprovedBy);
         }
     }
 }

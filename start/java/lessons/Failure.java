@@ -6,10 +6,12 @@ import eu.mihosoft.vmf.tutorial04b.Node;
 
 public class Failure {
     public static void main(String[] args) {
-        var root = Node.newBuilder().withName("Draft").withApprovedBy("").build();
+        var root = Node.newBuilder().withName("Draft").withApprovedBy("Ada").build();
         var appendix = Node.newBuilder().withName("Appendix").build();
+        var approval = root.vmf().changes().maintain("name", change -> root.setApprovedBy(""));
         Runnable publish = () -> {
             root.setName("Published");
+            if (root.hasApproval()) throw new IllegalStateException("Stale approval");
             root.getChildren().add(appendix);
             root.getPages().put("Appendix", 12);
             root.getTags().add("public");
@@ -38,9 +40,11 @@ public class Failure {
                 System.out.printf("Pages: %d, tags: %d, still featured: %b%n",
                         root.getPages().size(), root.getTags().size(), appendix.getFeaturedIn() != null);
                 System.out.println("Can redo: " + history.canRedo());
+                System.out.println("Approval restored: " + root.hasApproval());
             }
         } finally {
             done.unsubscribe();
+            approval.unsubscribe();
         }
     }
 }

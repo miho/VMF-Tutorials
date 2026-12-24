@@ -8,12 +8,11 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = next(line.split("=", 1)[1] for line in
-               (ROOT / "config/common.properties").read_text().splitlines()
-               if line.startswith("vmf.version="))
-REVISION = "9b272ee8"
-SHA256 = "4144d9d1fed4952bad918e155ce8eb0208d059fc02ce2944d1cf3acba435f377"
-BUNDLE = f"vmf-{VERSION}-{REVISION}.zip"
+PINS = dict(line.split("=", 1) for line in (ROOT / "config/common.properties").read_text().splitlines() if "=" in line)
+VERSION = PINS["vmf.version"]
+REVISION = PINS["vmf.revision"]
+SHA256 = (ROOT / "config/vmf.sha256").read_text(encoding="ascii").strip()
+BUNDLE = f"vmf-{VERSION}-{REVISION[:8]}.zip"
 
 
 def main():
@@ -31,12 +30,14 @@ def main():
     data = source.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise SystemExit(f"VMF archive failed SHA-256 verification. Check {package} and retry.")
-    if source != package:
-        with tempfile.TemporaryDirectory(dir=cache) as tmp:
-            download = Path(tmp) / BUNDLE
-            download.write_bytes(data)
-            download.replace(package)
     with zipfile.ZipFile(BytesIO(data)) as bundle:
+        if bundle.read("REVISION").decode().strip() != REVISION:
+            raise SystemExit(f"VMF archive does not match the pinned commit {REVISION}.")
+        if source != package:
+            with tempfile.TemporaryDirectory(dir=cache) as tmp:
+                download = Path(tmp) / BUNDLE
+                download.write_bytes(data)
+                download.replace(package)
         bundle.extractall(cache / VERSION)
     print(f"VMF {VERSION} ({REVISION}) installed in {cache / VERSION}")
 

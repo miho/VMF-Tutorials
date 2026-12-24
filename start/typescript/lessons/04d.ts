@@ -1,13 +1,18 @@
-import { Node } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
+import { Node, installModelBindings } from "../../build/generated-src/vmf-main-typescript/eu/mihosoft/vmf/tutorial04b/model.g.js";
 import { ModelValidationError, UndoHistory } from "@mihosoft/vmf-runtime";
 
-const root = Object.assign(new Node(), { name: "Draft", approvedBy: "" });
+installModelBindings({
+    behaviors: { Node: () => ({ hasApproval: node => Boolean(node.approvedBy) }) }
+});
+const root = Object.assign(new Node(), { name: "Draft", approvedBy: "Ada" });
 const appendix = Object.assign(new Node(), { name: "Appendix" });
 const changes = root.vmfChanges;
+const approval = changes.maintain("name", () => { root.approvedBy = ""; });
 const done = changes.afterEdit(batch => console.log("Failed:", batch.failed));
 const history = UndoHistory.open(root);
 function publish() {
     root.name = "Published";
+    if (root.hasApproval()) throw new Error("Stale approval");
     root.children.add(appendix);
     root.pages.put("Appendix", 12);
     root.tags.add("public");
@@ -34,8 +39,10 @@ try {
         console.log("Appendix found:", root.findChildrenByName("Appendix") !== null);
         console.log(`Pages: ${root.pages.count}, tags: ${root.tags.count}, still featured: ${appendix.featuredIn !== null}`);
         console.log("Can redo:", history.canRedo);
+        console.log("Approval restored:", root.hasApproval());
     }
 } finally {
     history.close();
     done();
+    approval();
 }
