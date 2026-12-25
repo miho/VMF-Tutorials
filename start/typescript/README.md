@@ -8,7 +8,7 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) resolves `@mihosoft/vmf-runtime` from npm and pins the Node types and compiler. It installs `@mihosoft/vmf-sync` from the [0.7.0 release archive](https://github.com/miho/VMF/releases/tag/v0.7.0) and verifies its SHA-512 digest.
+Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) pins `@mihosoft/vmf-runtime` and `@mihosoft/vmf-sync` to the same version on npm, along with the Node types and compiler.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 

@@ -30,13 +30,11 @@ def check_versions():
         packages = json.loads((root / "package-lock.json").read_text())["packages"]
         for package in ("runtime",) if folder == "replay" else ("runtime", "sync"):
             name = f"@mihosoft/vmf-{package}"
-            archive = (f"https://github.com/miho/VMF/releases/download/v{version}/"
-                       f"mihosoft-vmf-sync-{version}.tgz") if package == "sync" else None
-            require(folder, dependencies.get(name), archive or version)
+            require(folder, dependencies.get(name), version)
             locked = packages["node_modules/" + name]
             require(f"{folder} lock", locked["version"], version)
-            require(f"{folder} source", locked["resolved"], archive or
-                    f"https://registry.npmjs.org/{name}/-/vmf-runtime-{version}.tgz")
+            require(f"{folder} source", locked["resolved"],
+                    f"https://registry.npmjs.org/{name}/-/vmf-{package}-{version}.tgz")
             if not locked.get("integrity", "").startswith("sha512-"):
                 raise ValueError(f"{folder} must lock {name} with SHA-512 integrity")
             if folder == "start":

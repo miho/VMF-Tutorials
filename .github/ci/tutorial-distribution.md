@@ -12,11 +12,9 @@ CI uses the same public repositories as a new checkout.
    Sync. Build the Replay download with the same public inputs.
 2. Update the version in `config/common.properties`, the Maven project,
    MSBuild and NuGet references, npm dependencies and locks, Python requirements
-   and Replay together. For 0.7.0 the two Sync consumers use the verified
-   TypeScript archive on the GitHub release. When switching to npm, update
-   both dependencies, both lockfiles and the source check in `start/check.py`.
-   Check the README and every setup example. The Replay archive includes the
-   Python runtime wheel from PyPI for offline use.
+   and Replay together. Verify that both npm packages resolve from the
+   registry with SHA-512 integrity. Check the README and every setup example.
+   The Replay archive includes the Python runtime wheel from PyPI for offline use.
 3. From an empty checkout with empty package caches, follow the README with
    no local VMF build. Run the numbered projects on Linux, macOS and Windows.
    Run the four guides, `start/check.py`, reader checks, editor tests and

@@ -153,7 +153,7 @@ Open the HTML file in a browser. Rebuild after editing the lessons. To run the o
 ## VMF versions
 
 All 29 numbered projects, the playlist course and the Flow, Sync and Replay editors use **[VMF 0.7.0](https://github.com/miho/VMF/releases/tag/v0.7.0)**.
-Start with a [setup guide](start/README.md). Gradle and Maven resolve the [matching plugins and Java libraries](config/common.properties) from Maven Central. The other guides use NuGet, npm and PyPI. The TypeScript examples install the Sync package from the [VMF 0.7.0 release](https://github.com/miho/VMF/releases/tag/v0.7.0). The lockfiles verify its SHA-512 digest.
+Start with a [setup guide](start/README.md). Gradle and Maven resolve the [matching plugins and Java libraries](config/common.properties) from Maven Central. The other guides use NuGet, npm and PyPI.
 
 When upgrading, regenerate the models. Run `npm ci` in each Node project you use and install the pinned Python dependencies from `start/python/requirements.txt`. The [Replay download](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) includes the Python runtime for offline use.
 
