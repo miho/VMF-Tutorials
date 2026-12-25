@@ -8,26 +8,10 @@
     <version>1.0</version>
 
     <properties>
-        <vmf.version>0.7.0-SNAPSHOT</vmf.version>
+        <vmf.version>0.7.0</vmf.version>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
-
-    <!-- The local candidate includes both Maven goals and the matching runtime. -->
-    <repositories>
-        <repository>
-            <id>vmf-tutorials</id>
-            <url>file:${project.basedir}/../.vmf/${vmf.version}/maven</url>
-            <snapshots><updatePolicy>always</updatePolicy></snapshots>
-        </repository>
-    </repositories>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>vmf-tutorials</id>
-            <url>file:${project.basedir}/../.vmf/${vmf.version}/maven</url>
-            <snapshots><updatePolicy>always</updatePolicy></snapshots>
-        </pluginRepository>
-    </pluginRepositories>
 
     <dependencies>
         <dependency>

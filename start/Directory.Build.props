@@ -1,8 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <VmfSnapshot>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../.vmf/0.7.0-SNAPSHOT'))</VmfSnapshot>
-    <!-- Two snapshots share the same NuGet version. Resolve the matching package on every revision. -->
-    <RestorePackagesPath Condition="Exists('$(VmfSnapshot)/REVISION')">$(VmfSnapshot)/packages/$([System.IO.File]::ReadAllText('$(VmfSnapshot)/REVISION').Trim())</RestorePackagesPath>
-    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(VmfSnapshot)/nuget</RestoreAdditionalProjectSources>
-  </PropertyGroup>
-</Project>

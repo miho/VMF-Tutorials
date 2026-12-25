@@ -1,4 +1,2 @@
---no-index
---find-links ../.vmf/0.7.0-SNAPSHOT/python
-mihosoft-vmf-runtime==0.7.0.dev0
-mihosoft-vmf-sync==0.7.0.dev0
+mihosoft-vmf-runtime==0.7.0
+mihosoft-vmf-sync==0.7.0

@@ -8,7 +8,7 @@ A player needs to remember two tracks and one selection. **Dusk** is both the se
 
 ## Choose a guide
 
-Each guide starts in the `start` directory of this repository. First [prepare the VMF snapshot](../README.md#vmf-versions) for your language. Then follow one guide.
+Each guide starts in the `start` directory of this repository. Choose a language below. Each guide uses [VMF 0.7.0](../README.md#vmf-versions).
 
 | Guide | Program | Output |
 | :--- | :--- | :--- |
@@ -126,4 +126,4 @@ python3 -m venv .venv
 
 On Windows use `.\gradlew.bat`, `python` and `.\.venv\Scripts\python.exe` in place of `sh gradlew`, `python3` and `.venv/bin/python`. [The check](check.py) verifies package versions, all four courses, edit batches, Sync conflicts and all 16 writer/reader pairs for both JSON and Protobuf.
 
-For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/0bffe7c4/examples/csharp-workshop).
+For a larger model with polymorphic instruments, see the [Workshop example](https://github.com/miho/VMF/tree/v0.7.0/examples/csharp-workshop).

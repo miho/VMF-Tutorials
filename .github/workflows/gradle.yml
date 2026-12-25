@@ -11,64 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  snapshot:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: VMF-Tutorials
-          persist-credentials: false
-      - id: pin
-        run: sed -n 's/^vmf[.]revision=/revision=/p' VMF-Tutorials/config/common.properties >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        with:
-          repository: miho/VMF
-          ref: ${{ steps.pin.outputs.revision }}
-          path: VMF
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: |
-            11
-            17
-            21
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-      - name: Build the pinned VMF snapshot for this run
-        working-directory: VMF
-        run: |
-          python .github/ci/vcollections.py
-          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
-          mkdir -p "$gradle_home/init.d"
-          cp .github/ci/central-mirror.init.gradle "$gradle_home/init.d/"
-          cp .github/ci/maven-settings.xml "$HOME/.m2/settings.xml"
-          echo 'org.gradle.java.installations.fromEnv=JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64' >> "$gradle_home/gradle.properties"
-          ./gradlew --console=plain publishToMavenLocal :vmf:packCSharpGeneration :vmf:stageTargetPackages :vmf:stageSyncPackages
-          ./gradlew --console=plain -p targets/java/jackson publishToMavenLocal
-          ./gradlew --console=plain -p targets/java/protobuf publishToMavenLocal
-          (cd maven-plugin && bash maven.sh -B -ntp -DskipTests install)
-          python ../VMF-Tutorials/.github/ci/pack-snapshot.py . ../inputs
-      - uses: actions/upload-artifact@v5
-        with:
-          name: tutorial-inputs
-          path: inputs/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
   tutorials:
-    needs: snapshot
     strategy:
       fail-fast: false
       matrix:
@@ -79,10 +22,6 @@ jobs:
         with:
           path: VMF-Tutorials
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: tutorial-inputs
-          path: VMF-Tutorials
       - uses: actions/setup-java@v6
         if: runner.os != 'macOS'
         with:
@@ -94,13 +33,6 @@ jobs:
           jdk=$(/usr/libexec/java_home -F -v 21)
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
           echo "$jdk/bin" >> "$GITHUB_PATH"
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - name: Check archive installation and repair
-        run: python VMF-Tutorials/config/test_prepare_vmf.py
-      - name: Install the pinned VMF snapshot
-        run: python VMF-Tutorials/config/prepare-vmf.py java
       - name: Build and run tutorials
         if: runner.os != 'Windows'
         working-directory: VMF-Tutorials
@@ -112,7 +44,6 @@ jobs:
         run: call build-and-run-all.bat
 
   playlist:
-    needs: snapshot
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -122,10 +53,6 @@ jobs:
         with:
           path: VMF-Tutorials
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: tutorial-inputs
-          path: VMF-Tutorials
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -139,8 +66,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Install snapshot packages for all four targets
-        run: python ../config/prepare-vmf.py all
       - name: Generate the model and run the four guides
         run: |
           dotnet build msbuild/Player

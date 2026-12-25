@@ -9,7 +9,6 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-RUNTIME = ROOT / ".vmf/0.7.0-SNAPSHOT"
 GENERATED = HERE / "build/generated-src"
 LANGUAGES = {"java": "Java", "csharp": "C#", "typescript": "TypeScript", "python": "Python"}
 
@@ -18,8 +17,18 @@ def run(*args, **kwargs):
     subprocess.run(args, cwd=HERE, check=True, **kwargs)
 
 
+def runtime_wheel():
+    properties = (ROOT / "config/common.properties").read_text().splitlines()
+    version = next(line.split("=", 1)[1] for line in properties if line.startswith("vmf.version="))
+    folder = HERE / "build/python"
+    wheel = folder / f"mihosoft_vmf_runtime-{version}-py3-none-any.whl"
+    if not wheel.exists():
+        run(sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:",
+            "--dest", folder, f"mihosoft-vmf-runtime=={version}")
+    return wheel
+
+
 def prepare(language):
-    run(sys.executable, ROOT / "config/prepare-vmf.py")
     gradle = [ROOT / "start/gradlew.bat"] if os.name == "nt" else ["sh", ROOT / "start/gradlew"]
     if language == "java":
         run(*gradle, "-q", "installDist")
@@ -28,12 +37,11 @@ def prepare(language):
     if not (ROOT / "Replay.html").exists() or not (GENERATED / f"vmf-main-{language}").exists():
         run(*gradle, "-q", "vmfGenModelSources")
     if language == "python":
-        wheel, = (RUNTIME / "python").glob("mihosoft_vmf_runtime-*.whl")
+        wheel = runtime_wheel()
         os.environ["PYTHONPATH"] = os.pathsep.join(map(str, [wheel, GENERATED / "vmf-main-python"]))
         return [sys.executable, "-sS", "python/replay.py"]
     if language == "csharp":
-        revision = (RUNTIME / "REVISION").read_text().strip()[:8]
-        run("dotnet", "build", "csharp", "-c", "Release", "--nologo", "--packages", HERE / "build/packages" / revision)
+        run("dotnet", "build", "csharp", "-c", "Release", "--nologo")
         return ["dotnet", "csharp/bin/Release/net10.0/Replay.dll"]
     npm = "npm.cmd" if os.name == "nt" else "npm"
     run(npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund")

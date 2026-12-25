@@ -8,9 +8,7 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-[Download the VMF snapshot](../../README.md#vmf-versions) once for this language.
-
-Use **JDK 21** for generation and **Python 3.10+** with pip and venv for the player. The [requirements file](requirements.txt) pins `mihosoft-vmf-runtime` 0.7.0.dev0. The commands call the virtual environment directly.
+Use **JDK 21** for generation and **Python 3.10+** with pip and venv for the player. The [requirements file](requirements.txt) pins `mihosoft-vmf-runtime` 0.7.0. The commands call the virtual environment directly.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 
@@ -76,4 +74,4 @@ print(restored.tracks.at(1).title)
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Build a track](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/0bffe7c4/docs/targets/python.md)
+[Build a track](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the Python API](https://github.com/miho/VMF/blob/v0.7.0/docs/targets/python.md)

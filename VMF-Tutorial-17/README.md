@@ -48,13 +48,13 @@ The first frame contains the rename and the tag insertion. The second contains t
 
 Keep the frame boundary on the recorder. Calls to `Changes.startTransaction()` and `Changes.publishTransaction()` are rejected while it owns the recording. A [saved transaction](../start/java/lessons/03c.md) can undo changes to the working model. The journal can replay them on a fresh copy.
 
-If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/main/docs/change-journal.md)
+If a transition throws, closing the recorder stops recording. It leaves any partial edits on the working model and returns no finished journal. Reload the checkpoint before retrying the whole sequence. [VMF journal guide](https://github.com/miho/VMF/blob/v0.7.0/docs/change-journal.md)
 
 ## Replay the files
 
 Use `VMFDocumentFormat` with `VMFJournalCodec` to choose JSON, YAML or XML. Each file describes the same recorded changes. Load a fresh checkpoint for each replay.
 
-**This tutorial uses the journal preview in VMF 0.7.0-SNAPSHOT.** The portable profile supports JSON and typed Protobuf on all four targets. YAML and XML belong to the extended Java and C# profile. The [cross-language journal example](https://github.com/miho/VMF/tree/main/examples/journal-interop) covers the portable profile.
+**This tutorial uses the journal preview in VMF 0.7.0.** The portable profile supports JSON and typed Protobuf on all four targets. YAML and XML belong to the extended Java and C# profile. The [cross-language journal example](https://github.com/miho/VMF/tree/v0.7.0/examples/journal-interop) covers the portable profile.
 
 ```java
 Files.writeString(journalFile, VMFJournalCodec.write(journal, format));
@@ -67,7 +67,7 @@ The returned model contains the new title and tag. The loaded checkpoint keeps i
 
 ## Run the lesson
 
-[Prepare the Java snapshot](../README.md#vmf-versions) once. With JDK 21, run `./gradlew run` from `VMF-Tutorial-17`. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-17`. On Windows, use `.\gradlew.bat run`. Look in `build/tutorial-output` for the JSON checkpoint and the three journal files. Each journal contains the same two frames.
 
 ```text
 Frame 1: 2 operations
@@ -83,7 +83,7 @@ XML replay: Published [reviewed]
 
 ## Record the same live actions as the editor
 
-**Preview in 0.7.0-SNAPSHOT** · Rename a track, undo the rename, then redo it. The editor has one undo step. The journal keeps three frames because all three actions changed the model.
+**Preview in 0.7.0** · Rename a track, undo the rename, then redo it. The editor has one undo step. The journal keeps three frames because all three actions changed the model.
 
 Run [Journal.java](../start/java/lessons/Journal.java) with `sh gradlew lesson11` from [start](../start/java/README.md#run-the-player).
 
@@ -118,7 +118,7 @@ Keep one recorder open across the three actions. VMF checks each frame on the sa
 
 **Try a structural edit in Replay.** Delete **Review article**, press **Undo**, save the recording and reopen it. Step back once. The deletion and the restoration each occupy one slider position. The restoration segment carries the step and its connections, so a reader can start from the diagram just after deletion.
 
-All four targets can exchange maps, unordered sets and two-way references through JSON and Protobuf. Use non-floating keys and unordered set members for portable membership. [See the portable journal rules](https://github.com/miho/VMF/blob/main/docs/change-journal.md#portable-journal-formats).
+All four targets can exchange maps, unordered sets and two-way references through JSON and Protobuf. Use non-floating keys and unordered set members for portable membership. [See the portable journal rules](https://github.com/miho/VMF/blob/v0.7.0/docs/change-journal.md#portable-journal-formats).
 
 ## Continue a browser recording
 

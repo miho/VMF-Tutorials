@@ -20,7 +20,7 @@ VMF turns annotated Java interfaces into native model APIs for Java, C#, TypeScr
 
 ## Choose a language
 
-Clone [this repository](https://github.com/miho/VMF-Tutorials) and install **JDK 21** for the generator. [Prepare the VMF snapshot](#vmf-versions) once, then follow a setup guide to save and reopen a playlist.
+Clone [this repository](https://github.com/miho/VMF-Tutorials) and install **JDK 21** for the generator. Follow a setup guide to save and reopen a playlist.
 
 | Start here | Also install | What you will use |
 | :--- | :--- | :--- |
@@ -126,7 +126,7 @@ These standalone projects explore additional features of the Java API and its bu
 
 ## Run a Java tutorial
 
-Install JDK 21 and [prepare the VMF bundle](#vmf-versions) once. Run these commands from the repository root.
+Install JDK 21. Gradle retrieves [VMF 0.7.0](#vmf-versions) from Maven Central. Run these commands from the repository root.
 
 ```sh
 cd VMF-Tutorial-01
@@ -152,29 +152,22 @@ Open the HTML file in a browser. Rebuild after editing the lessons. To run the o
 
 ## VMF versions
 
-All 29 numbered projects, the playlist course and the Flow, Sync and Replay editors use **VMF 0.7.0-SNAPSHOT**. The project versions are in [common.properties](config/common.properties). The stabilization archive contains the matching generator, Gradle and Maven plugins, Java libraries, VCollections 0.3.8, NuGet packages, npm tarballs and Python wheels.
+All 29 numbered projects, the playlist course and the Flow, Sync and Replay editors use **[VMF 0.7.0](https://github.com/miho/VMF/releases/tag/v0.7.0)**.
+Start with a [setup guide](start/README.md). Gradle and Maven resolve the [matching plugins and Java libraries](config/common.properties) from Maven Central. The other guides use NuGet, npm and PyPI. The TypeScript examples install the Sync package from the [VMF 0.7.0 release](https://github.com/miho/VMF/releases/tag/v0.7.0). The lockfiles verify its SHA-512 digest.
 
-This checkout uses an unpublished candidate. With the archive supplied for this build, run the following command at the root of VMF-Tutorials.
-
-```sh
-python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-ed221faf.zip
-```
-
-CI builds [the pinned VMF commit](https://github.com/miho/VMF/commit/ed221faf90e51290616d2e221ee73ea316807c30) once and passes its archive and digest to clean tutorial jobs. The jobs check the same source revision and npm locks as this checkout. Build timestamps can change the archive digest, so use the matching `config/vmf.sha256` for each build.
-
-The [setup script](config/prepare-vmf.py) verifies the archive's SHA-256 digest and unpacks it into `.vmf/`. If you have the prepared checkout, run `python config/prepare-vmf.py` to check its cache. It repairs missing or modified files and leaves matching files in place, so Replay can start while a lesson builds. Regenerate your models when the candidate changes. Run `npm ci` in each Node project and reinstall the pinned wheels using `python -m pip install --force-reinstall -r python/requirements.txt` from `start`.
+When upgrading, regenerate the models. Run `npm ci` in each Node project you use and install the pinned Python dependencies from `start/python/requirements.txt`. The [Replay download](https://miho.github.io/VMF-Tutorials/replay/VMF-Replay.zip) includes the Python runtime for offline use.
 
 - Jackson 2 snapshots and [Draft-07 schemas](VMF-Tutorial-18/README.md#validate-a-json-import-and-generate-a-schema) are stable in Java. [Protobuf v1 snapshots](start/lessons/Protobuf.md) work across all four targets.
-- [Maintain dependent properties, read delegated queries and validate before commit](start/java/lessons/04d.md) and [publish verified segments](VMF-Tutorial-17/README.md) with the pinned snapshot.
+- [Maintain dependent properties, read delegated queries and validate before commit](start/java/lessons/04d.md) and [publish verified segments](VMF-Tutorial-17/README.md) with VMF 0.7.0.
 - [Typed properties](start/lessons/Properties.md), [reference lookup](start/lessons/References.md), [journals](VMF-Tutorial-17/README.md), [edit completion](VMF-Tutorial-04b/README.md) and [Sync](#sync) are previews.
 
-Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/0bffe7c4/examples/sync). The exercises use the core runtime and optional Sync packages.
+Try [MSBuild generation](start/csharp/README.md#generate-with-msbuild), [reflective method calls](VMF-Tutorial-08/README.md#call-the-method-by-name) and VMF's [workflow-to-diagram Sync example](https://github.com/miho/VMF/tree/v0.7.0/examples/sync). The exercises use the core runtime and optional Sync packages.
 
 For local development, all Gradle projects accept `-PvmfLocal` to check Maven Local first for VMF and VCollections.
 
 ## Upgrading from VMF 0.6
 
-Start with the matching generator and runtime from the [same bundle](#vmf-versions).
+Start with the matching generator and runtime from the [same release](#vmf-versions).
 Regenerate the models in every language you use. Keep the build plugin and any
 Sync packages on that version too.
 
@@ -198,4 +191,4 @@ per document. Both calls group a successful publish into one undo step.
 
 ## Run every tutorial
 
-After [preparing the snapshot](#vmf-versions), run `./build-and-run-all.sh` on macOS or Linux, or `.\build-and-run-all.bat` on Windows, from the repository root. These scripts clean, build and run the 29 numbered Java projects with JDK 21 and Maven 3.9. The [cross-language check](start/README.md#check-all-four-programs) runs separately so the Java course needs no other SDKs.
+Run `./build-and-run-all.sh` on macOS or Linux, or `.\build-and-run-all.bat` on Windows, from the repository root. These scripts clean, build and run the 29 numbered Java projects with JDK 21 and Maven 3.9. The [cross-language check](start/README.md#check-all-four-programs) runs separately so the Java course needs no other SDKs.

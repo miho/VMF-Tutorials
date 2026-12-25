@@ -48,7 +48,7 @@ The outermost `edit` groups both writes into one batch and one [undo step](../VM
 
 ## Run the lesson
 
-[Prepare the Java snapshot](../README.md#vmf-versions) once. With JDK 21, run `./gradlew run` from `VMF-Tutorial-04b`. On Windows, use `.\gradlew.bat run`.
+With JDK 21, run `./gradlew run` from `VMF-Tutorial-04b`. On Windows, use `.\gradlew.bat run`.
 
 ```text
 Changed: name

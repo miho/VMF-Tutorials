@@ -24,4 +24,4 @@ dotnet run --project lessons -- 05
 Add at 0
 ```
 
-The event reports the new index. The view stays live after you detach the handler. For a window using the same API, see the [WPF example](https://github.com/miho/VMF/tree/0bffe7c4/examples/csharp-binding).
+The event reports the new index. The view stays live after you detach the handler. For a window using the same API, see the [WPF example](https://github.com/miho/VMF/tree/v0.7.0/examples/csharp-binding).

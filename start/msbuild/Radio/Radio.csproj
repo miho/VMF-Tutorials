@@ -4,17 +4,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <VmfModelProject>../..</VmfModelProject>
-    <VmfGeneratorVersion>0.7.0-SNAPSHOT</VmfGeneratorVersion>
-    <VmfGeneratorRevision>ed221faf</VmfGeneratorRevision>
+    <VmfGeneratorVersion>0.7.0</VmfGeneratorVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mihosoft.Vmf.Generation" Version="[$(VmfGeneratorVersion)]" PrivateAssets="all" />
     <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[$(VmfGeneratorVersion)]" />
   </ItemGroup>
-  <!-- The NuGet task stages a separate Gradle build in obj. Keep its Maven
-       repository private to this build, even on a machine with other snapshots. -->
-  <Target Name="UseBundledVmfGenerator" BeforeTargets="_VmfRunGenerator">
-    <WriteLinesToFile File="$(_VmfDir)gradle.properties" Overwrite="true" WriteOnlyWhenDifferent="true"
-                      Lines="systemProp.maven.repo.local=$(VmfSnapshot.Replace('\', '/'))/maven" />
-  </Target>
 </Project>

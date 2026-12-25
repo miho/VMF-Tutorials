@@ -57,10 +57,9 @@ The [model](src/main/vmf/flow/vmfmodel/Diagram.java) declares containment, refer
 
 ## Build the standalone HTML
 
-Use **JDK 21**, **Node.js 22+** with npm and **Python 3**. [Prepare the local bundle](../README.md#vmf-versions) once. From the tutorial repository root run
+Use **JDK 21**, **Node.js 22+** with npm and **Python 3**. The lockfile uses the npm runtime and the [VMF 0.7.0 Sync archive](https://github.com/miho/VMF/releases/tag/v0.7.0). From the tutorial repository root run
 
 ```sh
-python config/prepare-vmf.py
 cd editor
 sh ../start/gradlew vmfGenModelSources
 npm ci

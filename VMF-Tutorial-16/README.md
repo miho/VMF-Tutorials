@@ -2,7 +2,7 @@
 
 [More in Java](../README.md#more-in-java) · [Previous](../VMF-Tutorial-15/README.md) · [Next](../VMF-Tutorial-18/README.md)
 
-The [prepared bundle](../README.md#vmf-versions) contains `vmf-maven-plugin` and `vmf-runtime` from the same 0.7.0-SNAPSHOT build. [POM](pom.xml)
+The [POM](pom.xml) resolves `vmf-maven-plugin` and `vmf-runtime` 0.7.0 from Maven Central.
 
 ## How the build works
 

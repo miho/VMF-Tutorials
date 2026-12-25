@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[0.7.0-SNAPSHOT]" />
+    <PackageReference Include="Mihosoft.Vmf.Runtime" Version="[0.7.0]" />
     <Compile Include="../build/generated-src/vmf-main-csharp/Radio/**/*.cs" />
   </ItemGroup>
 </Project>

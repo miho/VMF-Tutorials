@@ -8,9 +8,7 @@ Create two tracks, save a selection and check that it still points to the second
 
 ## Run the player
 
-[Download the VMF snapshot](../../README.md#vmf-versions) once for this language.
-
-Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) uses the downloaded `@mihosoft/vmf-runtime` and pins the Node types and compiler.
+Use **JDK 21** for generation and **Node.js 22+ with npm** for the player. The [lockfile](../package-lock.json) resolves `@mihosoft/vmf-runtime` from npm and pins the Node types and compiler. It installs `@mihosoft/vmf-sync` from the [0.7.0 release archive](https://github.com/miho/VMF/releases/tag/v0.7.0) and verifies its SHA-512 digest.
 
 From the root of [VMF-Tutorials](../../README.md), open `start`.
 
@@ -80,4 +78,4 @@ console.log(restored.tracks.at(1)?.title);
 
 The second line prints `Afterglow`. You edited the selection and read the change through the list. The file still says `Dusk` because the player saved it before the edit.
 
-[Build a track](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/0bffe7c4/docs/targets/typescript.md)
+[Build a track](lessons/01.md) · [Exchange a playlist](../README.md#exchange-a-playlist) · [Explore the TypeScript API](https://github.com/miho/VMF/blob/v0.7.0/docs/targets/typescript.md)

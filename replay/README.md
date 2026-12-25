@@ -14,7 +14,7 @@ python replay/run.py python
 
 Open `Replay.html`, click **Open** and choose `from-python.json`. Frame 6 shows **Edited in Python**. Step back to frame 5 to see **Draft ready**. **Back to live** lets you continue editing. Undo starts empty when you open a recording.
 
-On macOS or Linux use `python3` if needed. From a repository checkout run these commands from the VMF-Tutorials root with JDK 21 available. Prepare the VMF bundle as described in the repository README. The first run generates the models.
+On macOS or Linux use `python3` if needed. From a repository checkout run these commands from the VMF-Tutorials root with JDK 21 available. The first run generates the models. Python retrieves the runtime from PyPI using pip in a checkout.
 
 ## Use your own diagram
 
@@ -40,7 +40,7 @@ Open the returned file in Replay or pass it to another language. For example, ru
 
 ## Follow the edit
 
-The editor and the project share [Diagram.java](https://github.com/miho/VMF-Tutorials/blob/master/editor/src/main/vmf/flow/vmfmodel/Diagram.java). The ZIP includes the model, generated C#, TypeScript and Python sources, the pinned VMF 0.7.0-SNAPSHOT bundle and the Gradle wrapper. Java generates its classes at build time. To regenerate all four targets, run `sh ../start/gradlew vmfGenModelSources` from `replay` after running the example. On Windows use `..\start\gradlew.bat vmfGenModelSources`.
+The editor and the project share [Diagram.java](https://github.com/miho/VMF-Tutorials/blob/master/editor/src/main/vmf/flow/vmfmodel/Diagram.java). The ZIP includes the model, generated C#, TypeScript and Python sources, the VMF 0.7.0 Python wheel and the Gradle wrapper. Java generates its classes at build time. To regenerate all four targets, run `sh ../start/gradlew vmfGenModelSources` from `replay` after running the example. On Windows use `..\start\gradlew.bat vmfGenModelSources`.
 
 The diagram, steps and connections each declare an `@Id`. All four languages use those IDs directly. Move a step in the editor and open **Journal**. Both coordinate writes target the same step ID.
 
@@ -48,4 +48,4 @@ Each example checks the checkpoint ID and sequence during replay. It opens a `Jo
 
 Use a version 2 `vmf-flow-recording` file from the current editor. Earlier recordings are unsupported. The example uses version 2 of the Flow model and the same VMF V1 JSON journal format. The file wraps a snapshot and a list of labeled journals. Each journal starts from the previous result. A frame that undoes a deletion includes the restored objects' definitions.
 
-For the API details see [recording a live model](https://github.com/miho/VMF/blob/main/docs/change-journal.md#record-a-live-model).
+For the API details see [recording a live model](https://github.com/miho/VMF/blob/v0.7.0/docs/change-journal.md#record-a-live-model).

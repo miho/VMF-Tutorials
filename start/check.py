@@ -1,6 +1,4 @@
 """Run the shared topics and cross-language checks from start/."""
-import base64
-import hashlib
 import json
 import re
 import subprocess
@@ -21,33 +19,34 @@ def check_versions():
 
     require("Maven", ET.parse("../VMF-Tutorial-16/pom.xml").findtext(".//{*}vmf.version"), version)
     require("MSBuild", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorVersion"), version)
-    revision = (Path("../.vmf") / version / "REVISION").read_text().strip()[:8]
-    require("MSBuild snapshot", ET.parse("msbuild/Radio/Radio.csproj").findtext(".//VmfGeneratorRevision"), revision)
-    for project in ("csharp/Playlist.csproj", "lessons/Lessons.csproj"):
+    for project in ("csharp/Playlist.csproj", "lessons/Lessons.csproj", "../replay/csharp/Replay.csproj"):
         pins = {pkg.get("Include"): pkg.get("Version") for pkg in ET.parse(project).iter("PackageReference")}
         require(project, pins.get("Mihosoft.Vmf.Runtime"), f"[{version}]")
         if project.startswith("lessons"):
             require(project, pins.get("Mihosoft.Vmf.Sync"), f"[{version}]")
-    # Different snapshots share their npm version and path. A warm cache can
-    # satisfy an old integrity value even when the pinned bundle has changed.
     for folder in ("start", "editor", "replay"):
-        lockfile = Path("..") / folder / "package-lock.json"
-        packages = json.loads(lockfile.read_text())["packages"]
-        for name, package in packages.items():
-            if name.startswith("node_modules/@mihosoft/vmf-"):
-                archive = lockfile.parent / package["resolved"].removeprefix("file:")
-                digest = base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode()
-                require(f"{lockfile} {name}", package["integrity"], f"sha512-{digest}")
+        root = Path("..") / folder
+        dependencies = json.loads((root / "package.json").read_text())["dependencies"]
+        packages = json.loads((root / "package-lock.json").read_text())["packages"]
+        for package in ("runtime",) if folder == "replay" else ("runtime", "sync"):
+            name = f"@mihosoft/vmf-{package}"
+            archive = (f"https://github.com/miho/VMF/releases/download/v{version}/"
+                       f"mihosoft-vmf-sync-{version}.tgz") if package == "sync" else None
+            require(folder, dependencies.get(name), archive or version)
+            locked = packages["node_modules/" + name]
+            require(f"{folder} lock", locked["version"], version)
+            require(f"{folder} source", locked["resolved"], archive or
+                    f"https://registry.npmjs.org/{name}/-/vmf-runtime-{version}.tgz")
+            if not locked.get("integrity", "").startswith("sha512-"):
+                raise ValueError(f"{folder} must lock {name} with SHA-512 integrity")
+            if folder == "start":
+                installed = json.loads((Path("node_modules") / name / "package.json").read_text())
+                require(name, installed["version"], version)
 
-    npm = json.loads(Path("package.json").read_text())["dependencies"]
     python = Path("python/requirements.txt").read_text().splitlines()
     for package in ("runtime", "sync"):
-        name = f"@mihosoft/vmf-{package}"
-        require("npm", npm.get(name), f"file:../.vmf/{version}/npm/mihosoft-vmf-{package}-{version}.tgz")
-        require(name, json.loads((Path("node_modules") / name / "package.json").read_text())["version"], version)
-        python_version = version.replace("-SNAPSHOT", ".dev0")
-        if f"mihosoft-vmf-{package}=={python_version}" not in python:
-            raise ValueError(f"Pin Python {package} to {python_version}")
+        if f"mihosoft-vmf-{package}=={version}" not in python:
+            raise ValueError(f"Pin Python {package} to {version}")
 
 
 def check_snapshots():

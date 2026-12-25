@@ -29,7 +29,7 @@ if (!(instance instanceof A a) || !"Draft".equals(a.getName())) {
 }
 ```
 
-The builder takes the exact model property name. Use `A.type().canInstantiate()` on a [model type](https://github.com/miho/VMF/blob/0bffe7c4/docs/reflective-construction.md#java) before offering it in a picker. An interface-only declaration has no factory.
+The builder takes the exact model property name. Use `A.type().canInstantiate()` on a [model type](https://github.com/miho/VMF/blob/v0.7.0/docs/reflective-construction.md#java) before offering it in a picker. An interface-only declaration has no factory.
 
 ## Edit an instance
 
