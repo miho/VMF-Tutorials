@@ -157,10 +157,10 @@ All 29 numbered projects, the playlist course and the Flow, Sync and Replay edit
 This checkout uses an unpublished candidate. With the archive supplied for this build, run the following command at the root of VMF-Tutorials.
 
 ```sh
-python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-fd61d161.zip
+python config/prepare-vmf.py --bundle /path/to/vmf-0.7.0-SNAPSHOT-ed221faf.zip
 ```
 
-CI builds [the pinned VMF commit](https://github.com/miho/VMF/commit/fd61d161f0b106804fcf5f197952743d898e94d2) once and passes its archive and digest to clean tutorial jobs. The jobs check the same source revision and npm locks as this checkout. Build timestamps can change the archive digest, so use the matching `config/vmf.sha256` for each build.
+CI builds [the pinned VMF commit](https://github.com/miho/VMF/commit/ed221faf90e51290616d2e221ee73ea316807c30) once and passes its archive and digest to clean tutorial jobs. The jobs check the same source revision and npm locks as this checkout. Build timestamps can change the archive digest, so use the matching `config/vmf.sha256` for each build.
 
 The [setup script](config/prepare-vmf.py) verifies the archive's SHA-256 digest and unpacks it into `.vmf/`. If you have the prepared checkout, run `python config/prepare-vmf.py` to check its cache. It repairs missing or modified files and leaves matching files in place, so Replay can start while a lesson builds. Regenerate your models when the candidate changes. Run `npm ci` in each Node project and reinstall the pinned wheels using `python -m pip install --force-reinstall -r python/requirements.txt` from `start`.
 
@@ -180,7 +180,8 @@ Sync packages on that version too.
 
 Ada approved the original title. In lesson 04d a local `maintain` rule clears
 that approval when Publish renames the draft. A delegated query reads the
-updated approval. The command adds an appendix before validation fails.
+updated approval. A second rule gives the new cover its title as soon as
+the command attaches it. The command adds an appendix before validation fails.
 Pick the outcome your application needs.
 
 | Run the example | Keep the appendix for the user to undo | Roll back before listeners see the change |

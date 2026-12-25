@@ -7,11 +7,17 @@ static partial class Lessons
     {
         var root = new Node { Name = "Draft", ApprovedBy = "Ada" };
         var appendix = new Node { Name = "Appendix" };
+        var cover = new Node();
+        using var title = root.VmfChanges.Maintain("cover", _ =>
+        {
+            if (root.Cover is { Name: null } page) page.Name = root.Name;
+        });
         using var approval = root.VmfChanges.Maintain("name", _ => root.ApprovedBy = "");
         void Publish()
         {
             root.Name = "Published";
             if (root.HasApproval()) throw new InvalidOperationException("Stale approval");
+            root.Cover = cover;
             root.Children.Add(appendix);
             root.Pages.Put("Appendix", 12);
             root.Tags.Add("public");
@@ -28,6 +34,7 @@ static partial class Lessons
         catch (ModelValidationException ex) when (!ex.Report.IsValid)
         {
             Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
+            Console.WriteLine($"Cover title: {cover.Name}");
             Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
         }
         history.Undo();
@@ -43,6 +50,7 @@ static partial class Lessons
             Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
             Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
             Console.WriteLine($"Can redo: {history.CanRedo}");
+            Console.WriteLine($"Cover restored: {root.Cover == null && cover.Name == null}");
             Console.WriteLine($"Approval restored: {root.HasApproval()}");
         }
     }

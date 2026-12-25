@@ -11,13 +11,21 @@ install_model_bindings({
 })
 root = Node(name="Draft", approved_by="Ada")
 appendix = Node(name="Appendix")
+cover = Node()
 changes = root.vmf_changes
+
+
+def title_cover(change):
+    page = change.new_value
+    if page is not None and page.name is None:
+        page.name = root.name
 
 
 def clear_approval(change):
     root.approved_by = ""
 
 
+title = changes.maintain("cover", title_cover)
 approval = changes.maintain("name", clear_approval)
 done = changes.after_edit(lambda batch: print("Failed:", batch.failed))
 
@@ -26,6 +34,7 @@ def publish():
     root.name = "Published"
     if root.has_approval():
         raise RuntimeError("Stale approval")
+    root.cover = cover
     root.children.add(appendix)
     root.pages.put("Appendix", 12)
     root.tags.add("public")
@@ -41,6 +50,7 @@ try:
         except ModelValidationError as error:
             assert error.issues
             print(f"{root.name} (children: {len(root.children)})")
+            print("Cover title:", cover.name)
             print("Appendix found:", root.find_children_by_name("Appendix") is not None)
         history.undo()
         print(f"After undo: {root.name} (children: {len(root.children)})")
@@ -54,7 +64,9 @@ try:
             print("Appendix found:", root.find_children_by_name("Appendix") is not None)
             print(f"Pages: {len(root.pages)}, tags: {len(root.tags)}, still featured: {appendix.featured_in is not None}")
             print("Can redo:", history.can_redo)
+            print("Cover restored:", root.cover is None and cover.name is None)
             print("Approval restored:", root.has_approval())
 finally:
     done()
+    title()
     approval()

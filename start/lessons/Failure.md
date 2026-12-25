@@ -2,18 +2,24 @@
 
 [All topics](../../README.md#topics) · [Previous](Nested.md) · [Next](Traverse.md)
 
-**Preview** · Ada approved the draft. Publishing changes its title and adds an appendix. A new title needs fresh approval. What happens when the check fails?
+**Preview** · Ada approved the draft. Publishing changes its title, attaches a cover and adds an appendix. A new title needs fresh approval. What happens when the check fails?
 
 [Model definition](../../VMF-Tutorial-04b/src/main/vmf/eu/mihosoft/vmf/tutorial04b/vmfmodel/Node.java) · [Failure.cs](Failure.cs)
 
 ```csharp
 var root = new Node { Name = "Draft", ApprovedBy = "Ada" };
 var appendix = new Node { Name = "Appendix" };
+var cover = new Node();
+using var title = root.VmfChanges.Maintain("cover", _ =>
+{
+    if (root.Cover is { Name: null } page) page.Name = root.Name;
+});
 using var approval = root.VmfChanges.Maintain("name", _ => root.ApprovedBy = "");
 void Publish()
 {
     root.Name = "Published";
     if (root.HasApproval()) throw new InvalidOperationException("Stale approval");
+    root.Cover = cover;
     root.Children.Add(appendix);
     root.Pages.Put("Appendix", 12);
     root.Tags.Add("public");
@@ -30,6 +36,7 @@ try
 catch (ModelValidationException ex) when (!ex.Report.IsValid)
 {
     Console.WriteLine($"{root.Name} (children: {root.Children.Count})");
+    Console.WriteLine($"Cover title: {cover.Name}");
     Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
 }
 history.Undo();
@@ -45,6 +52,7 @@ catch (ModelValidationException ex) when (!ex.Report.IsValid)
     Console.WriteLine("Appendix found: " + (root.FindChildrenByName("Appendix") != null));
     Console.WriteLine($"Pages: {root.Pages.Count}, tags: {root.Tags.Count}, still featured: {appendix.FeaturedIn != null}");
     Console.WriteLine($"Can redo: {history.CanRedo}");
+    Console.WriteLine($"Cover restored: {root.Cover == null && cover.Name == null}");
     Console.WriteLine($"Approval restored: {root.HasApproval()}");
 }
 ```
@@ -58,6 +66,7 @@ dotnet run --project lessons -- 04d
 ```text
 Failed: True
 Published (children: 1)
+Cover title: Published
 Appendix found: True
 Failed: False
 After undo: Draft (children: 0)
@@ -65,8 +74,11 @@ After rollback: Draft (children: 0)
 Appendix found: False
 Pages: 0, tags: 0, still featured: False
 Can redo: True
+Cover restored: True
 Approval restored: True
 ```
+
+The cover is a single `@Contains` property. Its rule gives a blank cover the document title as soon as the cover is attached. The next line sees the title. Undo and atomic rollback both detach the cover and restore its blank title. Try replacing the cover with another one. The rule runs once, even if the two covers have equal contents. Assigning the same object twice leaves the second assignment silent.
 
 The local `Maintain` rule clears the approver as soon as the title changes. Even a direct assignment triggers it. Both writes belong to the same action. Undo and redo replay the recorded values once. A public listener runs too late to make a dependent write during atomic delivery.
 

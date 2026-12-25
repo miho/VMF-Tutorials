@@ -26,7 +26,10 @@ interface Node {
     @Container(opposite = "children")
     Node getParent();
 
-    // Lesson 04d also publishes page numbers, tags and a featured section.
+    // Lesson 04d adds a single cover beside the list of sections.
+    @Contains
+    Node getCover();
+
     VMap<String, Integer> getPages();
     Set<String> getTags();
 
